@@ -1,0 +1,12 @@
+.gridExample {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  font-family: monospace;
+  margin-top: 1rem;
+
+  pre {
+    margin: 0;
+    line-height: 1.4;
+  }
+}

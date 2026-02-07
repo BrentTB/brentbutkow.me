@@ -226,6 +226,7 @@ npm run prepare         # Install Husky hooks
 2. Add `ComponentName.tsx` and `ComponentName.module.scss`
 3. Prefer props over globals; keep components pure
 4. Use shared styles from `styles/_shared.scss`
+5. Named exports for components and types for props. Default exports are discouraged.
 
 ### Styling
 
