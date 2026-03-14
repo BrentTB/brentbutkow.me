@@ -12,9 +12,15 @@
 
 /* Animate each trapezoid horizontally at different speeds */
 
-.trapezoidAnimation { animation: move-trap linear infinite; }
+.trapezoidAnimation {
+  animation: move-trap linear infinite;
+}
 
 @keyframes move-trap {
-  0% { transform: translateX(-40vw); }
-  100% { transform: translateX(140vw); }
+  0% {
+    transform: translateX(-40vw);
+  }
+  100% {
+    transform: translateX(140vw);
+  }
 }
