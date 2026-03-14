@@ -1,0 +1,20 @@
+/* SVG Trapezoid Overlay */
+.trapezoidBg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* Animate each trapezoid horizontally at different speeds */
+
+.trapezoidAnimation { animation: move-trap linear infinite; }
+
+@keyframes move-trap {
+  0% { transform: translateX(-40vw); }
+  100% { transform: translateX(140vw); }
+}
