@@ -1,0 +1,90 @@
+// Telemetry-strip transport: mono readouts, hairline chrome, the scrubber front and center.
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--surface);
+  font-family: var(--font-mono);
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.playButton,
+.iconButton,
+.speedButton {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1;
+  padding: 0.4rem 0.55rem;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease,
+    background 120ms ease;
+
+  &:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+}
+
+.playButton {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.4);
+  min-width: 2.2rem;
+
+  &:hover {
+    color: var(--accent-strong);
+    border-color: rgba(var(--accent-rgb), 0.7);
+  }
+}
+
+.speeds {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: 0.35rem;
+}
+
+.speedButton[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.scrub {
+  flex: 1;
+  accent-color: var(--accent);
+  min-width: 0;
+}
+
+.readout {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .transport {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .scrub {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

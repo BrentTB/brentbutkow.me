@@ -2,6 +2,9 @@ import { FunItem } from '../../../../data/data.types'
 
 export const gamesSubRoutes = {
   nullSpace: '/null-space',
+  // Proxy War is a Phase-1 prototype: routable + noindex, deliberately absent from the games
+  // list and sitemap until it passes its fun gate (docs/specs/proxy-war.md).
+  proxyWar: '/proxy-war',
 }
 
 export const games: FunItem[] = [

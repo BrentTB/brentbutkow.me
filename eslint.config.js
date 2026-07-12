@@ -29,6 +29,49 @@ const rawAnchor = {
     '(see CLAUDE.md "External links via SafeLink").',
 }
 
+// Determinism-fence building blocks, shared by the game-engine overrides below.
+const wallClockAndRandomBans = [
+  {
+    object: 'Math',
+    property: 'random',
+    message: 'Non-deterministic in the engine — use the seeded rng instead.',
+  },
+  {
+    object: 'Date',
+    property: 'now',
+    message: 'Wall-clock breaks determinism in the engine — thread time through state/dt.',
+  },
+  {
+    object: 'performance',
+    property: 'now',
+    message: 'Wall-clock breaks determinism in the engine — thread time through state/dt.',
+  },
+]
+const newDateBan = {
+  selector: `NewExpression[callee.name='Date']`,
+  message: 'Wall-clock breaks determinism in the engine — thread time through state/dt.',
+}
+// Implementation-approximated per IEEE 754 — results can differ across browsers/CPUs.
+const approximateMathBans = [
+  'sin',
+  'cos',
+  'tan',
+  'atan',
+  'atan2',
+  'asin',
+  'acos',
+  'pow',
+  'exp',
+  'log',
+  'hypot',
+].map((property) => ({
+  object: 'Math',
+  property,
+  message:
+    'Implementation-approximated — can differ across browsers and break shared replays. ' +
+    'Use engine/math/det-trig.ts (or restructure around sqrt/abs/floor, which are exact).',
+}))
+
 export default tseslint.config(
   { ignores: ['dist'] },
   {
@@ -71,33 +114,26 @@ export default tseslint.config(
     // and thread time through state (the engine contract is pure (state, dt) -> state).
     files: ['**/projects/NullSpace/engine/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-properties': [
-        'error',
-        {
-          object: 'Math',
-          property: 'random',
-          message: 'Non-deterministic in the engine — use the seeded rng instead.',
-        },
-        {
-          object: 'Date',
-          property: 'now',
-          message: 'Wall-clock breaks determinism in the engine — thread time through state/dt.',
-        },
-        {
-          object: 'performance',
-          property: 'now',
-          message: 'Wall-clock breaks determinism in the engine — thread time through state/dt.',
-        },
-      ],
-      'no-restricted-syntax': [
-        'error',
-        magicStringUnion,
-        noDefaultExport,
-        {
-          selector: `NewExpression[callee.name='Date']`,
-          message: 'Wall-clock breaks determinism in the engine — thread time through state/dt.',
-        },
-      ],
+      'no-restricted-properties': ['error', ...wallClockAndRandomBans],
+      'no-restricted-syntax': ['error', magicStringUnion, noDefaultExport, newDateBan],
+    },
+  },
+  {
+    // Proxy War promises cross-browser shared replays, so its fence is stricter than Null Space's:
+    // wall-clock/randomness bans PLUS the implementation-approximated Math functions (sin/cos/...)
+    // whose results differ across engines. House bots are part of the sim — same fence.
+    files: ['**/projects/ProxyWar/engine/**/*.{ts,tsx}', '**/projects/ProxyWar/bots/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-properties': ['error', ...wallClockAndRandomBans, ...approximateMathBans],
+      'no-restricted-syntax': ['error', magicStringUnion, noDefaultExport, newDateBan],
+    },
+  },
+  {
+    // det-trig's tests are the tolerance oracle: they compare the deterministic polynomials
+    // against Math.* — the one place the approximate set is legitimately read inside the fence.
+    files: ['**/projects/ProxyWar/engine/math/det-trig.test.ts'],
+    rules: {
+      'no-restricted-properties': ['error', ...wallClockAndRandomBans],
     },
   },
   {

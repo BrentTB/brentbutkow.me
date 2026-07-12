@@ -55,6 +55,16 @@ Full HTML5 game with engine, systems, abilities, semver changelog. Lives at [src
 - Changelog rule: update `CHANGELOG` + `GAME_VERSION` in `data.ts` per semver (major = breaking save, minor = feature, patch = balance/fix)
 - Reusable primitive example: `engine/math/homing.ts` (`homeTowardTarget`) — used by power orbs and clicked space metals
 
+## Proxy War (deterministic bot arena, Phase-1 prototype)
+
+Bots fight in a pure fixed-tick sim; a match is simulated up front and "watching" is array playback, so scrubbing is indexing. Gate-fenced: noindex route, no games-list card until it passes the fun gate ([docs/specs/proxy-war.md](docs/specs/proxy-war.md)). Lives at [src/projects/ProxyWar/](src/projects/ProxyWar/).
+
+- Pure sim: `engine/arena.ts` (`createMatchState`, `updateArena`); driver: `engine/match.ts` (`simulateMatch`, `runBatch`)
+- The bot seam (QuantumScript VM plugs in here in Phase 3): `bots/bot-controller.ts`; house bots in `bots/house/`
+- Determinism kit: `engine/math/random.ts` (instance splitmix32, state inside `ArenaState`), `engine/math/det-trig.ts` (cross-browser exact trig); lint fence in [eslint.config.js](eslint.config.js) bans wall-clock, `Math.random`, and approximate `Math.*` under `ProxyWar/{engine,bots}/`
+- Golden replays: `engine/golden-matches.test.ts` — behavior change ⇒ re-pin hashes + bump `ARENA_VERSION` in `data.ts` (same commit)
+- Playback: `useArenaMatch.ts` (RAF over retained states); renderer (outside the fence, `Math.random` OK): `renderer/`
+
 ## Effects & atmosphere
 
 - Background water-ripple layer (mouse/touch reactive, Fun-mode only): [src/components/effects/WaterRipple.tsx](src/components/effects/WaterRipple.tsx)

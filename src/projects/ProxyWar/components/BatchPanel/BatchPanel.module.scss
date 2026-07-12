@@ -1,0 +1,120 @@
+.batch {
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.runButton {
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+
+  &:hover:not(:disabled) {
+    color: var(--accent-strong);
+    border-color: rgba(var(--accent-rgb), 0.7);
+  }
+
+  &:disabled {
+    color: var(--muted);
+    border-color: var(--border);
+    cursor: default;
+  }
+}
+
+.tally {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.tableWrap {
+  max-height: 14rem;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-elevated);
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 0.35rem 0.5rem 0.35rem 0;
+  }
+
+  td {
+    padding: 0.25rem 0.5rem 0.25rem 0;
+    border-top: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.seedButton {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.time {
+  color: var(--text-secondary);
+}
+
+.botA {
+  color: var(--bot-a);
+}
+
+.botB {
+  color: var(--bot-b);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}

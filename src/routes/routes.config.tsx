@@ -35,6 +35,11 @@ const NullSpace = lazy(() =>
     default: module.NullSpace,
   }))
 )
+const ProxyWar = lazy(() =>
+  import('../projects/ProxyWar/ProxyWar').then((module) => ({
+    default: module.ProxyWar,
+  }))
+)
 const AsciiArt = lazy(() =>
   import('../projects/AsciiArt/AsciiArt').then((module) => ({
     default: module.AsciiArt,
@@ -104,6 +109,12 @@ const funStuffRoutes: AppRoute[] = [
     element: <NullSpace />,
     dontShowInNavbar: true,
     ...metaFor(`${gamesPath}${gamesSubRoutes.nullSpace}`),
+  },
+  {
+    path: `${gamesPath}${gamesSubRoutes.proxyWar}`,
+    element: <ProxyWar />,
+    dontShowInNavbar: true,
+    ...metaFor(`${gamesPath}${gamesSubRoutes.proxyWar}`),
   },
   {
     path: `${routePaths.funStuff}${funStuffSubRoutes.asciiArt}`,

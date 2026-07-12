@@ -27,6 +27,7 @@ export type RouteMeta = {
 
 const gamesPath = `${routePaths.funStuff}${funStuffSubRoutes.games}`
 const nullSpacePath = `${gamesPath}${gamesSubRoutes.nullSpace}`
+const proxyWarPath = `${gamesPath}${gamesSubRoutes.proxyWar}`
 
 /** Looks up meta for a path, failing loudly at module-init if a route forgot its entry. */
 export function metaFor(path: string): RouteMeta {
@@ -139,6 +140,13 @@ export const routesMeta: Record<string, RouteMeta> = {
       author: { '@type': 'Person', name: 'Brent Butkow', url: SITE_URL },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
+  },
+  // Phase-1 prototype behind its fun gate — noindex until it graduates (docs/specs/proxy-war.md).
+  [proxyWarPath]: {
+    title: 'Proxy War — Brent Butkow',
+    description:
+      'Proxy War — a prototype where small programs drive bots fighting in a deterministic 2D arena, with instant replays and seed-batch testing.',
+    noindex: true,
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.asciiArt}`]: {
     title: 'ASCII Art Studio — Brent Butkow',
