@@ -67,9 +67,13 @@ export default tseslint.config(
     },
   },
   {
-    // Game engine must stay deterministic: no wall-clock / unseeded randomness. Use the seeded rng
-    // and thread time through state (the engine contract is pure (state, dt) -> state).
-    files: ['**/projects/NullSpace/engine/**/*.{ts,tsx}'],
+    // Game/VM engines must stay deterministic: no wall-clock / unseeded randomness. Null Space
+    // threads time through state (pure (state, dt) -> state); the QuantumScript VM is pure
+    // step(n) with no time source at all.
+    files: [
+      '**/projects/NullSpace/engine/**/*.{ts,tsx}',
+      '**/projects/QuantumScript/engine/**/*.{ts,tsx}',
+    ],
     rules: {
       'no-restricted-properties': [
         'error',

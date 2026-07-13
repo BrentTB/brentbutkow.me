@@ -150,6 +150,23 @@ export const routesMeta: Record<string, RouteMeta> = {
     description:
       'Image Encoder — hide a secret message inside a picture by nudging its pixel colors, optionally lock it with a key, and reveal it again. Steganography that runs entirely in your browser.',
   },
+  [`${routePaths.funStuff}${funStuffSubRoutes.quantumScript}`]: {
+    title: 'QuantumScript Playground — Brent Butkow',
+    description:
+      'Run QuantumScript, a recursion-only esolang, in your browser: a bytecode VM with a step-debugger and a live stack-depth graph, running a million stack frames deep.',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'QuantumScript Playground',
+      url: `${SITE_URL}${routePaths.funStuff}${funStuffSubRoutes.quantumScript}`,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Web browser',
+      description:
+        'A browser playground and step-debugger for QuantumScript, a recursion-only programming language, running on a resumable bytecode VM.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      creator: { '@type': 'Person', name: 'Brent Butkow', url: SITE_URL },
+    },
+  },
   [`${routePaths.funStuff}${funStuffSubRoutes.gulagSort}`]: {
     title: 'Gulag Sort — Brent Butkow',
     description:

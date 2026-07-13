@@ -1,0 +1,86 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.group {
+  display: flex;
+  gap: 8px;
+}
+
+%control {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  padding: 7px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(var(--accent-rgb), 0.55);
+    background: var(--surface-strong);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+.button {
+  @extend %control;
+}
+
+.primary {
+  @extend %control;
+  min-width: 92px;
+  border-color: rgba(var(--accent-rgb), 0.6);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent-strong);
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: rgba(var(--accent-rgb), 0.24);
+  }
+}
+
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+
+  input[type='range'] {
+    width: clamp(90px, 16vw, 170px);
+    accent-color: var(--accent);
+  }
+}
+
+.speedLabel {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.speedValue {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  min-width: 52px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .speed {
+    margin-left: 0;
+    width: 100%;
+  }
+}

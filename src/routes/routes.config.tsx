@@ -45,6 +45,11 @@ const ImageEncoder = lazy(() =>
     default: module.ImageEncoder,
   }))
 )
+const QuantumScript = lazy(() =>
+  import('../projects/QuantumScript/QuantumScript').then((module) => ({
+    default: module.QuantumScript,
+  }))
+)
 const RecallRadar = lazy(() =>
   import('../projects/RecallRadar/RecallRadar').then((module) => ({
     default: module.RecallRadar,
@@ -116,6 +121,12 @@ const funStuffRoutes: AppRoute[] = [
     element: <ImageEncoder />,
     dontShowInNavbar: true,
     ...metaFor(`${routePaths.funStuff}${funStuffSubRoutes.imageEncoder}`),
+  },
+  {
+    path: `${routePaths.funStuff}${funStuffSubRoutes.quantumScript}`,
+    element: <QuantumScript />,
+    dontShowInNavbar: true,
+    ...metaFor(`${routePaths.funStuff}${funStuffSubRoutes.quantumScript}`),
   },
   {
     path: `${routePaths.funStuff}${funStuffSubRoutes.gulagSort}`,

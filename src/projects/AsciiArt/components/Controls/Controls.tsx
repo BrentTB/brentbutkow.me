@@ -14,7 +14,7 @@ import {
 } from '../../data'
 import { Select } from '../../../../components/inputs/Select'
 import type { SelectOption } from '../../../../components/inputs/option.types'
-import { useCopiedFlag } from './useCopiedFlag'
+import { useCopiedFlag } from '../../../../components/utils/useCopiedFlag'
 import styles from './Controls.module.scss'
 
 type ControlsProps = {

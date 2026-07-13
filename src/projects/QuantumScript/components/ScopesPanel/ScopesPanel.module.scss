@@ -1,0 +1,106 @@
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  min-height: 120px;
+}
+
+.heading,
+.subheading {
+  margin: 0 0 8px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.trail {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+
+  th,
+  td {
+    text-align: left;
+    padding: 3px 8px 3px 0;
+    border-top: 1px solid var(--border);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th {
+    color: var(--text-secondary);
+    width: 30%;
+  }
+
+  td {
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+}
+
+.tableCaption {
+  text-align: left;
+  padding-bottom: 6px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.none {
+  color: var(--muted);
+}
+
+.tape {
+  margin-top: 12px;
+}
+
+.cells {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  li {
+    display: flex;
+    gap: 6px;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: 0.75rem;
+  }
+}
+
+.cellIndex {
+  // Matches the editor's tape-sigil blue (Editor.module.scss .tape).
+  color: #9db8e8;
+}
+
+.cellValue {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}

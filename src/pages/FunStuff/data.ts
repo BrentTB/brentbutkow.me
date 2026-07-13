@@ -6,6 +6,7 @@ export const funStuffSubRoutes = {
   games: '/games',
   asciiArt: '/ascii-art',
   imageEncoder: '/image-encoder',
+  quantumScript: '/quantum-script',
 }
 
 export const funStuff: FunItem[] = [
@@ -25,6 +26,12 @@ export const funStuff: FunItem[] = [
     description:
       'Hide a secret message inside a picture by changing its pixel colors, lock it with a key, and reveal it again. It all runs in your browser',
     link: funStuffSubRoutes.imageEncoder,
+  },
+  {
+    title: 'QuantumScript',
+    description:
+      'A programming language I made where recursion is the only loop. The old C++ interpreter crashed at 3,700 stack frames - this browser VM runs a million, with a step-debugger to watch it happen',
+    link: funStuffSubRoutes.quantumScript,
   },
   {
     title: 'Gulag Sort',

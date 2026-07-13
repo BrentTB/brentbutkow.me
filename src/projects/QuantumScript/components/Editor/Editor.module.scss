@@ -1,0 +1,144 @@
+// Textarea + aria-hidden highlight overlays. The textarea stays authoritative: its own text is
+// transparent (caret kept), the layers underneath paint colors and marks. All three share one
+// font/metrics block so columns line up exactly.
+
+.editor {
+  display: flex;
+  min-height: 280px;
+  max-height: 60vh;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  overflow: hidden;
+
+  &:focus-within {
+    border-color: rgba(var(--accent-rgb), 0.45);
+  }
+}
+
+// Shared metrics for the gutter, both overlay layers, and the textarea.
+@mixin code-metrics {
+  margin: 0;
+  padding: 14px 0 14px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.gutter {
+  @include code-metrics;
+  padding-right: 10px;
+  flex: none;
+  overflow: hidden;
+  text-align: right;
+  color: var(--muted);
+  opacity: 0.6;
+  border-right: 1px solid var(--border);
+  user-select: none;
+}
+
+.stack {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.highlight,
+.marks,
+.input {
+  @include code-metrics;
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.highlight,
+.marks {
+  pointer-events: none;
+  color: var(--text-secondary);
+  scrollbar-width: none;
+}
+
+.marks {
+  color: transparent;
+}
+
+.input {
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--accent);
+
+  &::selection {
+    background: rgba(var(--accent-rgb), 0.22);
+  }
+}
+
+// ── Token palette: derived from the site tokens, mono all the way ──────────
+.name {
+  color: var(--text);
+}
+
+.fn {
+  color: var(--accent);
+}
+
+.number {
+  color: var(--accent-strong);
+}
+
+.operator {
+  color: color-mix(in srgb, var(--text-secondary) 55%, var(--accent));
+}
+
+.branch {
+  color: color-mix(in srgb, var(--text) 55%, var(--danger));
+  font-weight: 600;
+}
+
+.print {
+  // Syntax-palette green: no site token carries this hue; desaturated to sit in the ink+gold scheme.
+  color: color-mix(in srgb, var(--text-secondary) 45%, #7ec8a9);
+}
+
+.tape {
+  // Syntax-palette blue for the tape sigil — mirrored by ScopesPanel's cell indexes.
+  color: #9db8e8;
+  font-weight: 600;
+}
+
+.period {
+  color: rgba(var(--accent-rgb), 0.9);
+  font-weight: 700;
+}
+
+.comment {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.unknown {
+  color: var(--danger);
+  text-decoration: underline wavy rgba(var(--danger-rgb), 0.7);
+  text-underline-offset: 3px;
+}
+
+// ── Mark layers (text transparent, decoration visible) ─────────────────────
+.squiggle {
+  background: rgba(var(--danger-rgb), 0.16);
+  color: transparent;
+  text-decoration: underline wavy var(--danger);
+  text-underline-offset: 3px;
+  border-radius: 2px;
+}
+
+.active {
+  background: rgba(var(--accent-rgb), 0.28);
+  color: transparent;
+  outline: 1px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: 2px;
+}
