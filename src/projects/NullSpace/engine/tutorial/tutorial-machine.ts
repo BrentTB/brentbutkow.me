@@ -20,7 +20,7 @@ export type TutorialEntry = (typeof TutorialEntry)[keyof typeof TutorialEntry]
 // Per-frame inputs the machine reads.
 export type TutorialSignals = {
   clicked: boolean
-  flung: boolean
+  steered: boolean
   powerFraction: number
   // True once the selected ability is no longer the starting meteorite.
   abilitySwapped: boolean
@@ -73,8 +73,8 @@ function isSatisfied(step: TutorialStep, signals: TutorialSignals): boolean {
   switch (step.trigger) {
     case TutorialTriggerKind.click:
       return signals.clicked
-    case TutorialTriggerKind.fling:
-      return signals.flung
+    case TutorialTriggerKind.steer:
+      return signals.steered
     case TutorialTriggerKind.powerLow:
       return signals.powerFraction <= POWER_LOW_FRACTION
     case TutorialTriggerKind.abilitySwap:

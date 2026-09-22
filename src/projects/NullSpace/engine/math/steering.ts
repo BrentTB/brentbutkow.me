@@ -4,8 +4,15 @@ import { unitToward } from './vec'
 // Turns a unit `heading` toward the direction of `target` (from `pos`) by a capped
 // rate, returning the new unit heading. A charge that re-steers with this curves to
 // chase its prey instead of committing to a straight line a lazy sidestep beats — but
-// the cap keeps it dodgeable: out-juke the turn or slingshot clear. `turnRate` is the
-// responsiveness (higher = sharper curve); the blend matches moveChase's easing. Pure.
+// the cap keeps it dodgeable: out-juke the turn or steer clear. `turnRate` is the
+// responsiveness (higher = sharper curve); the easing matches moveChase's. Pure.
+//
+// Eases the ANGLE rather than lerping the two direction vectors. The vector lerp
+// is degenerate at exactly 180°: the blend of two opposed unit vectors stays
+// collinear with them, so normalising snaps it straight back and the heading can
+// never come about. Anything asked to reverse on the spot — a ship sent back the
+// way it came, an enemy whose target crosses directly behind it — would lock up
+// pointing the wrong way forever.
 export function steerToward(
   pos: Vec2,
   heading: Vec2,
@@ -14,33 +21,12 @@ export function steerToward(
   dt: number
 ): Vec2 {
   const desired = unitToward(pos, target)
-  const alpha = 1 - Math.exp(-turnRate * dt)
-  const x = heading.x + (desired.x - heading.x) * alpha
-  const y = heading.y + (desired.y - heading.y) * alpha
-  const m = Math.hypot(x, y) || 1
-  return { x: x / m, y: y / m }
-}
-
-// Cruise along unit `dir` at `speed`, plus a sinusoidal lateral weave
-// perpendicular to `dir` (so the path bends gently instead of running dead
-// straight). `weave.amplitude` is the peak lateral speed; `weave.phase` is the
-// accumulated weave phase in cycles. Returns the new position and the velocity
-// used so callers can store `vel` for facing/render. Pure — inputs untouched.
-export function driftWithWeave(
-  pos: Vec2,
-  dir: Vec2,
-  speed: number,
-  weave: { amplitude: number; phase: number },
-  dt: number
-): { pos: Vec2; vel: Vec2 } {
-  // Perpendicular to `dir` (rotated +90°): for dir={0,1} this is the X axis.
-  const perpX = -dir.y
-  const perpY = dir.x
-  const lateral = weave.amplitude * Math.cos(weave.phase * Math.PI * 2)
-  const velX = dir.x * speed + perpX * lateral
-  const velY = dir.y * speed + perpY * lateral
-  return {
-    pos: { x: pos.x + velX * dt, y: pos.y + velY * dt },
-    vel: { x: velX, y: velY },
-  }
+  const current = Math.atan2(heading.y, heading.x)
+  // Shortest signed way round to the desired angle, wrapped to (−π, π].
+  const delta = Math.atan2(
+    Math.sin(Math.atan2(desired.y, desired.x) - current),
+    Math.cos(Math.atan2(desired.y, desired.x) - current)
+  )
+  const next = current + delta * (1 - Math.exp(-turnRate * dt))
+  return { x: Math.cos(next), y: Math.sin(next) }
 }

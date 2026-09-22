@@ -55,8 +55,8 @@ export function devPatchState(state: GameState, patch: DevPatch): GameState {
       ...fresh,
       pos: ship.pos,
       vel: ship.vel,
-      driftMomentum: ship.driftMomentum,
-      weavePhase: ship.weavePhase,
+      moveOrder: ship.moveOrder,
+      swayPhase: ship.swayPhase,
     }
     shipKind = patch.shipKind
   }

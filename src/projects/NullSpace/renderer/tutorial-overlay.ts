@@ -14,7 +14,7 @@ const HOLE_RADIUS = 70
 
 // Tutorial spotlight: a vignette that's transparent over the focus target (the
 // ship, or the enemy to hit) and darkens away from it, plus a pulsing ring. Drawn
-// after the world frame; it sets its OWN DPR-baseline transform (like drawSlingAim)
+// after the world frame; it sets its OWN DPR-baseline transform (like drawMoveOrder)
 // so a leaked transform from a world-layer renderer can't shove it off-screen.
 // Positions are render-space × zoom. The dim is a single radial-gradient fill (NOT a
 // dim + destination-out hole, which would erase the ship under it to transparent).
@@ -44,7 +44,7 @@ export function drawTutorialFocus(
   ctx.fillStyle = dim
   ctx.fillRect(0, 0, camera.width, camera.height)
 
-  // Pulsing accent ring (cyan, matching the slingshot aim arrow).
+  // Pulsing accent ring (cyan, matching the move-path preview).
   ctx.strokeStyle = 'rgba(106, 232, 245, 0.9)'
   ctx.lineWidth = 2.5
   ctx.beginPath()

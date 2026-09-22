@@ -312,8 +312,8 @@ function renderShip(
   // Overheated: wash the ship red. Tint on a scratch canvas so source-atop
   // clips to the sprite's own pixels — doing it on the main ctx would tint the
   // whole bounding box (the space background counts as destination).
-  if (ship.slingOverheated) {
-    const heatRatio = Math.max(0, Math.min(1, ship.slingHeat - 0.5))
+  if (ship.overheated) {
+    const heatRatio = Math.max(0, Math.min(1, ship.engineHeat - 0.5))
     drawSpriteTint(ctx, sprites[spriteKey], size.w, size.h, `rgba(255, 70, 40, ${heatRatio})`)
   }
   ctx.restore()

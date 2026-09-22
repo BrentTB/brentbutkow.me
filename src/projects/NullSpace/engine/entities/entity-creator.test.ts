@@ -19,7 +19,7 @@ import {
   ShipKind,
 } from '../types'
 import { applyModifier } from '../world/enemy-modifiers'
-import { ANIMATION, WEAPON_ORDER, WORLD_SIZE } from '../../data'
+import { ANIMATION, PATH, WEAPON_ORDER, WORLD_SIZE } from '../../data'
 import { rng } from '../math/random'
 
 describe('createShip', () => {
@@ -38,6 +38,28 @@ describe('createShip', () => {
   it('starts with cleared cosmetic timers', () => {
     const ship = createShip(ShipKind.fighter, WORLD_SIZE)
     expect(ship.hitFlash).toBe(0)
+  })
+
+  it('starts holding position, awaiting orders', () => {
+    const ship = createShip(ShipKind.fighter, WORLD_SIZE)
+    expect(ship.moveOrder).toBeNull()
+    expect(ship.vel).toEqual({ x: 0, y: 0 })
+    expect(ship.burstVel).toEqual({ x: 0, y: 0 })
+  })
+
+  it('starts with a cool drive and no order cooldown, so the first course is free', () => {
+    const ship = createShip(ShipKind.fighter, WORLD_SIZE)
+    expect(ship.engineHeat).toBe(0)
+    expect(ship.overheated).toBe(false)
+    expect(ship.orderCooldownRemaining).toBe(0)
+    expect(ship.dodgeCooldown).toBe(0)
+  })
+
+  it('scales follow speed off the variant, so the drive inherits its character', () => {
+    const fighter = createShip(ShipKind.fighter, WORLD_SIZE)
+    const dread = createShip(ShipKind.dreadnought, WORLD_SIZE)
+    expect(fighter.pathSpeed).toBeCloseTo(fighter.speed * PATH.speedMult, 6)
+    expect(dread.pathSpeed).toBeLessThan(fighter.pathSpeed)
   })
 
   it('starts with i-frames disarmed (worm contact + general post-hit)', () => {

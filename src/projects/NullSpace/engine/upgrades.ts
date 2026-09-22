@@ -1,4 +1,4 @@
-import { SLINGSHOT, WAVES_PER_LEVEL } from '../data'
+import { DODGE, PATH, WAVES_PER_LEVEL } from '../data'
 import {
   ABILITY_DEFINITIONS,
   ABILITY_UPGRADE_DEFINITIONS,
@@ -18,10 +18,11 @@ export const SHIP_AND_POWER_UPGRADE_IDS = {
   shipMaxHp: 'shipMaxHp',
   shipShieldStrength: 'shipShieldStrength',
   shipSpeed: 'shipSpeed',
-  slingPower: 'slingPower',
-  slingAccuracy: 'slingAccuracy',
-  slingCooldown: 'slingCooldown',
-  slingHeatSink: 'slingHeatSink',
+  pathSpeed: 'pathSpeed',
+  orderCooldown: 'orderCooldown',
+  pathEfficiency: 'pathEfficiency',
+  heatSink: 'heatSink',
+  dodgeRange: 'dodgeRange',
   powerRegen: 'powerRegen',
   lifeRegen: 'lifeRegen',
   stardustMultiplier: 'stardustMultiplier',
@@ -75,47 +76,58 @@ const shipAndPowerUpgrades: UpgradeDefinition[] = [
     ],
   },
   {
-    id: SHIP_AND_POWER_UPGRADE_IDS.slingPower,
+    id: SHIP_AND_POWER_UPGRADE_IDS.pathSpeed,
     category: UpgradeCategory.ship,
-    label: 'Slingshot Power',
-    description: 'Slingshot the ship farther and faster',
+    label: 'Thrusters',
+    description: 'Fly the course you draw faster',
     tiers: [
-      { cost: 8, value: 120 },
-      { cost: 32, value: 140 },
-      { cost: 112, value: 140 },
+      { cost: 8, value: 40 },
+      { cost: 32, value: 50 },
+      { cost: 112, value: 60 },
     ],
   },
   {
-    id: SHIP_AND_POWER_UPGRADE_IDS.slingAccuracy,
+    id: SHIP_AND_POWER_UPGRADE_IDS.orderCooldown,
     category: UpgradeCategory.ship,
-    label: 'Slingshot Control',
-    description: 'Icreases the slingshot accuracy',
+    label: 'Drive Cadence',
+    description: 'Shorten the wait before you can redraw the course',
     tiers: [
-      { cost: 8, value: 0.1 },
-      { cost: 32, value: 0.11 },
-      { cost: 112, value: 0.12 },
+      { cost: 8, value: 0.08 },
+      { cost: 32, value: 0.08 },
+      { cost: 112, value: 0.08 },
     ],
   },
   {
-    id: SHIP_AND_POWER_UPGRADE_IDS.slingCooldown,
+    id: SHIP_AND_POWER_UPGRADE_IDS.pathEfficiency,
     category: UpgradeCategory.ship,
-    label: 'Slingshot Cadence',
-    description: 'Shorten the cooldown between slingshots',
+    label: 'Drive Efficiency',
+    description: 'Long courses build less engine heat',
     tiers: [
-      { cost: 8, value: 0.2 },
-      { cost: 32, value: 0.2 },
-      { cost: 112, value: 0.2 },
+      { cost: 8, value: 0.00004 },
+      { cost: 32, value: 0.00004 },
+      { cost: 112, value: 0.00004 },
     ],
   },
   {
-    id: SHIP_AND_POWER_UPGRADE_IDS.slingHeatSink,
+    id: SHIP_AND_POWER_UPGRADE_IDS.heatSink,
     category: UpgradeCategory.ship,
-    label: 'Slingshot Heat Sink',
-    description: 'Cool slingshot heat faster, so you can sling more before overheating',
+    label: 'Heat Sink',
+    description: 'Vent engine heat faster, so you can fly farther before overheating',
     tiers: [
       { cost: 8, value: 0.06 },
       { cost: 32, value: 0.07 },
       { cost: 112, value: 0.08 },
+    ],
+  },
+  {
+    id: SHIP_AND_POWER_UPGRADE_IDS.dodgeRange,
+    category: UpgradeCategory.ship,
+    label: 'Evasion Thrusters',
+    description: 'A ship holding position kicks clear of threats from farther out',
+    tiers: [
+      { cost: 8, value: 50 },
+      { cost: 32, value: 60 },
+      { cost: 112, value: 80 },
     ],
   },
   {
@@ -177,13 +189,14 @@ const shipAndPowerUpgrades: UpgradeDefinition[] = [
   },
 ]
 
-// Ship upgrades grouped under the Slingshot drill-down in the shop. The rest of
+// Ship upgrades grouped under the Drive drill-down in the shop. The rest of
 // the ship-category upgrades stay at the top level.
-export const SLINGSHOT_UPGRADE_IDS: readonly UpgradeId[] = [
-  SHIP_AND_POWER_UPGRADE_IDS.slingPower,
-  SHIP_AND_POWER_UPGRADE_IDS.slingAccuracy,
-  SHIP_AND_POWER_UPGRADE_IDS.slingCooldown,
-  SHIP_AND_POWER_UPGRADE_IDS.slingHeatSink,
+export const DRIVE_UPGRADE_IDS: readonly UpgradeId[] = [
+  SHIP_AND_POWER_UPGRADE_IDS.pathSpeed,
+  SHIP_AND_POWER_UPGRADE_IDS.orderCooldown,
+  SHIP_AND_POWER_UPGRADE_IDS.pathEfficiency,
+  SHIP_AND_POWER_UPGRADE_IDS.heatSink,
+  SHIP_AND_POWER_UPGRADE_IDS.dodgeRange,
 ]
 
 export const UPGRADE_DEFINITIONS: Record<UpgradeId, UpgradeDefinition> = Object.fromEntries(
@@ -421,39 +434,52 @@ export function applyUpgradesToShip(ship: Ship, upgrades: PlayerUpgrades): Ship 
     UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.shipSpeed]
   )
 
-  // Slingshot: Power adds coast speed (bounded only by its tier data), while
-  // Control trims jitter, Cadence trims the cooldown, and Heat Sink adds
-  // cooling — those three floored/capped so upgrades can't overshoot into
-  // degenerate values. (`-1` sign = the upgrade subtracts.)
-  const slingMaxSpeed = applyTierSum(
-    SLINGSHOT.baseSpeed,
+  // Drive: Thrusters add follow speed on top of the ship's own pace (so a
+  // dreadnought still lumbers), Cadence trims the redraw cooldown, Efficiency
+  // trims heat per unit travelled, Heat Sink adds cooling, and Evasion widens
+  // the dodge trigger. All but Thrusters are floored/capped so upgrades can't
+  // overshoot into degenerate values. (`-1` sign = the upgrade subtracts.)
+  //
+  // Built on the UPGRADED `speed`, not the variant base: Engine Boost is sold as
+  // "increase ship movement speed", and following a course is now the only way
+  // the ship moves, so it has to actually move the needle there.
+  const pathSpeed = applyTierSum(
+    speed * PATH.speedMult,
     upgrades,
-    UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.slingPower]
+    UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.pathSpeed]
   )
-  const slingJitter = Math.max(
-    SLINGSHOT.minJitter,
+  const orderCooldown = Math.max(
+    PATH.minCooldown,
     applyTierSum(
-      SLINGSHOT.baseJitter,
+      PATH.baseCooldown,
       upgrades,
-      UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.slingAccuracy],
+      UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.orderCooldown],
       -1
     )
   )
-  const slingCooldown = Math.max(
-    SLINGSHOT.minCooldown,
+  const heatPerUnit = Math.max(
+    PATH.minHeatPerUnit,
     applyTierSum(
-      SLINGSHOT.baseCooldown,
+      PATH.baseHeatPerUnit,
       upgrades,
-      UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.slingCooldown],
+      UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.pathEfficiency],
       -1
     )
   )
-  const slingCoolRate = Math.min(
-    SLINGSHOT.maxCoolRate,
+  const heatCoolRate = Math.min(
+    PATH.maxCoolRate,
     applyTierSum(
-      SLINGSHOT.baseCoolRate,
+      PATH.baseCoolRate,
       upgrades,
-      UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.slingHeatSink]
+      UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.heatSink]
+    )
+  )
+  const dodgeRadius = Math.min(
+    DODGE.maxTriggerRadius,
+    applyTierSum(
+      DODGE.baseTriggerRadius,
+      upgrades,
+      UPGRADE_DEFINITIONS[SHIP_AND_POWER_UPGRADE_IDS.dodgeRange]
     )
   )
 
@@ -473,10 +499,11 @@ export function applyUpgradesToShip(ship: Ship, upgrades: PlayerUpgrades): Ship 
     shield: Math.min(ship.shield + Math.max(0, shieldGain), maxShield),
     hpRegen,
     speed,
-    slingMaxSpeed,
-    slingJitter,
-    slingCooldown,
-    slingCoolRate,
+    pathSpeed,
+    orderCooldown,
+    heatPerUnit,
+    heatCoolRate,
+    dodgeRadius,
   }
 }
 

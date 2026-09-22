@@ -22,16 +22,21 @@ export function HelpScreen({ onClose, onReplayTutorial }: HelpScreenProps) {
       <section className={styles.section}>
         <h3 className={styles.heading}>Gameplay</h3>
         <p>
-          You are a cosmic guardian watching over a lone ship as it auto-pilots through one hostile
-          sector after another. You do not pilot the ship. It weaves through the endless dark on its
-          own. Clear every wave to open the portal, then warp to the next sector, and use your
-          abilities to blast enemies before they reach the hull.
+          You are a cosmic guardian watching over a lone ship as it crosses one hostile sector after
+          another. The ship has no guns and goes nowhere on its own — it holds position until you
+          draw it a course. Clear every wave to open the portal, then warp to the next sector, and
+          use your abilities to blast enemies before they reach the hull.
         </p>
       </section>
 
       <section className={styles.section}>
         <h3 className={styles.heading}>Controls</h3>
         <ul className={styles.list}>
+          <li>
+            <kbd>Drag</kbd> from the ship to draw a course, then let go — it flies the line you drew
+            and waits at the end. Distance builds engine heat; at full heat the drive crawls until
+            it cools.
+          </li>
           <li>
             <kbd>Click</kbd> anywhere in space to cast the selected ability at that spot.
           </li>

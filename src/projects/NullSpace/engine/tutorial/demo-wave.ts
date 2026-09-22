@@ -10,7 +10,7 @@ import { AbilityKind, CollectibleKind, EnemyKind, MovementBehavior, ShipKind } f
 import type { Collectible, Enemy, GameState, Vec2 } from '../types'
 import { toroidalDelta, wrapPosition } from '../math/toroid'
 import { emptySpawnState } from '../world/waves'
-import { HAZARD, SECTOR } from '../../data'
+import { HAZARD } from '../../data'
 import type { TutorialStep } from './tutorial-script'
 
 // Power pool for the tutorial — far below a real run so a handful of meteorite
@@ -38,7 +38,7 @@ const REFILL_DRONE_HP = 240
 function demoDrone(pos: Vec2, hp: number): Enemy {
   const drone = createEnemy(EnemyKind.drone, pos)
   // stationary movement holds position but DECAYS a knockback bump — without it
-  // (chase + speed 0) a slingshot ram sends the drone coasting forever.
+  // (chase + speed 0) a ram sends the drone coasting forever.
   return {
     ...drone,
     hp,
@@ -100,8 +100,8 @@ function tutorialSpaceMetal(pos: Vec2): Collectible {
 
 // One-shot setup applied when a beat opens (the caller fires it once per step
 // transition; the guards also make it safe to re-run): drop a space metal pickup
-// ahead, place a mine in the ship's flight path to fly into, or park shield regen
-// so the mine's hit sticks until the player repairs it.
+// ahead, set a mine against the hull, or park shield regen so the mine's hit
+// sticks until the player repairs it.
 export function applyTutorialStepEnter(state: GameState, step: TutorialStep): GameState {
   let next = state
   if (step.spawnsMetal) {
@@ -122,14 +122,13 @@ export function applyTutorialStepEnter(state: GameState, step: TutorialStep): Ga
     next = { ...next, ship: { ...next.ship, shieldCooldownRemaining: 9999 } }
   }
   if (step.spawnsMine && next.hazards.length === 0) {
-    // Clear enemies so the ship drifts straight ahead (no flee-orbit), then lay a
-    // short row of mines across its weave so it reliably flies into one on its own
-    // — the lesson being that the ship won't dodge hazards for you. The handoff is
-    // staged, not a cut: the drones burst (death anims + sparks) instead of
-    // vanishing, each mine announces itself with a flash of warning sparks, and
-    // driftMomentum eases the ship's orbit heading into the forward drift the same
-    // way a spent fling does.
-    const row = [-72, 0, 72].map((side) => createMine(aheadOfShip(next, 250, side)))
+    // Set a mine against the hull so it goes off at once — the ship holds
+    // position now, so a row laid ahead of it would sit there untouched and the
+    // beat would never resolve. Mines are single-use, so this is one hit, not a
+    // chip loop. Clear the drones first so nothing else claims the moment: they
+    // burst (death anims + sparks) rather than vanishing, and the mine announces
+    // itself with a flash of warning sparks.
+    const mine = createMine(aheadOfShip(next, next.ship.radius, 0))
     next = {
       ...next,
       enemies: [],
@@ -137,10 +136,9 @@ export function applyTutorialStepEnter(state: GameState, step: TutorialStep): Ga
       particles: [
         ...next.particles,
         ...next.enemies.flatMap((e) => spawnExplosionParticles(e.pos, 8, '#ff4628')),
-        ...row.flatMap((m) => spawnExplosionParticles(m.pos, 6, HAZARD.color)),
+        ...spawnExplosionParticles(mine.pos, 6, HAZARD.color),
       ],
-      hazards: row,
-      ship: { ...next.ship, driftMomentum: SECTOR.momentumWindow },
+      hazards: [mine],
     }
   }
   if (step.refillsPower) {

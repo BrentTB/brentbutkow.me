@@ -35,13 +35,7 @@ import type { GameState, PlayerInput, Vec2, PlayerUpgrades } from './engine/type
 import type { UpgradeId } from './engine/upgrade-ids'
 import { getBossDefinition } from './engine/bosses'
 import { HOLD_ABILITIES } from './engine/abilities'
-import {
-  SLING_MAX_DRAG_PX,
-  moveGesture,
-  releaseGesture,
-  tryGrabShip,
-  type SlingGesture,
-} from './input/sling-gesture'
+import { moveGesture, releaseGesture, tryGrabShip, type MoveGesture } from './input/move-gesture'
 import {
   SPACE_METAL_ABILITIES,
   SpaceMetalAbilityKind,
@@ -78,7 +72,7 @@ import {
 } from './renderer/camera'
 import { generateStarfield, type Star } from './renderer/starfield'
 import { renderFrame } from './renderer/renderer'
-import { drawSlingAim } from './renderer/sling-aim'
+import { drawMoveOrder, drawPathPreview } from './renderer/move-path'
 import { WORLD_SIZE } from './data'
 import { rng } from './engine/math/random'
 import {
@@ -152,8 +146,8 @@ export type GameUIState = {
   levelUpWeaponOffers: GameState['levelUpWeaponOffers']
   unlockedWeapons: GameState['unlockedWeapons']
   escapeModeActive: boolean
-  slingHeat: number
-  slingOverheated: boolean
+  engineHeat: number
+  overheated: boolean
   boss: { hp: number; maxHp: number; label: string } | null
   nextBoss: EnemyKind
   // Cryptic boss warning shown in the pre-boss shop; null in every other shop.
@@ -270,8 +264,8 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
     levelUpWeaponOffers: [],
     unlockedWeapons: [HelperWeaponKind.bullet],
     escapeModeActive: false,
-    slingHeat: 0,
-    slingOverheated: false,
+    engineHeat: 0,
+    overheated: false,
     boss: null,
     nextBoss: gameStateRef.current.bossSelection.nextBoss,
     bossWarning: null,
@@ -326,10 +320,10 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
   // world coordinates while the player's actual cursor stays still on screen.
   const holdScreenPosRef = useRef<Vec2 | null>(null)
   const selectedAbilityRef = useRef<GameState['abilities'][number]['kind']>(AbilityKind.meteorite)
-  // Active slingshot grab (null = not grabbing) and the one-shot flick handed
+  // Active ship grab (null = not grabbing) and the one-shot drawn course handed
   // to the engine on release.
-  const slingRef = useRef<SlingGesture | null>(null)
-  const pendingFlingRef = useRef<PlayerInput['fling']>(null)
+  const moveOrderRef = useRef<MoveGesture | null>(null)
+  const pendingPathRef = useRef<PlayerInput['movePath']>(null)
   // Tutorial (demo-wave onboarding) runtime — kept out of GameState. The machine
   // state, its latest projection (for the overlay), the resolved spotlight target
   // enemy id (for the renderer), and one-shot input flags consumed each frame.
@@ -377,8 +371,8 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
       levelUpWeaponOffers: state.levelUpWeaponOffers,
       unlockedWeapons: state.unlockedWeapons,
       escapeModeActive: state.ship.escapeMode !== null,
-      slingHeat: state.ship.slingHeat,
-      slingOverheated: state.ship.slingOverheated,
+      engineHeat: state.ship.engineHeat,
+      overheated: state.ship.overheated,
       boss: (() => {
         const bossEnemy = state.enemies.find((e) => e.boss !== undefined)
         if (!bossEnemy) return null
@@ -684,7 +678,7 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
     (entry: TutorialEntry) => {
       const view = advanceTutorial(createTutorialState(entry, isTouchRef.current), {
         clicked: false,
-        flung: false,
+        steered: false,
         powerFraction: 1,
         abilitySwapped: false,
         swapAbilityUsed: false,
@@ -768,14 +762,14 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
       }
       const worldPos = screenToWorld(screenPos, cameraRef.current)
 
-      // Grab the ship → slingshot flick, regardless of the selected ability.
-      // During the tutorial, only the fling beat allows a grab — otherwise a
-      // frozen beat could be flung past (and rack up sling heat).
+      // Grab the ship → draw a move order, regardless of the selected ability.
+      // During the tutorial, only beats that allow it accept a grab — otherwise
+      // a frozen beat could be steered off (and rack up engine heat).
       const tut = tutorialRef.current
-      const flingAllowed = !tut || (tut.steps[tut.stepIndex]?.allowFling ?? false)
-      const grab = flingAllowed ? tryGrabShip(worldPos, state.ship.pos, screenPos) : null
+      const orderAllowed = !tut || (tut.steps[tut.stepIndex]?.allowMoveOrder ?? false)
+      const grab = orderAllowed ? tryGrabShip(worldPos, state.ship.pos, screenPos) : null
       if (grab) {
-        slingRef.current = grab
+        moveOrderRef.current = grab
         return
       }
 
@@ -805,8 +799,8 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
       if (gameStateRef.current.phase !== GamePhase.playing) return
       const rect = canvas.getBoundingClientRect()
       const sp: Vec2 = { x: e.clientX - rect.left, y: e.clientY - rect.top }
-      if (slingRef.current) {
-        slingRef.current = moveGesture(slingRef.current, sp)
+      if (moveOrderRef.current) {
+        moveOrderRef.current = moveGesture(moveOrderRef.current, sp)
         return
       }
       if (!inputRef.current.isHolding) return
@@ -814,16 +808,20 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
     }
 
     const handlePointerUp = () => {
-      // Release of a ship-grab → fling in the drag direction, power by distance.
-      if (slingRef.current) {
-        const gesture = slingRef.current
-        slingRef.current = null
-        // Pausing or dying mid-drag discards the flick — never queue one that
-        // would fire on resume.
+      // Release of a ship-grab → the drawn path becomes the ship's move order.
+      if (moveOrderRef.current) {
+        const gesture = moveOrderRef.current
+        moveOrderRef.current = null
+        // Pausing or dying mid-draw discards the stroke — never queue an order
+        // that would fire on resume.
         if (gameStateRef.current.phase !== GamePhase.playing) return
-        const release = releaseGesture(gesture)
-        if ('fling' in release) {
-          pendingFlingRef.current = release.fling
+        const release = releaseGesture(
+          gesture,
+          gameStateRef.current.ship.pos,
+          cameraRef.current.zoom
+        )
+        if ('path' in release) {
+          pendingPathRef.current = release.path
         } else {
           inputRef.current = {
             ...inputRef.current,
@@ -927,18 +925,18 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
       // stray click must not fire a meteorite (the machine still sees the click).
       const rawClicks = inputRef.current.clicks
       const clickedThisFrame = rawClicks.length > 0
-      const fling = pendingFlingRef.current ?? null
+      const movePath = pendingPathRef.current ?? null
       const allowCast = tutStep?.allowCast ?? false
       const input: PlayerInput = {
         clicks: tut && !allowCast ? [] : rawClicks,
         selectedAbility: inputRef.current.selectedAbility,
         holdPos: liveHoldPos,
         isHolding: inputRef.current.isHolding,
-        fling,
+        movePath,
         reducedMotion: reducedMotionRef.current,
       }
-      // clicks + fling are one-shot per frame; hold state persists until pointerup.
-      pendingFlingRef.current = null
+      // clicks + movePath are one-shot per frame; hold state persists until pointerup.
+      pendingPathRef.current = null
       inputRef.current = {
         ...inputRef.current,
         clicks: [],
@@ -966,7 +964,7 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
         const st = gameStateRef.current
         const signals: TutorialSignals = {
           clicked: clickedThisFrame,
-          flung: fling !== null,
+          steered: movePath !== null,
           powerFraction: st.maxPower > 0 ? st.power / st.maxPower : 0,
           abilitySwapped: selectedAbilityRef.current !== AbilityKind.meteorite,
           swapAbilityUsed: st.activeEffects.some((ef) => ef.kind === EffectKind.blackHole),
@@ -1022,17 +1020,14 @@ export function useNullSpace(canvasRef: React.RefObject<HTMLCanvasElement | null
             reducedMotion: reducedMotionRef.current,
           }
         )
-        // Slingshot aim arrow — drawn after the world while a grab is active.
-        const sling = slingRef.current
-        if (sling && gameStateRef.current.phase === GamePhase.playing) {
-          drawSlingAim(
-            ctx,
-            gameStateRef.current.ship,
-            cameraRef.current,
-            sling.start,
-            sling.current,
-            SLING_MAX_DRAG_PX
-          )
+        // Move order — the committed course, then the live stroke on top of it
+        // while a grab is active. Both drawn after the world.
+        if (gameStateRef.current.phase === GamePhase.playing) {
+          drawMoveOrder(ctx, gameStateRef.current.ship, cameraRef.current)
+          const stroke = moveOrderRef.current
+          if (stroke) {
+            drawPathPreview(ctx, gameStateRef.current.ship, cameraRef.current, stroke.points)
+          }
         }
         // Tutorial spotlight — dim the scene and ring the current focus target.
         const tutView = tutorialViewRef.current

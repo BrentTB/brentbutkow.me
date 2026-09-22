@@ -63,7 +63,7 @@ export function updateProjectiles(
       if (p.homingTurnRate !== undefined && shipPos) {
         // Capped homing toward where the ship is HEADING (its lead point), not where it
         // is — a pursuit just curves in behind a drifting ship and orbits, never
-        // connecting. Leading converges on it; the turn cap means a slingshot (a hard
+        // connecting. Leading converges on it; the turn cap means a hard course change (a
         // course change) still slips the shot.
         const speed = Math.hypot(p.vel.x, p.vel.y) || 1
         const target = shipVel ? leadPoint(p.pos, shipPos, shipVel, speed) : shipPos

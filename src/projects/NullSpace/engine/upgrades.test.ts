@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { WAVES_PER_LEVEL, WORLD_SIZE } from '../data'
+import { DODGE, PATH, WAVES_PER_LEVEL, WORLD_SIZE } from '../data'
 import {
   createInitialUpgrades,
   canPurchaseUpgrade,
@@ -7,6 +7,7 @@ import {
   applyUpgradesToAbilities,
   applyUpgradesToPowerRegen,
   applyUpgradesToShip,
+  SHIP_AND_POWER_UPGRADE_IDS,
   getLevel,
   getPowerOrbMultiplier,
   getSpaceMetalDropMultiplier,
@@ -411,5 +412,50 @@ describe('applyUpgradesToAbilities — new abilities', () => {
     const upgraded = applyUpgradesToAbilities([baseSun], upgrades)
     expect(upgraded[0].unlocked).toBe(true)
     expect(upgraded[0].damage).toBe(baseSun.damage + dmgGain)
+  })
+})
+
+describe('applyUpgradesToShip — drive stats', () => {
+  const upgraded = (id: UpgradeId, tier: number) => {
+    const upgrades = createInitialUpgrades()
+    upgrades[id] = { currentTier: tier }
+    return applyUpgradesToShip(createShip(ShipKind.fighter, WORLD_SIZE), upgrades)
+  }
+
+  it('derives follow speed from the ship variant, so a dreadnought still lumbers', () => {
+    const fresh = createInitialUpgrades()
+    const fighter = applyUpgradesToShip(createShip(ShipKind.fighter, WORLD_SIZE), fresh)
+    const dread = applyUpgradesToShip(createShip(ShipKind.dreadnought, WORLD_SIZE), fresh)
+    expect(fighter.pathSpeed).toBeGreaterThan(dread.pathSpeed)
+  })
+
+  // Regression: pathSpeed was built off the variant's base speed, which left
+  // "Engine Boost — increase ship movement speed" affecting nothing but Escape
+  // Mode, even though a drawn course is now the only way the ship moves.
+  it('lets Engine Boost actually raise how fast the ship flies its course', () => {
+    const base = applyUpgradesToShip(
+      createShip(ShipKind.fighter, WORLD_SIZE),
+      createInitialUpgrades()
+    )
+    const boosted = upgraded(SHIP_AND_POWER_UPGRADE_IDS.shipSpeed, 3)
+    expect(boosted.speed).toBeGreaterThan(base.speed)
+    expect(boosted.pathSpeed).toBeGreaterThan(base.pathSpeed)
+  })
+
+  it('floors the redraw cooldown and heat cost, and caps cooling and dodge range', () => {
+    expect(upgraded(SHIP_AND_POWER_UPGRADE_IDS.orderCooldown, 3).orderCooldown).toBeCloseTo(
+      PATH.minCooldown,
+      6
+    )
+    expect(upgraded(SHIP_AND_POWER_UPGRADE_IDS.pathEfficiency, 3).heatPerUnit).toBeCloseTo(
+      PATH.minHeatPerUnit,
+      8
+    )
+    expect(upgraded(SHIP_AND_POWER_UPGRADE_IDS.heatSink, 3).heatCoolRate).toBeLessThanOrEqual(
+      PATH.maxCoolRate
+    )
+    expect(upgraded(SHIP_AND_POWER_UPGRADE_IDS.dodgeRange, 3).dodgeRadius).toBeLessThanOrEqual(
+      DODGE.maxTriggerRadius
+    )
   })
 })

@@ -1,14 +1,14 @@
 // Ordered script for the onboarding demo wave. Pure data — the machine
 // (tutorial-machine.ts) walks these steps and the UI projects them. The core
-// lesson is that the player is independent from the ship: the ship flies on its
-// own; the player defends it by clicking (abilities + allies) and can only nudge
-// the ship with a slingshot fling.
+// lesson is a split of jobs: the ship goes only where the player draws a course
+// for it and holds position otherwise, while the player's real work is clicking
+// to cast abilities anywhere on the field.
 
 export const TutorialTriggerKind = {
   // Advances when the player clicks/taps to cast.
   click: 'click',
-  // Advances when the player flings the ship via the slingshot.
-  fling: 'fling',
+  // Advances when the player draws a course for the ship.
+  steer: 'steer',
   // Advances when power has drained to POWER_LOW_FRACTION.
   powerLow: 'powerLow',
   // Advances when the player selects a different ability (hotkey or toolbar tap).
@@ -20,7 +20,7 @@ export const TutorialTriggerKind = {
   // Advances when the shield has been restored (the shield space-metal ability).
   shieldRestored: 'shieldRestored',
   // Advances once the ship has taken damage (shield dropped below full) — the
-  // mine beat, where the player slingshots into a mine and feels the hit.
+  // mine beat, where a mine goes off against the hull and the player feels it.
   shipDamaged: 'shipDamaged',
   // Advances only when the player presses the Next / Finish button.
   acknowledge: 'acknowledge',
@@ -54,9 +54,10 @@ export type TutorialStep = {
   // Off everywhere except the beats that teach casting, so stray clicks during
   // a "watch"/"freeze" beat don't fire a meteorite. Defaults false.
   allowCast?: boolean
-  // Whether the player can grab + fling the ship on this beat. Off everywhere
-  // except the slingshot beat, so a frozen beat can't be flung past. Defaults false.
-  allowFling?: boolean
+  // Whether the player can grab the ship and draw it a course on this beat. Off
+  // everywhere except the steering beat, so a frozen beat can't be driven past.
+  // Defaults false.
+  allowMoveOrder?: boolean
   // Keep a target enemy alive on this beat (respawn a tougher drone if it's
   // destroyed), so there's always something to aim at. Defaults false.
   keepEnemyAlive?: boolean
@@ -65,9 +66,9 @@ export type TutorialStep = {
   allowAbilityKeys?: boolean
   // Let the space-metal hotkeys (F/G) fire on this beat (the shield-refresh beat). Defaults false.
   allowSpaceMetalKeys?: boolean
-  // One-shot setup applied when this beat opens: drop a space metal pickup, place
-  // a mine in the ship's path to fly into, park shield regen (so the mine's hit
-  // sticks until repaired), or refill power (so a costly ability is affordable).
+  // One-shot setup applied when this beat opens: drop a space metal pickup, set
+  // a mine against the hull, park shield regen (so the mine's hit sticks until
+  // repaired), or refill power (so a costly ability is affordable).
   spawnsMetal?: boolean
   spawnsMine?: boolean
   parksShieldRegen?: boolean
@@ -86,9 +87,9 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     spotlight: TutorialSpotlightKind.ship,
     freeze: false,
     copyDesktop:
-      "This is your ship. It flies itself — you don't pilot it. You're the guardian: keep it alive.",
+      "This is your ship. It holds position until you tell it to move, and it has no guns. You're the guardian: keep it alive.",
     copyTouch:
-      "This is your ship. It flies itself — you don't pilot it. You're the guardian: keep it alive.",
+      "This is your ship. It holds position until you tell it to move, and it has no guns. You're the guardian: keep it alive.",
   },
   {
     id: 'attackPrompt',
@@ -127,37 +128,34 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     copyTouch: "Power's out. It refills on its own — spend it wisely.",
   },
   {
-    id: 'flingPrompt',
-    trigger: TutorialTriggerKind.fling,
+    // Unfrozen so the ship actually flies the drawn line while the card is up —
+    // watching it trace the curve is the lesson.
+    id: 'steerPrompt',
+    trigger: TutorialTriggerKind.steer,
     spotlight: TutorialSpotlightKind.ship,
-    freeze: true,
-    allowFling: true,
-    copyDesktop:
-      "You can't steer the ship, but you can fling it: drag it and let go. Fling too often and it overheats.",
-    copyTouch:
-      "You can't steer the ship, but you can fling it: drag it and let go. Fling too often and it overheats.",
+    freeze: false,
+    allowMoveOrder: true,
+    copyDesktop: 'Drag from the ship to draw a course, then let go. It flies the line you drew.',
+    copyTouch: 'Drag from the ship to draw a course, then let go. It flies the line you drew.',
   },
   {
-    // Also settle time: the mine row on the next beat is laid relative to the
-    // ship, so the fling gets until the player taps Next to decay before the
-    // row is placed in its path.
-    id: 'flingResolve',
+    id: 'steerResolve',
     trigger: TutorialTriggerKind.acknowledge,
     spotlight: TutorialSpotlightKind.none,
     freeze: false,
-    copyDesktop: "That's your only steering — use it to yank the ship out of danger.",
-    copyTouch: "That's your only steering — use it to yank the ship out of danger.",
+    copyDesktop:
+      'It waits there for the next course. Distance costs engine heat, so pick your moment.',
+    copyTouch:
+      'It waits there for the next course. Distance costs engine heat, so pick your moment.',
   },
   {
-    id: 'mineWatch',
+    id: 'mineHit',
     trigger: TutorialTriggerKind.shipDamaged,
     spotlight: TutorialSpotlightKind.mine,
     freeze: false,
     spawnsMine: true,
-    copyDesktop:
-      "Mines ahead. They damage anything that touches them, and the ship won't dodge. Watch.",
-    copyTouch:
-      "Mines ahead. They damage anything that touches them, and the ship won't dodge. Watch.",
+    copyDesktop: 'A mine, right against the hull. Hazards sit where they are — steer around them.',
+    copyTouch: 'A mine, right against the hull. Hazards sit where they are — steer around them.',
   },
   {
     id: 'collectMetal',
@@ -169,9 +167,6 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     // Park the shield's regen so the mine's hit sticks until the player repairs
     // it on the next beat — otherwise it would quietly heal on its own here.
     parksShieldRegen: true,
-    // Anchor the ship (orbit a target) so it doesn't drift off and carry the
-    // camera away from the static pickup before the player clicks it.
-    keepEnemyAlive: true,
     copyDesktop: 'That dented your shield. Enemies drop ⬢ space metal — click a piece to grab it.',
     copyTouch: 'That dented your shield. Enemies drop ⬢ space metal — tap a piece to grab it.',
   },

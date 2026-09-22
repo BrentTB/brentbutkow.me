@@ -58,17 +58,17 @@ const GEN_REPEL_PUSH = 18
 
 // Charged heavy laser — the boss's teeth, fired only while the shield is down (every
 // generator dead). A brightening beam line telegraphs it for chargeDuration, then a
-// fast, hard-hitting bolt fires where the ship was: you slingshot off the line, not
+// fast, hard-hitting bolt fires where the ship was: you steer off the line, not
 // tank it. Phase 2 fires it on a tighter cooldown.
 export const DREADNOUGHT_LASER = {
   chargeDuration: 1.2,
   cooldownP1: 2.8,
   cooldownP2: 1.6,
   damage: 35,
-  // Faster than a slingshot fling — you dodge by breaking its line, not racing it.
+  // Faster than any ship — you dodge by breaking its line, not racing it.
   speed: 900,
-  // Capped homing (rad/s): the bolt curves toward the ship as it flies, so natural
-  // drift can't shake it — but a slingshot out-turns it. 0 would be a straight shot.
+  // Capped homing (rad/s): the bolt curves toward the ship as it flies, so a parked
+  // ship can't shake it — but a drawn course out-turns it. 0 would be a straight shot.
   homingTurnRate: 2,
   // Self-destructs after this long, so a missed bolt fizzles instead of looping back
   // around behind the ship in a big homing circle.
@@ -128,7 +128,7 @@ function positionGeneratorRing(boss: Enemy, gens: Enemy[]): Map<string, { pos: V
 
 // Telegraph for the charged laser: a beam line from the boss along its aim that
 // brightens and thickens as the charge completes, so the player knows where — and
-// when — to slingshot clear. Drawn only while charging.
+// when — to steer clear. Drawn only while charging.
 function renderLaserCharge(ctx: CanvasRenderingContext2D, boss: Enemy, camera: Camera): void {
   const runtime = getBossRuntime(boss, EnemyKind.dreadnought)
   if (runtime?.laserStage !== LaserStage.charging || !runtime.laserAim) return

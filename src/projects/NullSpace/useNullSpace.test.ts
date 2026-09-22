@@ -355,18 +355,18 @@ describe('selectionAfterUltimatePurchase', () => {
   })
 })
 
-describe('useNullSpace — slingshot', () => {
-  it('exposes neutral slingshot heat on a fresh game', () => {
+describe('useNullSpace — move orders', () => {
+  it('exposes neutral engine heat on a fresh game', () => {
     const canvasRef = createRef<HTMLCanvasElement>()
     const { result } = renderHook(() => useNullSpace(canvasRef))
-    expect(result.current.uiState.slingHeat).toBe(0)
-    expect(result.current.uiState.slingOverheated).toBe(false)
+    expect(result.current.uiState.engineHeat).toBe(0)
+    expect(result.current.uiState.overheated).toBe(false)
   })
 
-  // The flick gesture only reaches the engine through the render loop, which
+  // The draw gesture only reaches the engine through the render loop, which
   // needs a live canvas — stub just enough of the browser drawing surface to
   // run it under jsdom, then step the loop by hand.
-  describe('flick gesture (live render loop)', () => {
+  describe('draw gesture (live render loop)', () => {
     let frame: ((t: number) => void) | null = null
     let canvas: HTMLCanvasElement
 
@@ -435,26 +435,26 @@ describe('useNullSpace — slingshot', () => {
       step(0) // first tick is dt=0 — just initializes game time
     }
 
-    it('a drag-release off the ship builds slingshot heat', () => {
+    it('a drag-release off the ship sets a course and builds engine heat', () => {
       const canvasRef = { current: canvas }
       const { result } = renderHook(() => useNullSpace(canvasRef))
       startPlaying(result)
 
       // Screen origin maps to the ship under the centered camera, so this grabs
-      // the ship, drags 100px, and releases into a flick.
+      // the ship, draws a 100px stroke, and releases it as a course.
       pointer(canvas, 'pointerdown', 0, 0)
       pointer(canvas, 'pointermove', 100, 0)
       pointer(window, 'pointerup', 100, 0)
-      step(16) // consume the queued flick
+      step(16) // consume the queued order
 
-      expect(result.current.uiState.slingHeat).toBeGreaterThan(0)
-      expect(result.current.uiState.slingOverheated).toBe(false)
+      expect(result.current.uiState.engineHeat).toBeGreaterThan(0)
+      expect(result.current.uiState.overheated).toBe(false)
     })
 
-    // Regression: a press on the ship used to be swallowed by the slingshot
-    // grab, making enemies near the ship untargetable. A sub-threshold release
-    // must fall through to a normal ability tap (and never fling).
-    it('a tap on the ship (no drag) fires the selected ability instead of flinging', () => {
+    // Regression: a press on the ship used to be swallowed by the grab, making
+    // enemies near the ship untargetable. A sub-threshold release must fall
+    // through to a normal ability tap (and never set a course).
+    it('a tap on the ship (no drag) fires the selected ability instead of steering', () => {
       const canvasRef = { current: canvas }
       const { result } = renderHook(() => useNullSpace(canvasRef))
       startPlaying(result)
@@ -464,14 +464,14 @@ describe('useNullSpace — slingshot', () => {
       pointer(window, 'pointerup', 0, 0)
       step(16) // consume the queued tap
 
-      expect(result.current.uiState.slingHeat).toBe(0)
+      expect(result.current.uiState.engineHeat).toBe(0)
       // The starting meteorite costs power — proof the tap reached the resolver.
       expect(result.current.uiState.power).toBeLessThan(powerBefore)
     })
 
-    // Regression: releasing a grab after a pause must NOT queue a flick that
+    // Regression: releasing a grab after a pause must NOT queue an order that
     // fires on resume. Without the phase guard in handlePointerUp it leaks.
-    it('discards a flick released while paused', () => {
+    it('discards a course released while paused', () => {
       const canvasRef = { current: canvas }
       const { result } = renderHook(() => useNullSpace(canvasRef))
       startPlaying(result)
@@ -483,7 +483,7 @@ describe('useNullSpace — slingshot', () => {
       act(() => result.current.handleResume())
       step(16)
 
-      expect(result.current.uiState.slingHeat).toBe(0)
+      expect(result.current.uiState.engineHeat).toBe(0)
     })
 
     // Regression: restarting from the (paused) pause menu used to leave the game

@@ -67,7 +67,7 @@ function mixedCounts(waveNumber: number): WaveCounts {
   let tank = Math.max(0, Math.floor((waveNumber - 1) / 3))
   let shooter = Math.max(0, Math.floor((waveNumber - 2) / 3))
   let bomber = Math.max(0, Math.floor((waveNumber - 4) / 4))
-  // Dashers appear from wave 1 — they force the slingshot dodge from the start.
+  // Dashers appear from wave 1 — they force you to keep the ship moving from the start.
   const dasher = 1 + Math.floor(waveNumber / 4)
   const swarmPacks = Math.max(0, Math.floor((waveNumber - 3) / 4))
   if (drone > WAVE_COMP.maxDrones) {

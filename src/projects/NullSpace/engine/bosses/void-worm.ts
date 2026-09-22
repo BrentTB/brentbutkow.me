@@ -41,11 +41,11 @@ export const VOID_WORM = {
   cruiseDuration: 3.5,
   // The stall before a lunge — the player's dodge window.
   windupDuration: 0.6,
-  // Faster than any ship patrol speed (max 180); a slingshot fling (600) escapes.
+  // Faster than a dreadnought following a course; a fighter's outruns it.
   chargeSpeed: 380,
   chargeDuration: 1.1,
   // Radians/sec the lunge curves to track the ship — a flat sidestep no longer shakes
-  // it; you must juke hard or slingshot. Capped so it stays dodgeable.
+  // it; you must steer well clear. Capped so it stays dodgeable.
   chargeTurnRate: 1.8,
   // Damage the head takes while any segment still shields it — reduced, not zero, so
   // hits register and chip it, but clearing the body is far faster (and stops it
@@ -159,7 +159,7 @@ export const VOID_WORM_BOSS: BossDefinition = {
           : { ...worm, stageTimer, heading }
     } else {
       // Lunge while curving to track the ship (capped) — a flat sidestep can't shake
-      // it; the ship has to juke hard or slingshot clear, not just step aside.
+      // it; the ship has to be steered out of its line, not just nudged aside.
       const heading = steerToward(boss.pos, worm.heading, ctx.shipPos, VOID_WORM.chargeTurnRate, dt)
       const pos = wrapPosition({
         x: boss.pos.x + heading.x * VOID_WORM.chargeSpeed * dt,

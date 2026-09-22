@@ -1,31 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { driftWithWeave, steerToward } from './steering'
-
-describe('driftWithWeave', () => {
-  it('advances purely along forward when amplitude is 0', () => {
-    const r = driftWithWeave({ x: 0, y: 0 }, { x: 0, y: 1 }, 100, { amplitude: 0, phase: 0 }, 0.1)
-    expect(r.vel.x).toBeCloseTo(0, 6)
-    expect(r.vel.y).toBeCloseTo(100, 6)
-    expect(r.pos.x).toBeCloseTo(0, 6)
-    expect(r.pos.y).toBeCloseTo(10, 6)
-  })
-
-  it('adds a perpendicular weave whose sign flips across the phase', () => {
-    const dir = { x: 0, y: 1 }
-    const a = driftWithWeave({ x: 0, y: 0 }, dir, 100, { amplitude: 50, phase: 0 }, 0.1)
-    const b = driftWithWeave({ x: 0, y: 0 }, dir, 100, { amplitude: 50, phase: 0.5 }, 0.1)
-    expect(a.vel.x).not.toBeCloseTo(0, 6)
-    expect(Math.sign(a.vel.x)).toBe(-Math.sign(b.vel.x))
-    // Weave is perpendicular — the forward (y) component is unaffected.
-    expect(a.vel.y).toBeCloseTo(100, 6)
-  })
-
-  it('does not mutate the input position', () => {
-    const pos = { x: 5, y: 5 }
-    driftWithWeave(pos, { x: 0, y: 1 }, 100, { amplitude: 50, phase: 0.2 }, 0.1)
-    expect(pos).toEqual({ x: 5, y: 5 })
-  })
-})
+import { steerToward } from './steering'
 
 describe('steerToward', () => {
   it('holds a heading already aimed at the target', () => {
@@ -47,5 +21,28 @@ describe('steerToward', () => {
     for (let i = 0; i < 200; i++) h = steerToward({ x: 0, y: 0 }, h, { x: 0, y: 100 }, 4, 0.1)
     expect(h.x).toBeCloseTo(0, 2)
     expect(h.y).toBeCloseTo(1, 2)
+  })
+
+  // Regression: this used to lerp the two direction vectors and normalise the
+  // result. At exactly 180° the blend of two opposed unit vectors stays collinear
+  // with them, so normalising snapped it back and the heading never came about —
+  // it stayed pinned the wrong way forever. A ship sent back the way it came, or
+  // an enemy whose target crossed directly behind it, locked up.
+  it('comes about from a dead-opposite heading instead of locking up', () => {
+    // Heading +y, target due −y: the exact degenerate case.
+    const one = steerToward({ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -100 }, 4, 0.1)
+    expect(one.y).toBeLessThan(1) // actually began to turn
+    expect(Math.hypot(one.x, one.y)).toBeCloseTo(1, 6)
+
+    let h = { x: 0, y: 1 }
+    for (let i = 0; i < 200; i++) h = steerToward({ x: 0, y: 0 }, h, { x: 0, y: -100 }, 4, 0.1)
+    expect(h.y).toBeCloseTo(-1, 2)
+  })
+
+  it('turns the short way round rather than the long way', () => {
+    // Heading just past −x (below the axis), target due +x: the shortest turn
+    // continues downward through −y, not back up through +y.
+    const h = steerToward({ x: 0, y: 0 }, { x: -0.99, y: -0.14 }, { x: 100, y: 0 }, 4, 0.1)
+    expect(h.y).toBeLessThan(-0.14)
   })
 })

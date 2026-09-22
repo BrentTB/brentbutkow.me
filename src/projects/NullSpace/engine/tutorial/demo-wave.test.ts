@@ -10,7 +10,8 @@ import {
 } from './demo-wave'
 import { TUTORIAL_STEPS } from './tutorial-script'
 import { METEORITE_STRIKE } from '../abilities/ability-data'
-import { SECTOR } from '../../data'
+import { toroidalDelta } from '../math/toroid'
+import { HAZARD } from '../../data'
 
 describe('startTutorialRun', () => {
   const run = () => startTutorialRun(createInitialState())
@@ -57,10 +58,10 @@ describe('startTutorialRun', () => {
     expect(state.abilities.filter((a) => a.unlocked).length).toBeGreaterThanOrEqual(2)
   })
 
-  // Regression: demo drones were chase + speed 0, so a slingshot knockback was
+  // Regression: demo drones were chase + speed 0, so a knockback bump was
   // never damped (chase smooths velocity at a rate of speed/30 = 0) and the drone
   // coasted forever. Stationary movement decays the bump back to rest.
-  it('damps a slingshot knockback instead of coasting forever', () => {
+  it('damps a knockback bump instead of coasting forever', () => {
     const state = run()
     let drone = { ...state.enemies[0], vel: { x: 240, y: 0 } }
     for (let i = 0; i < 180; i++) {
@@ -105,19 +106,24 @@ describe('applyTutorialStepEnter', () => {
     expect(after.ship.shieldCooldownRemaining).toBeGreaterThan(100)
   })
 
-  it('lays a row of mines in the ship path and clears enemies so it flies into one', () => {
+  // The ship holds position now, so a mine laid ahead of it would sit there
+  // untouched and the shipDamaged beat would never resolve. It has to be within
+  // contact range of the hull.
+  it('sets the mine against the hull and clears enemies so it goes off at once', () => {
+    const before = base()
     const after = applyTutorialStepEnter(
-      base(),
+      before,
       stepWhere((s) => !!s.spawnsMine)
     )
-    expect(after.hazards.length).toBeGreaterThan(1)
+    expect(after.hazards).toHaveLength(1)
     expect(after.enemies).toHaveLength(0)
+    const { x, y } = toroidalDelta(before.ship.pos, after.hazards[0].pos)
+    expect(Math.hypot(x, y)).toBeLessThanOrEqual(before.ship.radius + HAZARD.mineRadius)
   })
 
   // Guards the staged handoff into the mine beat: the drones burst into death
-  // anims (not a silent vanish), sparks flag both the bursts and the fresh mines,
-  // and driftMomentum eases the ship's orbit heading into the forward drift.
-  it('stages the mine handoff: drone bursts, spawn sparks, and a heading ease', () => {
+  // anims (not a silent vanish), and sparks flag both the bursts and the mine.
+  it('stages the mine handoff: drone bursts and spawn sparks', () => {
     const before = base()
     const after = applyTutorialStepEnter(
       before,
@@ -125,7 +131,6 @@ describe('applyTutorialStepEnter', () => {
     )
     expect(after.deathAnims.length).toBe(before.deathAnims.length + before.enemies.length)
     expect(after.particles.length).toBeGreaterThan(before.particles.length)
-    expect(after.ship.driftMomentum).toBe(SECTOR.momentumWindow)
   })
 
   it('clears leftover mines when the collect beat opens', () => {

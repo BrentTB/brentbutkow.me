@@ -12,8 +12,8 @@ const DEFAULT_STATE: DasherState = {
 
 // A telegraphed charger. It closes on the target, stalls in a windup (the dodge
 // tell), lunges along a heading locked at the windup→charge transition, then
-// recovers (slow, vulnerable) and repeats. The lunge outruns any ship patrol
-// speed but not a slingshot fling, so it's a dodge check, not an unavoidable hit.
+// recovers (slow, vulnerable) and repeats. The lunge outruns a ship following a
+// course but not an evasive kick, so it's a dodge check, not an unavoidable hit.
 // The Void Worm boss runs a parallel cycle inline — it's entangled with the boss
 // runtime + segment chain, so this regular-enemy version stays separate.
 export function tickDasher(enemy: Enemy, ship: Ship, dt: number): Enemy {
@@ -49,9 +49,9 @@ export function tickDasher(enemy: Enemy, ship: Ship, dt: number): Enemy {
 
   if (state.stage === DashStage.charge) {
     // Lunge while curving to track the target (capped) — a flat sidestep can't shake
-    // it; you have to juke hard or slingshot clear. chargeSpeed is a fixed constant,
-    // exempt from wave-speed escalation, so the lunge always stays under the slingshot
-    // fling cap. Position wraps in the global per-frame pass, like every other MoveFn.
+    // it; you have to break its line early. chargeSpeed is a fixed constant, exempt
+    // from wave-speed escalation, so the lunge always stays under an evasive kick.
+    // Position wraps in the global per-frame pass, like every other MoveFn.
     const heading = steerToward(enemy.pos, state.heading, ship.pos, DASHER.chargeTurnRate, dt)
     const pos = {
       x: enemy.pos.x + heading.x * DASHER.chargeSpeed * dt,

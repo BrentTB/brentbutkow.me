@@ -3,6 +3,7 @@ import { Icon, IconName } from '../Icon/Icon'
 import { GamePhase } from '../../engine/types'
 import { useGameUIState } from '../../useGameUIState'
 import styles from './TopBar.module.scss'
+import { heatColor } from '../../renderer/heat-color'
 
 type TopBarProps = {
   isFullscreen: boolean
@@ -22,8 +23,8 @@ export function TopBar({ isFullscreen, gameSpeed, onPause, onToggleFullscreen }:
   const shieldRatio = Math.max(0, uiState.shipShield / uiState.shipMaxShield)
   const shieldOnCooldown = uiState.shieldCooldownRemaining > 0
   const powerRatio = Math.max(0, uiState.power / uiState.maxPower)
-  const heatRatio = Math.max(0, Math.min(1, uiState.slingHeat))
-  const heatColor = uiState.slingOverheated ? '#ff3322' : heatRatio > 0.66 ? '#ff8833' : '#e0a83c'
+  const heatRatio = Math.max(0, Math.min(1, uiState.engineHeat))
+  const heatBarColor = heatColor(heatRatio, uiState.overheated)
 
   return (
     <div className={styles.topBar}>
@@ -80,13 +81,13 @@ export function TopBar({ isFullscreen, gameSpeed, onPause, onToggleFullscreen }:
               // Track it live; the other bars keep the smooth transition.
               style={{
                 width: `${heatRatio * 100}%`,
-                backgroundColor: heatColor,
+                backgroundColor: heatBarColor,
                 transition: 'none',
               }}
             />
           </div>
           <span className={styles.barText}>
-            {uiState.slingOverheated ? 'OVERHEAT' : `${Math.round(heatRatio * 100)}%`}
+            {uiState.overheated ? 'OVERHEAT' : `${Math.round(heatRatio * 100)}%`}
           </span>
         </div>
       </div>

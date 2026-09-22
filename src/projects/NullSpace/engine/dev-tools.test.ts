@@ -45,6 +45,30 @@ describe('devPatchState', () => {
     expect(patched.ship.kind).toBe(ShipKind.interceptor)
   })
 
+  // The swap rebuilds the ship from the variant, so anything mid-flight has to be
+  // carried across by hand. A dropped move order would strand a ship the tester
+  // had just sent somewhere, mid-course.
+  it('carries a live move order across a ship swap', () => {
+    const base = playingState()
+    const moveOrder = {
+      points: [
+        { x: 1200, y: 1200 },
+        { x: 1400, y: 1200 },
+      ],
+      index: 1,
+    }
+    const state = { ...base, ship: { ...base.ship, moveOrder } }
+    const patched = devPatchState(state, { shipKind: ShipKind.dreadnought })
+    expect(patched.ship.moveOrder).toEqual(moveOrder)
+  })
+
+  it('takes the new variant follow speed on a swap', () => {
+    const state = playingState()
+    const slower = devPatchState(state, { shipKind: ShipKind.dreadnought })
+    const faster = devPatchState(state, { shipKind: ShipKind.interceptor })
+    expect(slower.ship.pathSpeed).toBeLessThan(faster.ship.pathSpeed)
+  })
+
   it('overriding nextBoss leaves the selection pool untouched', () => {
     const state = playingState()
     const patched = devPatchState(state, { nextBoss: EnemyKind.phaseShifter })

@@ -5,7 +5,8 @@ import {
   PROJECTILE_LIFETIME,
   PROJECTILE_RADIUS,
   ENEMY_STATS,
-  SLINGSHOT,
+  DODGE,
+  PATH,
 } from '../../data'
 import { HELPER, HELPER_FACTORY } from '../abilities/ability-data'
 import {
@@ -81,20 +82,22 @@ export function createShip(kind: ShipKind, worldSize: Vec2): Ship {
     shieldCooldownRemaining: 0,
     hpRegen: 0,
     speed: s.speed,
-    driftMomentum: 0,
-    // Random start phase so the idle weave doesn't always lead off the same way.
-    weavePhase: rng.next(),
+    moveOrder: null,
+    // Random start phase so held ships don't all sway in lockstep.
+    swayPhase: rng.next(),
     // Spawn heading; updated as the ship moves.
     lastHeading: { x: 0, y: 1 },
     escapeMode: null,
-    flingVel: { x: 0, y: 0 },
-    slingMaxSpeed: SLINGSHOT.baseSpeed,
-    slingJitter: SLINGSHOT.baseJitter,
-    slingCooldown: SLINGSHOT.baseCooldown,
-    slingCooldownRemaining: 0,
-    slingCoolRate: SLINGSHOT.baseCoolRate,
-    slingHeat: 0,
-    slingOverheated: false,
+    burstVel: { x: 0, y: 0 },
+    dodgeRadius: DODGE.baseTriggerRadius,
+    dodgeCooldown: 0,
+    pathSpeed: s.speed * PATH.speedMult,
+    heatPerUnit: PATH.baseHeatPerUnit,
+    orderCooldown: PATH.baseCooldown,
+    orderCooldownRemaining: 0,
+    heatCoolRate: PATH.baseCoolRate,
+    engineHeat: 0,
+    overheated: false,
     hitFlash: 0,
     hitFlashCooldown: 0,
     wormContactCooldown: 0,

@@ -3,7 +3,7 @@ import { tickDasher } from './dasher'
 import { createEnemy, createShip } from './entity-creator'
 import { DashStage, EnemyKind, ShipKind } from '../types'
 import type { DasherState, Enemy } from '../types'
-import { DASHER, SLINGSHOT, WORLD_SIZE } from '../../data'
+import { DASHER, DODGE, WORLD_SIZE } from '../../data'
 
 // tickDasher only reads ship.pos — a fighter parked at the target works as one.
 function targetAt(pos: { x: number; y: number }) {
@@ -83,7 +83,8 @@ describe('tickDasher', () => {
     expect(Math.hypot(h.x, h.y)).toBeCloseTo(1)
   })
 
-  it('charges slower than a slingshot fling — a dodge check, not a wall', () => {
-    expect(DASHER.chargeSpeed).toBeLessThan(SLINGSHOT.baseSpeed)
+  it('charges slower than an evasive kick — a dodge check, not a wall', () => {
+    // A ship left holding position can always reflex-kick clear of a lunge.
+    expect(DASHER.chargeSpeed).toBeLessThan(DODGE.burstSpeed)
   })
 })

@@ -48,14 +48,22 @@ type EscapeModeState = {
   heading: Vec2
 }
 
+// A player-drawn move order: world-space waypoints the ship walks in sequence.
+// `index` is the waypoint it is currently heading for; the order clears once it
+// arrives at the last one.
+type MoveOrder = {
+  points: Vec2[]
+  index: number
+}
+
 export type Ship = Entity & {
   kind: ShipKind
   speed: number
-  // Seconds left in the post-fling window where the resumed forward-drift still
-  // inherits the fling heading (eases back to forward) instead of snapping. 0 = pure drift.
-  driftMomentum: number
-  // Accumulated lateral-weave phase, advanced by dt during forward drift.
-  weavePhase: number
+  // The path the player drew for the ship to follow. null = holding position.
+  // The ship moves nowhere without one (bar a dodge kick and Escape Mode).
+  moveOrder: MoveOrder | null
+  // Accumulated phase for the cosmetic idle sway while holding position.
+  swayPhase: number
   shield: number
   maxShield: number
   shieldRegen: number
@@ -69,21 +77,25 @@ export type Ship = Entity & {
   // Set while Escape Mode is active. null when inactive. While set, the ship
   // is invincible and its movement is overridden by the escape-mode tick.
   escapeMode: EscapeModeState | null
-  // Residual slingshot velocity. A flick sets it; it decays each tick and, while
-  // non-trivial, overrides patrol so the ship coasts in the flung direction.
-  flingVel: Vec2
-  // Slingshot tuning, baked from upgrades (Power / Control / Cadence / Heat
-  // Sink), plus the live cooldown + heat state that gate the next flick.
-  slingMaxSpeed: number
-  slingJitter: number
-  slingCooldown: number
-  slingCooldownRemaining: number
-  slingCoolRate: number
-  // Heat 0..1. Each flick adds (scaled by charge); decays over time. At 1 the
-  // slingshot overheats — locked out (and the ship slows) until heat falls back
+  // Residual velocity from an evasive dodge kick. Decays each tick and, while
+  // non-trivial, overrides path following.
+  burstVel: Vec2
+  // How close a closing enemy must get before an idle ship kicks away. Baked
+  // from the Evasion Thrusters upgrade.
+  dodgeRadius: number
+  dodgeCooldown: number
+  // Drive tuning, baked from upgrades (Thrusters / Cadence / Efficiency / Heat
+  // Sink), plus the live cooldown + heat that gate the next order.
+  pathSpeed: number
+  heatPerUnit: number
+  orderCooldown: number
+  orderCooldownRemaining: number
+  heatCoolRate: number
+  // Heat 0..1. An order adds heat scaled by its path length; it decays over
+  // time. At 1 the drive overheats and the ship crawls until heat falls back
   // below the re-engage threshold.
-  slingHeat: number
-  slingOverheated: boolean
+  engineHeat: number
+  overheated: boolean
   // Cosmetic timer (seconds, counts down to 0) — render-only, never touches the
   // simulation. hitFlash washes the sprite white on damage.
   hitFlash: number
@@ -261,8 +273,9 @@ export type Projectile = Entity & {
   pierce?: { maxHits: number; hitEnemyIds: string[] }
   homing?: boolean
   // Capped homing toward the ship (rad/s), for enemy projectiles — the Dreadnought
-  // laser. Unlike `homing` (instant re-aim at enemies), this curves gently so a drift
-  // can't escape but a slingshot can. Steered in updateProjectiles via shipPos.
+  // laser. Unlike `homing` (instant re-aim at enemies), this curves gently so a
+  // parked ship can't escape but a drawn course can. Steered in updateProjectiles
+  // via shipPos.
   homingTurnRate?: number
   bounce?: {
     // Redirects left after the initial hit. The first enemy struck is free
@@ -557,7 +570,7 @@ export type WanderingBlackHoleEffect = EffectBase & {
   damage: number
 }
 
-// The three nebula flavours: fog (conceal), slow (drag movement + slingshot),
+// The three nebula flavours: fog (conceal), slow (drag movement + dodge kicks),
 // haze (degrade aim + warp the view). Value doubles as the runtime discriminator.
 export const NebulaVariant = { fog: 'fog', slow: 'slow', haze: 'haze' } as const
 export type NebulaVariant = (typeof NebulaVariant)[keyof typeof NebulaVariant]
@@ -977,9 +990,9 @@ export type PlayerInput = {
   selectedAbility: AbilityKind | null
   holdPos?: Vec2 | null
   isHolding?: boolean
-  // One-shot slingshot flick: unit drag direction + 0..1 charge (drag distance).
-  // Set the frame the player releases a ship-grab drag; cleared after one tick.
-  fling?: { dir: Vec2; charge: number } | null
+  // One-shot move order: the world-space path the player just drew. Set the
+  // frame they release a ship-grab drag; cleared after one tick.
+  movePath?: Vec2[] | null
   // OS "reduce motion" preference, sampled per frame. Gates cosmetic-only
   // particle emitters in the engine; the renderer reads its own copy too.
   reducedMotion?: boolean

@@ -14,7 +14,7 @@ import {
 } from './persistence'
 import { createInitialState } from '../game-loop'
 import { GamePhase } from '../types'
-import { CALAMITY } from '../../data'
+import { CALAMITY, PATH } from '../../data'
 
 beforeEach(() => {
   localStorage.clear()
@@ -188,6 +188,59 @@ describe('saveGame / loadGame / clearSave', () => {
     const state = createInitialState()
     localStorage.setItem('null-space-save', JSON.stringify({ version: 999, rngState: 1, state }))
     expect(loadGame()).toBeNull()
+  })
+
+  // The move-order rework renamed the ship's drive fields and three upgrade IDs.
+  // A v3 save is run-shaped enough to pass the structural check, so the version
+  // gate is the only thing stopping it loading into a half-broken state.
+  it('rejects a v3 save outright rather than half-loading it', () => {
+    const state = createInitialState()
+    localStorage.setItem('null-space-save', JSON.stringify({ version: 3, rngState: 1, state }))
+    expect(loadGame()).toBeNull()
+  })
+
+  // Guards the `...state` spread class of bug: a new nested field on Ship that
+  // nobody adds to the save path silently vanishes on reload.
+  it('round-trips a live move order, waypoints and all', () => {
+    const base = createInitialState()
+    const points = [
+      { x: 100, y: 100 },
+      { x: 240, y: 100 },
+      { x: 240, y: 380 },
+    ]
+    saveGame({ ...base, ship: { ...base.ship, moveOrder: { points, index: 1 } } }, 1)
+    expect(loadGame()?.state.ship.moveOrder).toEqual({ points, index: 1 })
+  })
+
+  describe('move order sanitising', () => {
+    // followPath reads these points every frame, so a hand-edited save must not
+    // be able to hand it a NaN waypoint to chase forever or an unbounded list.
+    const loadWithOrder = (moveOrder: unknown) => {
+      const base = createInitialState()
+      saveGame(base, 1)
+      const raw = JSON.parse(localStorage.getItem('null-space-save')!)
+      raw.state.ship.moveOrder = moveOrder
+      localStorage.setItem('null-space-save', JSON.stringify(raw))
+      return loadGame()?.state.ship.moveOrder
+    }
+
+    it.each([
+      ['a non-finite coordinate', { points: [{ x: 0, y: null }], index: 0 }],
+      ['a non-object waypoint', { points: ['nope'], index: 0 }],
+      ['points that are not an array', { points: 'nope', index: 0 }],
+      ['an empty point list', { points: [], index: 0 }],
+      ['a fractional index', { points: [{ x: 0, y: 0 }], index: 0.5 }],
+      ['a negative index', { points: [{ x: 0, y: 0 }], index: -1 }],
+      ['an index past the end', { points: [{ x: 0, y: 0 }], index: 5 }],
+      ['a non-object order', 'nope'],
+    ])('parks the ship when the save has %s', (_label, moveOrder) => {
+      expect(loadWithOrder(moveOrder)).toBeNull()
+    })
+
+    it('rejects a point list longer than the input layer can produce', () => {
+      const points = Array.from({ length: PATH.maxPoints + 1 }, (_, i) => ({ x: i, y: 0 }))
+      expect(loadWithOrder({ points, index: 0 })).toBeNull()
+    })
   })
 
   it('migrates a pre-grouping save (flat spawn fields) into state.spawn', () => {

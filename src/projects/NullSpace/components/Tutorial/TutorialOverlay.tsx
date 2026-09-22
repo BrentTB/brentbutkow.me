@@ -9,7 +9,7 @@ type TutorialOverlayProps = {
 }
 
 // Tutorial text card. Pinned over the play area but `pointer-events: none` on
-// the root, so canvas clicks/flings (the taught actions) pass straight through —
+// the root, so canvas clicks/drags (the taught actions) pass straight through —
 // only the card opts back in. The canvas spotlight (drawn in the renderer)
 // directs attention; this just narrates and gates.
 export function TutorialOverlay({ tutorial, onAck, onSkip }: TutorialOverlayProps) {

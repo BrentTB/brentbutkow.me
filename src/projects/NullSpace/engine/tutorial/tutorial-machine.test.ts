@@ -6,7 +6,7 @@ import { POWER_LOW_FRACTION, TutorialTriggerKind } from './tutorial-script'
 function signals(over: Partial<TutorialSignals> = {}): TutorialSignals {
   return {
     clicked: false,
-    flung: false,
+    steered: false,
     powerFraction: 1,
     abilitySwapped: false,
     swapAbilityUsed: false,
@@ -53,7 +53,7 @@ describe('advanceTutorial — triggers', () => {
     const stay = advanceTutorial(at(0), signals())
     expect(currentId(stay.state)).toBe('intro')
     expect(stay.awaitingAck).toBe(true)
-    expect(stay.copy).toContain('flies itself')
+    expect(stay.copy).toContain('holds position')
     const { state } = advanceTutorial(at(0), signals({ acknowledged: true }))
     expect(currentId(state)).toBe('attackPrompt')
   })
@@ -66,11 +66,11 @@ describe('advanceTutorial — triggers', () => {
     expect(steps.some((s) => 'durationSeconds' in s)).toBe(false)
   })
 
-  it('advances the mine beat once the ship takes damage (flew into the mine)', () => {
-    const stay = advanceTutorial(atId('mineWatch'), signals({ shieldFraction: 1 }))
-    expect(currentId(stay.state)).toBe('mineWatch')
+  it('advances the mine beat once the ship takes damage', () => {
+    const stay = advanceTutorial(atId('mineHit'), signals({ shieldFraction: 1 }))
+    expect(currentId(stay.state)).toBe('mineHit')
     expect(stay.frozen).toBe(false)
-    const { state } = advanceTutorial(atId('mineWatch'), signals({ shieldFraction: 0.6 }))
+    const { state } = advanceTutorial(atId('mineHit'), signals({ shieldFraction: 0.6 }))
     expect(currentId(state)).toBe('collectMetal')
   })
 
@@ -82,9 +82,9 @@ describe('advanceTutorial — triggers', () => {
     expect(currentId(state)).toBe('attackResolve')
   })
 
-  it('advances the fling beat on a fling', () => {
-    const { state } = advanceTutorial(atId('flingPrompt'), signals({ flung: true }))
-    expect(currentId(state)).toBe('flingResolve')
+  it('advances the steering beat on a drawn course', () => {
+    const { state } = advanceTutorial(atId('steerPrompt'), signals({ steered: true }))
+    expect(currentId(state)).toBe('steerResolve')
   })
 
   it('advances the power beat when power drops to the low fraction', () => {

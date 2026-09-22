@@ -50,15 +50,19 @@ import { toroidalDistance } from './math/toroid'
 import {
   ANIMATION,
   BOSS_LEVEL_INTERVAL,
+  DODGE,
   ENEMY_STATS,
   HAZARD,
+  IDLE_SWAY,
   NEBULA,
+  PATH,
   POWER_DEFAULTS,
   WARP,
   WAVES_PER_LEVEL,
   WORLD_SIZE,
   WORMHOLE,
 } from '../data'
+import type { Vec2 } from './types'
 import { TELEKINESIS, SOLAR_FLARE } from './abilities/ability-data'
 import { rng, setSessionSeed } from './math/random'
 
@@ -423,7 +427,7 @@ describe('updateGameState', () => {
 })
 
 // The progression fix lives here: on sector clear the portal spawns just ahead
-// of the ship (not at a fixed far point), residual fling/escape is cancelled so
+// of the ship (not at a fixed far point), a residual order/kick/escape is cancelled so
 // the cutscene flight is clean, and dropped loot is set homing for the fly-in
 // vacuum. A regression that mis-places the portal or skips the cleanup passes
 // every advanceWarp test, so beginWarp needs its own guard.
@@ -431,7 +435,7 @@ describe('beginWarp', () => {
   it('spawns the portal ahead of the ship and primes the cutscene', () => {
     let state = startGame(createInitialState(), ShipKind.fighter)
     state = startNextWave(state)
-    // Mid-fling, mid-escape, with an unclaimed metal drop still on the field.
+    // Mid-order, mid-kick, mid-escape, with an unclaimed metal drop on the field.
     state = {
       ...state,
       spaceMetal: 2,
@@ -450,7 +454,8 @@ describe('beginWarp', () => {
       enemies: [createEnemy(EnemyKind.drone, { x: state.ship.pos.x, y: state.ship.pos.y + 200 })],
       ship: {
         ...state.ship,
-        flingVel: { x: 200, y: -50 },
+        burstVel: { x: 200, y: -50 },
+        moveOrder: { points: [{ x: 0, y: 0 }], index: 0 },
         escapeMode: { phase: EscapeModePhase.dash, timer: 1, heading: { x: 1, y: 0 } },
       },
     }
@@ -463,8 +468,9 @@ describe('beginWarp', () => {
     expect(warped.phase).toBe(GamePhase.warping)
     expect(warped.warpTimer).toBe(WARP.maxDuration)
     expect(warped.warpFlashTimer).toBe(0)
-    // Residual fling / escape cleared so the cutscene flight is clean.
-    expect(warped.ship.flingVel).toEqual({ x: 0, y: 0 })
+    // Residual order / dodge kick / escape cleared so the cutscene flies clean.
+    expect(warped.ship.burstVel).toEqual({ x: 0, y: 0 })
+    expect(warped.ship.moveOrder).toBeNull()
     expect(warped.ship.escapeMode).toBeNull()
     // Enemies clear, but dropped loot rides the cutscene — now homing — to be
     // vacuumed to the ship during the fly-in rather than auto-banked. The calamity
@@ -2074,21 +2080,63 @@ describe('updateGameState — sector progression', () => {
     expect(next.wave).toBe(clearedWave + 1)
   })
 
-  it('hunts toward a nearby enemy instead of ignoring it', () => {
-    // Gate spawning so only the planted (stationary, un-killable) enemy is present.
+  // Gates spawning so only the planted (stationary, un-killable) enemy exists.
+  const withPlantedEnemy = (offset: Vec2) => {
     const planted = playing()
-    let state = { ...planted, spawn: { ...planted.spawn, waveTimer: 100 } }
-    const startPos = { ...state.ship.pos }
-    const enemyPos = { x: startPos.x, y: startPos.y - 500 } // up, well within half a world
-    state = {
-      ...state,
+    const base = { ...planted, spawn: { ...planted.spawn, waveTimer: 100 } }
+    const enemyPos = { x: base.ship.pos.x + offset.x, y: base.ship.pos.y + offset.y }
+    return {
+      ...base,
       enemies: [{ ...createEnemy(EnemyKind.drone, enemyPos), speed: 0, hp: 1e6, maxHp: 1e6 }],
     }
-    const distBefore = Math.hypot(enemyPos.x - startPos.x, enemyPos.y - startPos.y)
+  }
+
+  it('holds position near an enemy instead of moving on its own', () => {
+    // The whole point of the move-order rework: no hunting, no fleeing, no
+    // drifting. Without an order the ship goes nowhere the player didn't ask for.
+    let state = withPlantedEnemy({ x: 0, y: -500 })
+    const startPos = { ...state.ship.pos }
     for (let i = 0; i < 20; i++) state = updateGameState(state, 0.1, noInput)
-    const distAfter = Math.hypot(enemyPos.x - state.ship.pos.x, enemyPos.y - state.ship.pos.y)
-    expect(distAfter).toBeLessThan(distBefore)
-    expect(state.ship.pos.y).toBeLessThan(startPos.y) // moved up toward the enemy
+    // Only the cosmetic idle sway, which is zero-mean and tiny.
+    expect(Math.hypot(state.ship.pos.x - startPos.x, state.ship.pos.y - startPos.y)).toBeLessThan(
+      IDLE_SWAY.amplitude
+    )
+    expect(state.ship.moveOrder).toBeNull()
+  })
+
+  it('flies a drawn course and stops at the end of it', () => {
+    let state = withPlantedEnemy({ x: 0, y: -500 })
+    const startPos = { ...state.ship.pos }
+    const target = { x: startPos.x + 300, y: startPos.y }
+    state = updateGameState(state, 0.016, { ...noInput, movePath: [{ ...startPos }, target] })
+    expect(state.ship.moveOrder).not.toBeNull()
+    for (let i = 0; i < 200 && state.ship.moveOrder !== null; i++) {
+      state = updateGameState(state, 0.05, noInput)
+    }
+    expect(state.ship.moveOrder).toBeNull()
+    expect(
+      Math.hypot(state.ship.pos.x - target.x, state.ship.pos.y - target.y)
+    ).toBeLessThanOrEqual(PATH.arriveRadius)
+  })
+
+  it('does not dodge a closing enemy while flying a drawn course', () => {
+    // The invariant the design rests on: a course the player drew is never
+    // overridden by the ship's own reflex.
+    const chaser = { x: DODGE.baseTriggerRadius / 2, y: 0 }
+    let state = withPlantedEnemy(chaser)
+    const startPos = { ...state.ship.pos }
+    state = {
+      ...state,
+      // Aimed at the ship so the closing check passes if it were ever consulted.
+      enemies: [{ ...state.enemies[0], vel: { x: -200, y: 0 } }],
+    }
+    state = updateGameState(state, 0.016, {
+      ...noInput,
+      movePath: [{ ...startPos }, { x: startPos.x, y: startPos.y - 400 }],
+    })
+    for (let i = 0; i < 10; i++) state = updateGameState(state, 0.05, noInput)
+    expect(state.ship.burstVel).toEqual({ x: 0, y: 0 })
+    expect(state.ship.moveOrder).not.toBeNull()
   })
 
   it('banks dropped loot through the warp (flies in, none lost) after a sector clear', () => {

@@ -3,12 +3,12 @@ import {
   ASTEROID,
   BOSS_LEVEL_INTERVAL,
   CALAMITY,
+  DODGE,
   FORWARD_DIR,
   HAZARD,
   NEBULA,
   PARTICLE_DEFAULTS,
   POWER_DEFAULTS,
-  SECTOR,
   WARP,
   WORLD_SIZE,
   WORMHOLE,
@@ -50,12 +50,15 @@ import { MAX_DT } from './world/time'
 import { processSpawnQueue } from './systems/spawner'
 import {
   applyDamageToShip,
-  applySlingshot,
+  followPath,
+  issueMoveOrder,
+  tickBurst,
+  tickDodge,
+  tickEngineHeat,
   tickEscapeMode,
-  tickFling,
-  tickSlingHeat,
-  updateShipDrift,
+  tickIdle,
 } from './entities/ship'
+import { nearestEnemyWhere } from './entities/enemy-query'
 import { updateEnemyMovement, updateEnemyShooting } from './entities/enemy'
 import { rollAllyWeapon, updateAllies } from './entities/ally'
 import {
@@ -320,10 +323,11 @@ export function resetForSector(state: GameState): GameState {
       ...state.ship,
       pos: { ...center },
       vel: { x: 0, y: 0 },
-      flingVel: { x: 0, y: 0 },
-      driftMomentum: 0,
-      // Random start phase so each sector's idle weave doesn't always lead off right.
-      weavePhase: rng.next(),
+      burstVel: { x: 0, y: 0 },
+      // A fresh sector starts with the ship holding still, awaiting orders.
+      moveOrder: null,
+      // Random start phase so each sector's idle sway doesn't begin identically.
+      swayPhase: rng.next(),
       lastHeading: { ...FORWARD_DIR },
     },
   }
@@ -511,16 +515,13 @@ function getWeaponForUnlockUpgrade(upgradeId: UpgradeId): AbilityKind | null {
 // of the ship, then hands off to advanceWarp which flies the ship into it. Dropped
 // loot isn't auto-pocketed — it's marked homing so it visibly flies to the ship
 // during the cutscene (a safety sweep at completion banks any straggler). The
-// player has no slingshot control while warping (updateGameState early-returns).
+// player cannot steer while warping (updateGameState early-returns).
 export function beginWarp(state: GameState): GameState {
-  // Portal spawns far ahead along the ship's current heading (its travel direction),
-  // so the fly-in continues straight instead of snapping the ship around. Falls back
-  // to its last heading when it's essentially still — never the fixed "up" axis.
-  const speed = Math.hypot(state.ship.vel.x, state.ship.vel.y)
-  const heading =
-    speed > 1
-      ? { x: state.ship.vel.x / speed, y: state.ship.vel.y / speed }
-      : state.ship.lastHeading
+  // Portal spawns far ahead along the ship's facing, so the fly-in continues
+  // straight instead of snapping it around. Read from lastHeading rather than
+  // live velocity: a held ship's only motion is the idle sway, which runs
+  // sideways and would throw the portal 90° off.
+  const heading = state.ship.lastHeading
   const portalPos = wrapPosition({
     x: state.ship.pos.x + heading.x * WARP.spawnAhead,
     y: state.ship.pos.y + heading.y * WARP.spawnAhead,
@@ -544,8 +545,8 @@ export function beginWarp(state: GameState): GameState {
     // lingering ability effects — rides along as pure UI through the cutscene instead
     // of popping the instant the sector clears. The sim is frozen so nothing applies,
     // and resetForSector lays out a fresh field on arrival.
-    // Cancel any residual fling / escape so the cutscene flight is clean.
-    ship: { ...state.ship, flingVel: { x: 0, y: 0 }, escapeMode: null },
+    // Cancel any residual order / dodge kick / escape so the cutscene flies clean.
+    ship: { ...state.ship, burstVel: { x: 0, y: 0 }, moveOrder: null, escapeMode: null },
   }
 }
 
@@ -911,33 +912,28 @@ export function updateGameState(state: GameState, dt: number, input: PlayerInput
     .filter((e): e is GravityLureEffect => e.kind === EffectKind.gravityLure)
     .map((e) => ({ pos: e.pos, radius: e.lureRadius }))
 
-  // --- Hunt target: the nearest VISIBLE enemy the ship's auto-drift steers toward.
-  // The ship has no weapon — this only points its idle movement. Fog-concealed
-  // enemies are skipped so it never chases something the player can't see; bosses
-  // ignore fog (always shown + tracked), matching the renderer and enemy AI. ---
-  let huntTarget: Vec2 | null = null
-  let huntBest = Infinity
-  for (const e of enemies) {
-    if (!e.boss && !enemyVisibleToPlayerSide(e.pos, nebulaField)) continue
-    const { x: hdx, y: hdy } = toroidalDelta(ship.pos, e.pos)
-    const d = hdx * hdx + hdy * hdy
-    if (d < huntBest) {
-      huntBest = d
-      huntTarget = e.pos
-    }
-  }
+  // --- Dodge threat: the nearest VISIBLE enemy close enough to make an idle ship
+  // flinch. Fog-concealed enemies are skipped so it never reacts to something the
+  // player can't see; bosses ignore fog (always shown + tracked), matching the
+  // renderer and enemy AI. ---
+  const dodgeThreat = nearestEnemyWhere(
+    ship.pos,
+    enemies,
+    ship.dodgeRadius,
+    (e) => Boolean(e.boss) || enemyVisibleToPlayerSide(e.pos, nebulaField)
+  )
 
   // --- Ship movement ---
-  // Priority: Escape Mode (invincible dash) > slingshot coast > auto-movement.
-  // A flick sets the coast velocity; while it lasts the ship overrides its
-  // auto-movement, then resumes hunting/drifting from wherever it landed.
-  // A slow nebula heavily drags drift (and enemies/allies), but only gently hinders
-  // the slingshot — your escape tool stays usable.
+  // Priority: Escape Mode (invincible dash) > dodge kick > drawn path > holding.
+  // The ship goes only where the player sent it; the dodge is the lone exception
+  // and tickDodge suppresses itself whenever a move order is live.
+  // A slow nebula heavily drags path following (and enemies/allies), but only
+  // gently hinders a dodge kick — the reflex that saves you stays usable.
   const shipInSlow = inZone(ship.pos, nebulaField.slow)
-  const shipSlingSlow = shipInSlow ? NEBULA.slowSlingMult : 1
-  const shipDriftSlow = shipInSlow ? NEBULA.slowMult : 1
-  if (input.fling && ship.escapeMode === null) {
-    ship = applySlingshot(ship, input.fling, shipSlingSlow)
+  const shipBurstSlow = shipInSlow ? NEBULA.slowSlingMult : 1
+  const shipPathSlow = shipInSlow ? NEBULA.slowMult : 1
+  if (input.movePath && ship.escapeMode === null) {
+    ship = issueMoveOrder(ship, input.movePath)
   }
   let escapeTrailAccumulator = state.escapeTrailAccumulator
   const escape = tickEscapeMode(ship, dt, escapeTrailAccumulator)
@@ -945,18 +941,31 @@ export function updateGameState(state: GameState, dt: number, input: PlayerInput
   particles = [...particles, ...escape.particles]
   escapeTrailAccumulator = escape.trailAccumulator
   if (ship.escapeMode === null) {
-    const flung = tickFling(ship, dt, shipSlingSlow)
-    ship = flung.ship
-    if (flung.active) {
-      // Coasting: arm the momentum window so the drift that resumes after the
-      // coast inherits this heading instead of snapping back toward forward.
-      ship = { ...ship, driftMomentum: SECTOR.momentumWindow }
-    } else {
-      ship = updateShipDrift(ship, dt, {
-        forwardDir: state.forwardDir,
-        target: huntTarget,
-        slowMult: shipDriftSlow,
-      })
+    const dodged = tickDodge(ship, dt, dodgeThreat)
+    // Thruster flare on the frame the reflex fires, so the ship's one piece of
+    // autonomy is something the player sees happen rather than just notices.
+    if (!input.reducedMotion && dodged.dodgeCooldown === DODGE.cooldown) {
+      const kick = Math.hypot(dodged.burstVel.x, dodged.burstVel.y) || 1
+      for (let i = 0; i < 6; i += 1) {
+        particles.push(
+          createParticle(
+            { ...dodged.pos },
+            {
+              x: (-dodged.burstVel.x / kick) * rng.range(60, 140) + rng.range(-30, 30),
+              y: (-dodged.burstVel.y / kick) * rng.range(60, 140) + rng.range(-30, 30),
+            },
+            '#6ae8f5',
+            0.35,
+            rng.range(2, 4)
+          )
+        )
+      }
+    }
+    ship = dodged
+    const burst = tickBurst(ship, dt, shipBurstSlow)
+    ship = burst.ship
+    if (!burst.active) {
+      ship = ship.moveOrder !== null ? followPath(ship, dt, shipPathSlow) : tickIdle(ship, dt)
     }
   }
 
@@ -1443,14 +1452,14 @@ export function updateGameState(state: GameState, dt: number, input: PlayerInput
     ship = { ...ship, hp: Math.min(ship.maxHp, ship.hp + ship.hpRegen * dt) }
   }
 
-  // --- Slingshot cooldown + heat ---
-  if (ship.slingCooldownRemaining > 0) {
-    ship = { ...ship, slingCooldownRemaining: Math.max(0, ship.slingCooldownRemaining - dt) }
+  // --- Move-order cooldown + engine heat ---
+  if (ship.orderCooldownRemaining > 0) {
+    ship = { ...ship, orderCooldownRemaining: Math.max(0, ship.orderCooldownRemaining - dt) }
   }
-  ship = tickSlingHeat(ship, dt)
+  ship = tickEngineHeat(ship, dt)
 
-  // Overheated ship vents smoke + red embers so the lockout reads on the ship itself.
-  if (ship.slingOverheated && rng.next() < 0.7) {
+  // Overheated ship vents smoke + red embers so the penalty reads on the ship itself.
+  if (ship.overheated && rng.next() < 0.7) {
     particles.push(
       createParticle(
         {

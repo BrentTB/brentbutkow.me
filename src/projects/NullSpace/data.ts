@@ -22,26 +22,52 @@ export const WORM_CONTACT_IFRAME = 0.8
 // multi-segment sweep, this one gates any HP hit from any source.
 export const DAMAGE_IFRAME = 0.6
 
-// Slingshot (flick the ship). Base values are deliberately weak + wild; the
-// ship upgrades (Power / Control / Cadence / Heat Sink) push toward strong,
-// precise, fast, and sustainable.
-export const SLINGSHOT = {
-  baseSpeed: 600, // peak coast speed at full charge (world units/sec)
-  baseJitter: 0.38, // ~22° random angular scatter per flick
-  minJitter: 0.05, // accuracy floor (~3°)
-  baseCooldown: 1, // seconds between flicks
-  minCooldown: 0.4, // cadence floor
-  // --- Heat: a slow-burn pool. 0..1; full-charge flicks add the most, tiny
-  // precise nudges almost nothing. Builds slowly (burst many flings before the
-  // cap) and cools slowly (a long recovery), so it reads as a long-term resource
-  // rather than a per-fling tax. Overheating doesn't lock you out — applySlingshot
-  // still flings at half distance for double heat — so you can always limp away.
-  heatPerFling: 0.18, // heat added by a FULL-charge flick (scaled by charge)
+// Move orders (drag from the ship to draw a path it follows). The ship moves
+// only where the player sends it; these values tune how fast it walks the path
+// and what a long order costs.
+export const PATH = {
+  // Follow speed = the ship variant's own cruise speed × this, plus Thruster
+  // tiers. At 1 a course is flown at exactly the pace the variant was tuned for
+  // (fighter 120, interceptor 180, dreadnought 75), so the variants stay
+  // distinct and nothing outruns the sector. Raising this makes every ship feel
+  // twitchy long before it feels fast — it is the first dial to reach for.
+  speedMult: 1,
+  // How sharply the ship swings onto the next waypoint. The turn radius this
+  // implies (speed / turnRate) must stay near arriveRadius or below, or the ship
+  // orbits waypoints it cannot turn tightly enough to reach. followPath also
+  // retires waypoints that fall behind the nose, which covers the fast variants
+  // where the radius still exceeds it.
+  turnRate: 10,
+  arriveRadius: 16, // a waypoint counts as reached inside this
+  // A drawn stroke is resampled to this arc-length spacing and capped, so a
+  // frantic scribble follows the same as a smooth line.
+  resampleSpacing: 26,
+  maxPoints: 96,
+  // --- Heat: an order costs heat by path LENGTH, so short spam and one long
+  // sweep cost the same per unit travelled — there's no cheap way to cross the
+  // map. 0..1; at 1 the drive overheats and the ship crawls until heat falls
+  // back under heatReengage. Never a lockout: you can always limp somewhere.
+  baseHeatPerUnit: 0.0002, // ≈0.2 heat for a 1000-unit path
+  minHeatPerUnit: 0.00008, // efficiency floor
+  baseCooldown: 0.35, // seconds before the next order can be drawn
+  minCooldown: 0.12, // cadence floor
   baseCoolRate: 0.05, // heat dissipated per second (raised by Heat Sink)
   maxCoolRate: 0.2, // cooling cap (sanity bound)
   heatReengage: 0.5, // overheat clears only once heat falls back below this
-  overheatSlowMult: 0.7, // patrol speed multiplier while overheated
-  heatJitterBonus: 0.3, // extra scatter (rad) at full heat — control slips as you heat up
+  overheatSpeedMult: 0.7, // follow speed while overheated
+} as const
+
+// The ship's one remaining scrap of autonomy: a short evasive kick, fired only
+// while it has NO active path. It never countermands an order the player gave.
+export const DODGE = {
+  baseTriggerRadius: 130, // an enemy closing inside this sets the ship off
+  maxTriggerRadius: 320, // cap so Evasion tiers can't make it twitch at nothing
+  // Outruns a dasher's charge, so the reflex is worth having when you left the
+  // ship parked.
+  burstSpeed: 520,
+  decay: 3.2, // per-second exponential decay of the kick
+  minSpeed: 45, // below this the burst is spent
+  cooldown: 1.5,
 } as const
 
 export const POWER_DEFAULTS = {
@@ -168,7 +194,7 @@ export const ENEMY_STATS = {
     attackRange: 220,
     // Laser attack. fireRange exceeds the standoff so it shoots from where it
     // holds; projectileSpeed is well under the player laser (800) so it reads as
-    // a slow beam the player can slingshot away from.
+    // a slow beam the player can steer clear of.
     fireRate: 0.5,
     fireRange: 480,
     projectileDamage: 12,
@@ -335,15 +361,16 @@ export const WAVE_COMP = {
 // Dasher charge cycle. Approaches within triggerRange, stalls for windupDuration
 // (the dodge tell), then lunges at chargeSpeed for chargeDuration while curving to
 // track the target (chargeTurnRate), then recovers (slow, vulnerable). chargeSpeed
-// sits above ship patrol speed but below a slingshot fling (600), and the tracking
-// means a flat sidestep won't shake it — a real juke or a slingshot will.
+// outruns a ship following a course, so a lunge lands unless you move first, but
+// stays under an evasive kick (DODGE.burstSpeed) so a parked ship can always
+// flinch clear. The tracking means a flat sidestep won't shake it either.
 export const DASHER = {
   triggerRange: 240,
   windupDuration: 0.6,
   chargeSpeed: 420,
   chargeDuration: 0.7,
   // Radians/sec the lunge curves toward the target. Enough to beat a lazy sidestep,
-  // capped so it stays dodgeable with a committed juke or slingshot.
+  // capped so a course drawn early still takes the ship out of its line.
   chargeTurnRate: 2.4,
   recoverDuration: 2,
   recoverSpeed: 50,
@@ -353,7 +380,7 @@ export const DASHER = {
 // surviving enemies jump by initialStep the instant it ends and keep speeding up
 // (rampPerSec per second, capped at maxMult) the longer it drags — so parking and
 // watching enemies trail the ship gets steadily worse. The cap keeps even escalated
-// enemies under a slingshot fling (600), so the player can always break away.
+// enemies slower than a fighter following a course, so you can always break away.
 export const WAVE_ESCALATION = {
   gracePeriod: 30,
   // Boss waves are meant to be long fights, so they get a much longer grace
@@ -399,26 +426,16 @@ export const SPAWN_DISTANCE = { min: 650, max: 1050 } as const
 // Half-width of the box swarm members scatter into around their shared spawn center.
 export const SWARM_SPAWN_SPREAD = 60
 
-// The world is a torus, but the ship keeps a gentle "forward" it drifts along when
-// idle — stored as a vector so the math is direction-agnostic. Forward is -y (up
-// the screen); flying off any edge wraps seamlessly to the opposite side.
+// The sector's "forward" axis — stored as a vector so the math stays
+// direction-agnostic. Forward is -y (up the screen). It orients the enemy spawn
+// cone and places the end-of-sector portal; the ship itself only moves where the
+// player sends it. Flying off any edge wraps seamlessly to the opposite side.
 export const FORWARD_DIR = { x: 0, y: -1 } as const
 
-// Ship idle-drift and hunt-orbit tuning.
-export const SECTOR = {
-  driftSpeed: 75, // gentle forward drift when no enemies (world units/sec)
-  weaveAmplitude: 90, // lateral weave half-width during idle drift
-  weaveFrequency: 0.5, // weave cycles/sec
-  momentumWindow: 0.6, // seconds the resumed drift inherits the fling heading
-  // The ship has no weapons, so it backs away rather than engages — holding
-  // enemies at a respectful orbit distance (so they stay on-screen) while kept
-  // deliberately leaky: driftSpeed/steerRate stay modest, so faster threats and
-  // dasher charges close in and force a player slingshot.
-  orbitRange: 238, // flee-orbit radius (px): how far the ship holds enemies off
-  orbitSpeedFraction: 0.7, // tangential (circling) speed = ship speed × this
-  fleeBias: 0.18, // outward lean: rest point sits this × speed beyond orbitRange
-  steerRate: 3, // how fast velocity eases toward the desired heading (flowy turns)
-} as const
+// How far a held ship sways, and how fast, purely so a stationary hull doesn't
+// read as a frozen sprite. Cosmetic drift with no heading — it can never carry
+// the ship anywhere, so it never looks like a decision.
+export const IDLE_SWAY = { amplitude: 4, frequency: 0.28 } as const
 
 // End-of-sector warp cutscene. The portal only appears once the sector clears:
 // it spawns `spawnAhead` units ahead of the ship (just offscreen), the ship flies
@@ -453,7 +470,7 @@ export const SPAWN_CONE = {
 
 // Mines scattered across the whole world — thread between them as the ship
 // advances (Escape Mode dashes through unharmed). Dense and present from wave 1
-// so the player must slingshot to navigate, not just sit and tap enemies.
+// so the player must steer to navigate, not just sit and tap enemies.
 export const HAZARD = {
   mineCount: 22, // mines scattered across the world
   mineRadius: 26, // trigger radius — an entity this close sets the mine off
@@ -487,7 +504,7 @@ export const CALAMITY = {
   shockwaveShareOfRest: 0.65,
   // Wandering black hole: a neutral drifting gravity well whose job is to inhibit
   // movement, not kill — strong pull, low damage. pullStrength stays under a
-  // slingshot fling (SLINGSHOT.baseSpeed) so you can always escape.
+  // fighter's follow speed (PATH.speedMult) so you can always escape.
   wellStartRadius: 60, // winks in this small...
   wellMaxRadius: 320, // ...and swells to this over wellGrowDuration
   wellGrowDuration: 2,
@@ -528,7 +545,7 @@ export const ASTEROID = {
 // Nebula calamity: neutral drifting zones (no damage). The three variants share one
 // spawn/lifetime shape; each applies a single symmetric modifier to whatever is
 // inside. fog conceals entities beyond the clear sight-bubbles (player's + allies');
-// slow drags movement and the slingshot; haze scatters auto-fire aim and warps the
+// slow drags movement and dodge kicks; haze scatters auto-fire aim and warps the
 // player's view. Everyone inside is affected equally — a natural hazard, not a tool.
 export const NEBULA = {
   duration: 16, // total lifetime (springs up, holds, dissipates)
@@ -606,6 +623,32 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.0.0',
+    date: '2026-08-15',
+    changes: {
+      breaking: [
+        'The ship no longer flies itself. It holds position until you draw it a course, and it will not go chasing enemies or backing away from them on its own.',
+        'The slingshot is gone, and so is its Control upgrade. Drag from the ship and you now draw a path instead of flicking it.',
+        'Runs saved before this update will not load. The ship works differently enough that resuming one would leave it half-broken.',
+      ],
+      features: [
+        'Drag from the ship to draw a course and let go. It flies exactly what you drew, whether that is a straight line out of trouble or a loop around an enemy, then waits there for the next one.',
+        'The course shows as you draw it, warming from cyan through amber to red as its length pushes engine heat toward the cap. The committed line stays on screen, dimming behind the ship as it goes.',
+        'A ship holding position kicks clear of anything closing on it, with a visible thruster flare. It will not do this while flying a course you set — your order always stands.',
+        'New Evasion Thrusters upgrade widens the range that reflex reacts from.',
+      ],
+      balance: [
+        'Distance costs engine heat, charged by the length of the course. One long sweep and a burst of short hops cost the same per unit travelled, so there is no cheap way across the map. Overheat and the drive crawls until it cools.',
+        'The Slingshot shop page is now Drive: Thrusters (follow speed), Cadence (redraw sooner), Efficiency (less heat per unit), Heat Sink (vent faster), Evasion Thrusters.',
+        'Expect to take more contact damage. The old auto-pilot was quietly backing the ship away from enemies the whole time; nothing does that for you now.',
+        'A course is flown at the pace the ship was always tuned for, so a dreadnought is still slow. Thrusters is where you buy speed.',
+      ],
+      ui: [
+        'Help and the tutorial say what the game actually is: you draw the ship its course, and your real job is still casting. The drag was never listed in the controls — it is now, at the top.',
+      ],
+    },
+  },
   {
     version: '1.17.1',
     date: '2026-07-26',

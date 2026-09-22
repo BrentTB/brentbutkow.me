@@ -2,7 +2,7 @@
   position: absolute;
   inset: 0;
   z-index: 30; // above the HUD so the card is never hidden
-  // Canvas clicks/flings pass through — only the card opts back in.
+  // Canvas clicks/drags pass through — only the card opts back in.
   pointer-events: none;
   display: flex;
   flex-direction: column;

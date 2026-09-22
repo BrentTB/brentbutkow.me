@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { secondsUntilSpeedUp, SPEEDUP_WARNING_LEAD, waveSpeedEscalation } from './wave-escalation'
-import { ENEMY_STATS, SLINGSHOT, WAVE_ESCALATION } from '../../data'
+import { DODGE, ENEMY_STATS, WAVE_ESCALATION } from '../../data'
 
 describe('waveSpeedEscalation', () => {
   it('is flat (1.0) through the grace period', () => {
@@ -36,10 +36,11 @@ describe('waveSpeedEscalation', () => {
     expect(waveSpeedEscalation(WAVE_ESCALATION.bossGracePeriod + 10, true)).toBeGreaterThan(1)
   })
 
-  it('keeps escalated enemies below a slingshot fling so the player can escape', () => {
-    // A drone escalated to the cap stays under a full slingshot fling, so the
-    // player can always outrun a stalled wave.
-    expect(ENEMY_STATS.drone.speed * WAVE_ESCALATION.maxMult).toBeLessThan(SLINGSHOT.baseSpeed)
+  it('keeps escalated enemies below an evasive kick, so the player can always break away', () => {
+    // A course is flown at the variant's cruise, which a drone escalated to the
+    // cap can outrun — that is the point of escalation, it punishes stalling.
+    // What must stay true is that the escape tool still beats it.
+    expect(ENEMY_STATS.drone.speed * WAVE_ESCALATION.maxMult).toBeLessThan(DODGE.burstSpeed)
   })
 })
 

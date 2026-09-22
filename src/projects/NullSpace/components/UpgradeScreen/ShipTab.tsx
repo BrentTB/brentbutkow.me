@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SLINGSHOT_UPGRADE_IDS, UPGRADE_DEFINITIONS } from '../../engine/upgrades'
+import { DRIVE_UPGRADE_IDS, UPGRADE_DEFINITIONS } from '../../engine/upgrades'
 import { UpgradeCategory } from '../../engine/types'
 import type { UpgradeId } from '../../engine/upgrade-ids'
 import { useGameUIState } from '../../useGameUIState'
@@ -11,19 +11,19 @@ type ShipTabProps = {
   onPurchase: (upgradeId: UpgradeId) => void
 }
 
-const SLING_SET = new Set<UpgradeId>(SLINGSHOT_UPGRADE_IDS)
+const DRIVE_SET = new Set<UpgradeId>(DRIVE_UPGRADE_IDS)
 
-// Ship tab: core ship upgrades at the top level, with the four Slingshot
+// Ship tab: core ship upgrades at the top level, with the Drive
 // upgrades tucked behind a drill-down (mirrors the weapon list → detail pattern).
 export function ShipTab({ onPurchase }: ShipTabProps) {
   const uiState = useGameUIState()
-  const [showSlingshot, setShowSlingshot] = useState(false)
+  const [showDrive, setShowDrive] = useState(false)
 
   const shipUpgrades = Object.values(UPGRADE_DEFINITIONS).filter(
     (def) => def.category === UpgradeCategory.ship
   )
-  const slingUpgrades = shipUpgrades.filter((def) => SLING_SET.has(def.id))
-  const coreUpgrades = shipUpgrades.filter((def) => !SLING_SET.has(def.id))
+  const driveUpgrades = shipUpgrades.filter((def) => DRIVE_SET.has(def.id))
+  const coreUpgrades = shipUpgrades.filter((def) => !DRIVE_SET.has(def.id))
 
   const renderCard = (id: UpgradeId) => (
     <UpgradeCard
@@ -36,17 +36,17 @@ export function ShipTab({ onPurchase }: ShipTabProps) {
     />
   )
 
-  if (showSlingshot) {
+  if (showDrive) {
     return (
       <>
         <button
           className={detailStyles.backBtn}
-          onClick={() => setShowSlingshot(false)}
+          onClick={() => setShowDrive(false)}
           aria-label="Back to ship upgrades"
         >
-          ← Slingshot
+          ← Drive
         </button>
-        {slingUpgrades.map((def) => renderCard(def.id))}
+        {driveUpgrades.map((def) => renderCard(def.id))}
       </>
     )
   }
@@ -57,9 +57,9 @@ export function ShipTab({ onPurchase }: ShipTabProps) {
       <button
         type="button"
         className={`${listStyles.weaponCard} ${listStyles.weaponCardBtn}`}
-        onClick={() => setShowSlingshot(true)}
+        onClick={() => setShowDrive(true)}
       >
-        <span className={listStyles.weaponName}>Slingshot</span>
+        <span className={listStyles.weaponName}>Drive</span>
         <span className={listStyles.weaponArrow}>→</span>
       </button>
     </>

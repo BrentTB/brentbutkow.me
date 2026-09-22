@@ -38,8 +38,8 @@ function makeUiState(over: Partial<GameUIState> = {}): GameUIState {
     levelUpWeaponOffers: [],
     unlockedWeapons: [HelperWeaponKind.bullet],
     escapeModeActive: false,
-    slingHeat: 0,
-    slingOverheated: false,
+    engineHeat: 0,
+    overheated: false,
     boss: null,
     nextBoss: EnemyKind.dreadnought,
     bossWarning: null,
@@ -61,8 +61,8 @@ function renderTopBar(over: Partial<GameUIState> = {}) {
 afterEach(cleanup)
 
 describe('TopBar heat bar', () => {
-  it('renders the heat bar width from slingHeat', () => {
-    renderTopBar({ slingHeat: 0.8 })
+  it('renders the heat bar width from engineHeat', () => {
+    renderTopBar({ engineHeat: 0.8 })
     expect(screen.getByTestId('heatBar').style.width).toBe('80%')
   })
 
@@ -70,7 +70,7 @@ describe('TopBar heat bar', () => {
   // perpetually re-targets and lags on mobile (bar stuck empty until pause).
   // The heat bar must track live (transition: none); other bars keep the smooth one.
   it('updates the heat bar live with no width transition', () => {
-    renderTopBar({ slingHeat: 0.5 })
+    renderTopBar({ engineHeat: 0.5 })
     expect(screen.getByTestId('heatBar').style.transition).toBe('none')
   })
 

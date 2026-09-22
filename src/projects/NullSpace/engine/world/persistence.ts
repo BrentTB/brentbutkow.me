@@ -1,6 +1,6 @@
-import type { Ship } from '../types'
+import type { Ship, Vec2 } from '../types'
 import { GamePhase, type GameState } from '../types'
-import { CALAMITY } from '../../data'
+import { CALAMITY, PATH } from '../../data'
 import type { ChangelogEntry } from '../../data'
 
 const STORAGE_KEY = 'null-space-high-score'
@@ -168,15 +168,44 @@ export function saveChangelogFilters(filters: ChangelogFilters): void {
 
 // --- In-progress run save (auto-saved at each sector clear) ---
 
+// A move order comes back as whatever JSON the blob happened to hold, and the
+// follow loop reads its points every frame. Drop anything that isn't a finite
+// list of coordinates, and cap it at the length the input layer can produce —
+// a hand-edited save shouldn't be able to hand the ship a million waypoints or
+// a NaN one it would chase forever. Falling back to null just parks the ship.
+function sanitiseMoveOrder(value: unknown): Ship['moveOrder'] {
+  if (typeof value !== 'object' || value === null) return null
+  const order = value as { points?: unknown; index?: unknown }
+  if (!Array.isArray(order.points) || order.points.length === 0) return null
+  if (order.points.length > PATH.maxPoints) return null
+  if (typeof order.index !== 'number' || !Number.isInteger(order.index) || order.index < 0) {
+    return null
+  }
+  const points: Vec2[] = []
+  for (const p of order.points) {
+    if (typeof p !== 'object' || p === null) return null
+    const { x, y } = p as { x?: unknown; y?: unknown }
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null
+    points.push({ x: x as number, y: y as number })
+  }
+  // An index past the end would make followPath clear the order on the next
+  // frame anyway; treat it as no order at all.
+  return order.index >= points.length ? null : { points, index: order.index }
+}
+
 const SAVE_KEY = 'null-space-save'
 // Bump ONLY when a change makes old saves structurally incompatible. A normal
 // release leaves this alone, so an in-progress run survives updates.
 // v2: world became a torus (corridor/world dims + positions changed).
 // v3: "You Are the Weapon" rework — ship guns removed, Carrier gone, plus a new
 // waveElapsed field; old runs would be inconsistent, so they're discarded.
-// Later additions (kills, salvageOfferUsed, calamityTimer, asteroids, runDurationMs,
-// the grouped `spawn` object) stay on v3 — loadGame backfills them, so they don't break old saves.
-const SAVE_VERSION = 3
+// v4: move-order rework — the slingshot is gone, so the ship's drive fields and
+// three of its upgrade IDs changed name. A v3 save carries upgrade IDs that no
+// longer exist, and there's no sane mapping, so those runs are discarded.
+// Additions that only needed a default (kills, salvageOfferUsed, calamityTimer,
+// asteroids, runDurationMs, the grouped `spawn` object) never bumped this —
+// loadGame backfills them, so they don't break old saves.
+const SAVE_VERSION = 4
 
 export type SavedGame = {
   version: number
@@ -267,6 +296,7 @@ export function loadGame(): SavedGame | null {
           ...savedState.ship,
           wormContactCooldown: savedState.ship.wormContactCooldown ?? 0,
           damageIFrame: savedState.ship.damageIFrame ?? 0,
+          moveOrder: sanitiseMoveOrder(savedState.ship.moveOrder),
         },
         spawn,
       },

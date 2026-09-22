@@ -19,7 +19,7 @@ describe('getWave', () => {
   it('wave 1 is drones plus the first dasher (no heavier kinds yet)', () => {
     const kinds = getWave(1)
     expect(kinds.length).toBeGreaterThan(0)
-    // Dashers appear from wave 1 to force slingshot dodges; nothing heavier yet.
+    // Dashers appear from wave 1 to force the player to keep moving; nothing heavier yet.
     expect(kinds.every((k) => k === EnemyKind.drone || k === EnemyKind.dasher)).toBe(true)
     expect(kinds).toContain(EnemyKind.drone)
     expect(kinds).toContain(EnemyKind.dasher)

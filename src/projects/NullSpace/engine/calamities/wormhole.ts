@@ -117,7 +117,7 @@ export type WormholeResult = {
 }
 
 // Teleports every body that touches a rift mouth to the far mouth, velocity preserved
-// (the ship keeps its fling coast too — only its position moves). Neutral: no damage,
+// (the ship keeps its course and dodge kick too — only its position moves). Neutral: no damage,
 // the jump itself is the hazard. A body teleports at most once per frame (`moved`) and
 // exits beyond the far rim, so it can't ping-pong. Projectiles get prevPos reset so
 // their swept-collision segment doesn't sweep the whole map from entry to exit.

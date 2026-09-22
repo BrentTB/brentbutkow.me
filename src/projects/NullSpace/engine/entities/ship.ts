@@ -1,92 +1,163 @@
-import { ANIMATION, DAMAGE_IFRAME, SECTOR, SHIELD_COOLDOWN, SLINGSHOT } from '../../data'
-import { driftWithWeave } from '../math/steering'
-import { clamp } from '../math/utils'
+import { ANIMATION, DAMAGE_IFRAME, DODGE, IDLE_SWAY, PATH, SHIELD_COOLDOWN } from '../../data'
+import { steerToward } from '../math/steering'
+import { pathLength } from '../math/path'
 import { toroidalDelta } from '../math/toroid'
-import { rng } from '../math/random'
 import { createParticle } from './entity-creator'
 import { ESCAPE_MODE } from '../spaceMetalAbilities/escape-mode'
 import { EscapeModePhase } from '../types'
 import type { Particle, Ship, Vec2 } from '../types'
 
-// --- Slingshot ---
-// Per-second exponential decay of the coast velocity — how long the ship drifts
-// after release before auto-movement resumes. Not upgradable (it's feel, not power).
-const SLING_DECAY = 1.7
-// Below this coast speed the fling is spent and normal auto-movement takes over.
-const SLING_MIN_SPEED = 60
-
-// Converts a release flick (unit dir + 0..1 charge) into a coast velocity using
-// the ship's upgraded power, accuracy, and cooldown. Scatter widens with heat
-// (control slips as you heat up). Adds heat scaled by charge, and overheats at
-// max. No-op while on cooldown; while overheated it still flings, but at half
-// distance for double heat.
-export function applySlingshot(
-  ship: Ship,
-  fling: { dir: Vec2; charge: number },
-  slowMult = 1
-): Ship {
-  if (ship.slingCooldownRemaining > 0) return ship
-  const charge = clamp(fling.charge, 0, 1)
-  // Overheated flings still work — half the distance for double the heat. A
-  // heavy penalty, not a lockout, so you can always limp out of danger.
-  const speedMult = ship.slingOverheated ? 0.5 : 1
-  const heatMult = ship.slingOverheated ? 2 : 1
-  // Current heat widens the scatter — a warning that you're pushing your luck.
-  const jitterMag = ship.slingJitter + ship.slingHeat * SLINGSHOT.heatJitterBonus
-  const jitter = rng.range(-jitterMag, jitterMag)
-  const cos = Math.cos(jitter)
-  const sin = Math.sin(jitter)
-  const dx = fling.dir.x * cos - fling.dir.y * sin
-  const dy = fling.dir.x * sin + fling.dir.y * cos
-  // A slow nebula hinders the launch — a fling from inside it goes less far.
-  const speed = ship.slingMaxSpeed * charge * speedMult * slowMult
-  const heat = Math.min(1, ship.slingHeat + SLINGSHOT.heatPerFling * charge * heatMult)
+// Commits a drawn path as the ship's move order. No-op while the drive is on
+// cooldown. Heat scales with path LENGTH — doubled while overheated — so one
+// long sweep and a burst of short hops cost the same per unit travelled and
+// there's no cheap way to cross the map. Overheating is a heavy tax, never a
+// lockout: you can always order a short hop out of trouble.
+export function issueMoveOrder(ship: Ship, points: Vec2[]): Ship {
+  if (ship.orderCooldownRemaining > 0 || points.length < 2) return ship
+  const heatMult = ship.overheated ? 2 : 1
+  const heat = Math.min(1, ship.engineHeat + pathLength(points) * ship.heatPerUnit * heatMult)
   return {
     ...ship,
-    flingVel: { x: dx * speed, y: dy * speed },
-    slingCooldownRemaining: ship.slingCooldown,
-    slingHeat: heat,
-    // Stay overheated until heat cools below the re-engage threshold (cleared in
-    // tickSlingHeat) — a penalty fling never lifts the lockout on its own.
-    slingOverheated: ship.slingOverheated || heat >= 1,
+    moveOrder: { points, index: 0 },
+    // A fresh order overrides a dodge kick still in flight — the player's
+    // intent always wins over the ship's reflex.
+    burstVel: { x: 0, y: 0 },
+    orderCooldownRemaining: ship.orderCooldown,
+    engineHeat: heat,
+    // Stay overheated until heat cools below the re-engage threshold (cleared
+    // in tickEngineHeat) — a penalty order never lifts the lockout on its own.
+    overheated: ship.overheated || heat >= 1,
   }
 }
 
-// Cools slingshot heat each tick and clears the overheat lockout once heat falls
+// Cools engine heat each tick and clears the overheat lockout once heat falls
 // back below the re-engage threshold (hysteresis — you can't tap in/out at the
-// cap). Cooling rate is the ship's upgraded slingCoolRate.
-export function tickSlingHeat(ship: Ship, dt: number): Ship {
-  if (ship.slingHeat <= 0 && !ship.slingOverheated) return ship
-  const heat = Math.max(0, ship.slingHeat - ship.slingCoolRate * dt)
-  const overheated = ship.slingOverheated && heat > SLINGSHOT.heatReengage
-  return { ...ship, slingHeat: heat, slingOverheated: overheated }
+// cap). Cooling rate is the ship's upgraded heatCoolRate.
+export function tickEngineHeat(ship: Ship, dt: number): Ship {
+  if (ship.engineHeat <= 0 && !ship.overheated) return ship
+  const heat = Math.max(0, ship.engineHeat - ship.heatCoolRate * dt)
+  const overheated = ship.overheated && heat > PATH.heatReengage
+  return { ...ship, engineHeat: heat, overheated }
 }
 
-// Advances the slingshot coast: moves the ship by its fling velocity and decays
-// it. Returns `active: true` while the coast is meaningful; once it fades the
-// velocity is zeroed and normal auto-movement resumes.
-export function tickFling(ship: Ship, dt: number, slowMult = 1): { ship: Ship; active: boolean } {
-  const speed = Math.hypot(ship.flingVel.x, ship.flingVel.y)
-  if (speed < SLING_MIN_SPEED) {
-    if (ship.flingVel.x === 0 && ship.flingVel.y === 0) return { ship, active: false }
-    return { ship: { ...ship, flingVel: { x: 0, y: 0 } }, active: false }
+// Walks the ship along its move order. Turn-rate limited, so it arcs onto each
+// waypoint rather than pivoting — a drawn corner reads as a ship flying it, and
+// you can't juke instantly. Clears the order (and stops) on the last waypoint.
+export function followPath(ship: Ship, dt: number, slowMult = 1): Ship {
+  const order = ship.moveOrder
+  if (order === null) return ship
+
+  // Retire every waypoint that's done with — reached, or already flown past.
+  //
+  // "Flown past" matters as much as "reached": turn-rate limited steering has a
+  // turn radius of speed/turnRate, and a waypoint sitting inside that radius
+  // cannot be flown to at all. The ship sweeps by, swings back, and orbits it
+  // forever. Retiring a passed point makes it cut the corner instead.
+  //
+  // Passed is measured against the PATH's own direction — has the ship crossed
+  // the plane through the waypoint, perpendicular to the segment arriving at it.
+  // Measuring against the ship's facing instead is wrong at the start of a
+  // course, where it hasn't turned toward the path yet: a course drawn back past
+  // the ship's nose would read as entirely behind and be discarded whole.
+  let index = order.index
+  while (index < order.points.length) {
+    const { x, y } = toroidalDelta(ship.pos, order.points[index])
+    if (x * x + y * y <= PATH.arriveRadius * PATH.arriveRadius) {
+      index += 1
+      continue
+    }
+    // The first point is anchored under the ship at release, so it has no
+    // incoming segment to measure against — the reach test above retires it.
+    if (index === 0) break
+    const prev = order.points[index - 1]
+    const segX = order.points[index].x - prev.x
+    const segY = order.points[index].y - prev.y
+    const segLen = Math.hypot(segX, segY)
+    // dot(ship − waypoint, segment) > 0 ⇒ the ship is beyond the waypoint.
+    if (segLen <= 0.0001 || -(x * segX + y * segY) / segLen <= 0) break
+    index += 1
+  }
+  if (index >= order.points.length) {
+    return { ...ship, moveOrder: null, vel: { x: 0, y: 0 } }
   }
 
-  // No walls on the torus — the coast just carries the ship and the world-wrap
-  // pass brings it back around. Velocity decays so auto-movement resumes. A slow
-  // nebula drags this frame's travel without sapping the stored momentum, so the
-  // coast resumes full speed once the ship clears the zone.
-  const decay = Math.exp(-SLING_DECAY * dt)
+  const speed = ship.pathSpeed * (ship.overheated ? PATH.overheatSpeedMult : 1) * slowMult
+  const heading = steerToward(ship.pos, ship.lastHeading, order.points[index], PATH.turnRate, dt)
+  const velX = heading.x * speed
+  const velY = heading.y * speed
+  return {
+    ...ship,
+    // No walls on the torus — the world-wrap pass carries the ship around.
+    pos: { x: ship.pos.x + velX * dt, y: ship.pos.y + velY * dt },
+    vel: { x: velX, y: velY },
+    lastHeading: heading,
+    moveOrder: index === order.index ? order : { points: order.points, index },
+  }
+}
+
+// Holds position with a small cosmetic sway, so a ship with nothing to do reads
+// as idling rather than as a frozen sprite. Perpendicular to its facing and
+// zero-mean, so it never carries the ship anywhere and can never be mistaken
+// for the ship deciding to go somewhere.
+export function tickIdle(ship: Ship, dt: number): Ship {
+  const swayPhase = ship.swayPhase + dt * IDLE_SWAY.frequency
+  const sway = IDLE_SWAY.amplitude * Math.cos(swayPhase * Math.PI * 2)
+  const velX = -ship.lastHeading.y * sway
+  const velY = ship.lastHeading.x * sway
+  return {
+    ...ship,
+    pos: { x: ship.pos.x + velX * dt, y: ship.pos.y + velY * dt },
+    vel: { x: velX, y: velY },
+    swayPhase,
+  }
+}
+
+// The ship's only autonomy: a short kick away from a closing threat — and only
+// while it has NO move order. It never countermands a path the player drew; if
+// you steered it into danger, it holds the line you gave it.
+export function tickDodge(ship: Ship, dt: number, threat: { pos: Vec2; vel: Vec2 } | null): Ship {
+  const dodgeCooldown = Math.max(0, ship.dodgeCooldown - dt)
+  const ticked = dodgeCooldown === ship.dodgeCooldown ? ship : { ...ship, dodgeCooldown }
+  if (ship.moveOrder !== null || dodgeCooldown > 0 || threat === null) return ticked
+
+  const { x: dx, y: dy } = toroidalDelta(ship.pos, threat.pos)
+  const dist = Math.hypot(dx, dy)
+  if (dist > ship.dodgeRadius || dist < 0.0001) return ticked
+  // Only react to something actually coming at us — a threat drifting away is
+  // no reason to move, and reacting to it would look like a twitch.
+  const closingSpeed = -(dx * threat.vel.x + dy * threat.vel.y) / dist
+  if (closingSpeed <= 0) return ticked
+
+  return {
+    ...ticked,
+    burstVel: { x: (-dx / dist) * DODGE.burstSpeed, y: (-dy / dist) * DODGE.burstSpeed },
+    dodgeCooldown: DODGE.cooldown,
+  }
+}
+
+// Advances a dodge kick: moves the ship by its burst velocity and decays it.
+// Returns `active: true` while the kick is meaningful; once it fades the
+// velocity is zeroed and normal movement resumes.
+export function tickBurst(ship: Ship, dt: number, slowMult = 1): { ship: Ship; active: boolean } {
+  const speed = Math.hypot(ship.burstVel.x, ship.burstVel.y)
+  if (speed < DODGE.minSpeed) {
+    if (ship.burstVel.x === 0 && ship.burstVel.y === 0) return { ship, active: false }
+    return { ship: { ...ship, burstVel: { x: 0, y: 0 } }, active: false }
+  }
+
+  // A slow nebula drags this frame's travel without sapping the stored
+  // momentum, so the kick resumes full speed once the ship clears the zone.
+  const decay = Math.exp(-DODGE.decay * dt)
   return {
     ship: {
       ...ship,
       pos: {
-        x: ship.pos.x + ship.flingVel.x * dt * slowMult,
-        y: ship.pos.y + ship.flingVel.y * dt * slowMult,
+        x: ship.pos.x + ship.burstVel.x * dt * slowMult,
+        y: ship.pos.y + ship.burstVel.y * dt * slowMult,
       },
-      vel: { x: ship.flingVel.x * slowMult, y: ship.flingVel.y * slowMult },
-      flingVel: { x: ship.flingVel.x * decay, y: ship.flingVel.y * decay },
-      lastHeading: { x: ship.flingVel.x / speed, y: ship.flingVel.y / speed },
+      vel: { x: ship.burstVel.x * slowMult, y: ship.burstVel.y * slowMult },
+      burstVel: { x: ship.burstVel.x * decay, y: ship.burstVel.y * decay },
+      lastHeading: { x: ship.burstVel.x / speed, y: ship.burstVel.y / speed },
     },
     active: true,
   }
@@ -194,101 +265,5 @@ export function tickEscapeMode(
     ship: { ...ship, pos, vel, lastHeading: e.heading, escapeMode: { ...e, timer } },
     particles,
     trailAccumulator: nextAcc,
-  }
-}
-
-// Drives the ship's auto-movement each tick. With an enemy around it keeps a
-// loose flee-orbit — backing away to hold a respectful distance (so enemies stay
-// close-ish) without ever truly escaping; it has no weapons, so survival is the
-// player's job. With the lane clear it drifts gently forward, wrapping around the
-// torus forever. A spent slingshot just resumes drifting from where it coasted to.
-export function updateShipDrift(
-  ship: Ship,
-  dt: number,
-  ctx: {
-    forwardDir: Vec2
-    target: Vec2 | null
-    slowMult?: number
-  }
-): Ship {
-  const { forwardDir, target } = ctx
-  // A slow nebula drags the auto-drift the same way it drags everyone else.
-  const slowMult = ctx.slowMult ?? 1
-
-  const weavePhase = ship.weavePhase + dt * SECTOR.weaveFrequency
-  // Overheating the slingshot saps engine power — the ship limps until it cools.
-  const overheatMult = ship.slingOverheated ? SLINGSHOT.overheatSlowMult : 1
-  const driftMomentum = Math.max(0, ship.driftMomentum - dt)
-
-  let velX: number
-  let velY: number
-
-  if (target) {
-    // Flee-orbit: a radial term holds the ship near `orbitRange` (closing a touch
-    // when far, backing away when too close, biased outward) and a tangential term
-    // circles the enemy, so it keeps its distance on a ring instead of ramming.
-    // Steering toward the desired velocity (rather than snapping) keeps it flowy.
-    const { x: dx, y: dy } = toroidalDelta(ship.pos, target)
-    const dist = Math.hypot(dx, dy) || 1
-    const dirX = dx / dist
-    const dirY = dy / dist
-    const speed = ship.speed * overheatMult * slowMult
-    const orbitRange = SECTOR.orbitRange
-    // Outward lean (fleeBias) shifts the equilibrium a little past orbitRange, so
-    // the resting behaviour reads as backing away rather than circling in place.
-    const radial = clamp(dist - orbitRange - speed * SECTOR.fleeBias, -speed, speed)
-    const tangent = speed * SECTOR.orbitSpeedFraction
-    // Circle whichever way the ship is already moving around the target, so it
-    // sweeps a smooth ring instead of getting pinned oscillating on one side.
-    // (Picking the side from the target's position made a point directly below
-    // it an attractor — the ship would stall there and drift down with it.)
-    const tangentialVel = dirX * ship.vel.y - dirY * ship.vel.x
-    const hand = tangentialVel >= 0 ? 1 : -1
-    let desiredX = dirX * radial - hand * dirY * tangent
-    let desiredY = dirY * radial + hand * dirX * tangent
-    const dmag = Math.hypot(desiredX, desiredY)
-    if (dmag > speed) {
-      desiredX = (desiredX / dmag) * speed
-      desiredY = (desiredY / dmag) * speed
-    }
-    const steer = 1 - Math.exp(-SECTOR.steerRate * dt)
-    velX = ship.vel.x + (desiredX - ship.vel.x) * steer
-    velY = ship.vel.y + (desiredY - ship.vel.y) * steer
-  } else {
-    // Lane clear — gentle forward drift with a weave. Momentum keeps a spent
-    // fling coasting its way instead of snapping back toward forward.
-    let fwd = forwardDir
-    if (ship.driftMomentum > 0) {
-      const t = 1 - ship.driftMomentum / SECTOR.momentumWindow
-      const bx = ship.lastHeading.x + (forwardDir.x - ship.lastHeading.x) * t
-      const by = ship.lastHeading.y + (forwardDir.y - ship.lastHeading.y) * t
-      const mag = Math.hypot(bx, by)
-      if (mag > 0.0001) fwd = { x: bx / mag, y: by / mag }
-    }
-    const drift = driftWithWeave(
-      ship.pos,
-      fwd,
-      SECTOR.driftSpeed * overheatMult * slowMult,
-      { amplitude: SECTOR.weaveAmplitude, phase: weavePhase },
-      dt
-    )
-    velX = drift.vel.x
-    velY = drift.vel.y
-  }
-
-  // No walls on the torus — the world-wrap pass carries the ship around.
-  const pos = { x: ship.pos.x + velX * dt, y: ship.pos.y + velY * dt }
-
-  const speedMag = Math.hypot(velX, velY)
-  const lastHeading =
-    speedMag > 0.01 ? { x: velX / speedMag, y: velY / speedMag } : ship.lastHeading
-
-  return {
-    ...ship,
-    pos,
-    vel: { x: velX, y: velY },
-    weavePhase,
-    driftMomentum,
-    lastHeading,
   }
 }

@@ -6,8 +6,10 @@ import {
   wanderingRadiusAt,
 } from './wandering-black-hole'
 import { createAsteroid } from './asteroids'
+import { gravityWellDisplacement } from '../abilities/blackHole/gravity-pull'
 import { createEnemy, createShip } from '../entities/entity-creator'
-import { CALAMITY, SLINGSHOT, WORLD_SIZE } from '../../data'
+import { CALAMITY, PATH, WORLD_SIZE } from '../../data'
+import { SHIP_VARIANTS } from '../ship/ship-data'
 import { AsteroidTier, EffectKind, EnemyKind, ShipKind } from '../types'
 import type { EffectTickContext } from '../systems/effect-definition'
 
@@ -83,7 +85,23 @@ describe('applyWanderingHoles', () => {
     expect(r.asteroids[0].vel.x).toBeLessThan(0) // drawn toward the well (−x)
   })
 
-  it('keeps the pull escapable — weaker than a slingshot fling', () => {
-    expect(CALAMITY.wellPullStrength).toBeLessThan(SLINGSHOT.baseSpeed)
+  // wellPullStrength is the pull at the CENTRE; gravityWellDisplacement scales it
+  // by (1 - dist/radius), so the rim pulls at nothing. Comparing the centre figure
+  // to a cruise speed would demand a far faster ship than escaping actually needs,
+  // so the guard is on the part that matters: the pull falls off with distance.
+  it('keeps the pull escapable — it falls away toward the rim', () => {
+    const well = {
+      pos: { x: 0, y: 0 },
+      radius: CALAMITY.wellMaxRadius,
+      pullStrength: CALAMITY.wellPullStrength,
+      damage: CALAMITY.wellDamage,
+    }
+    const near = gravityWellDisplacement({ x: CALAMITY.wellMaxRadius * 0.25, y: 0 }, well, 1)
+    const far = gravityWellDisplacement({ x: CALAMITY.wellMaxRadius * 0.9, y: 0 }, well, 1)
+    expect(Math.hypot(far.x, far.y)).toBeLessThan(Math.hypot(near.x, near.y))
+    // Out near the rim a fighter's cruise comfortably beats the drag.
+    expect(Math.hypot(far.x, far.y)).toBeLessThan(
+      SHIP_VARIANTS[ShipKind.fighter].stats.speed * PATH.speedMult
+    )
   })
 })
