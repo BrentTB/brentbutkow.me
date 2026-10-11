@@ -65,6 +65,11 @@ const MaliciousUx = lazy(() =>
     default: module.MaliciousUx,
   }))
 )
+const MazeDungeonGenerator = lazy(() =>
+  import('../projects/MazeDungeonGenerator/MazeDungeonGenerator').then((module) => ({
+    default: module.MazeDungeonGenerator,
+  }))
+)
 const RecallRadar = lazy(() =>
   import('../projects/RecallRadar/RecallRadar').then((module) => ({
     default: module.RecallRadar,
@@ -160,6 +165,12 @@ const funStuffRoutes: AppRoute[] = [
     element: <MaliciousUx />,
     dontShowInNavbar: true,
     ...metaFor(`${routePaths.funStuff}${funStuffSubRoutes.maliciousUx}`),
+  },
+  {
+    path: `${routePaths.funStuff}${funStuffSubRoutes.mazeDungeonGenerator}`,
+    element: <MazeDungeonGenerator />,
+    dontShowInNavbar: true,
+    ...metaFor(`${routePaths.funStuff}${funStuffSubRoutes.mazeDungeonGenerator}`),
   },
   {
     path: `${routePaths.funStuff}${funStuffSubRoutes.gulagSort}`,

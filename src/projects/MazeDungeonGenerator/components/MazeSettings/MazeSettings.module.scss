@@ -1,0 +1,18 @@
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.trigger {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  min-width: 13rem;
+}
+
+// Size sits at the far end: it changes the grid, not what draws on it.
+.size {
+  margin-left: auto;
+}

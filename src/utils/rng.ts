@@ -47,3 +47,19 @@ export function pickWeighted<T>(
   }
   return items[items.length - 1]
 }
+
+/** A whole number in [0, n). */
+export function randomInt(n: number, rng: Rng): number {
+  return Math.min(n - 1, Math.floor(rng() * n))
+}
+
+/** Shuffles `items` in place (Fisher–Yates) and returns it. */
+export function shuffle<T>(items: T[], rng: Rng): T[] {
+  for (let index = items.length - 1; index > 0; index--) {
+    const swap = randomInt(index + 1, rng)
+    const held = items[index]
+    items[index] = items[swap]
+    items[swap] = held
+  }
+  return items
+}

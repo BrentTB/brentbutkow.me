@@ -224,6 +224,13 @@ export const routesMeta: Record<string, RouteMeta> = {
       'A working collection of dark patterns and hostile interface design, with a No button that runs away from your cursor, a setting that switches itself back on when you look away, a phone field that eats digits, and an unsubscribe buried five screens deep.',
     ogImage: '/og/malicious-ux.png',
   },
+  [`${routePaths.funStuff}${funStuffSubRoutes.mazeDungeonGenerator}`]: {
+    title: 'Maze & Dungeon Generator — Brent Butkow',
+    description:
+      "Watch maze algorithms build a maze one wall at a time, then watch it get solved. Recursive backtracker, Prim's, Kruskal's and Wilson's, one at a time or racing side by side.",
+    // Indexed once the maze mode has been playtested; it gets its social card then.
+    noindex: true,
+  },
   [`${routePaths.funStuff}${funStuffSubRoutes.gulagSort}`]: {
     title: 'Gulag Sort — Brent Butkow',
     description:

@@ -1,6 +1,6 @@
 import { RefObject, useCallback, useEffect, useState } from 'react'
-import { usePseudoFullscreenChrome } from '../../components/fullscreen/usePseudoFullscreenChrome'
-import { resetPinchZoom } from '../../components/fullscreen/reset-pinch-zoom'
+import { usePseudoFullscreenChrome } from './usePseudoFullscreenChrome'
+import { resetPinchZoom } from './reset-pinch-zoom'
 
 export type Fullscreen = {
   isFullscreen: boolean
@@ -12,12 +12,9 @@ export type Fullscreen = {
 }
 
 /**
- * Puts the world full screen: by the Fullscreen API where there is one, and by a fixed overlay where there is
- * not. iPhone Safari has no element full screen at all — iPadOS does — so the old check hid the control
- * entirely on the device that needs it most.
- *
- * The same two-mode approach Null Space arrived at, now sharing its parts: the chrome-hiding nudges and the
- * pinch-zoom reset live in `components/fullscreen` and both games use them.
+ * Puts an element full screen: by the Fullscreen API where there is one, and by a fixed overlay where there
+ * is not. iPhone Safari has no element full screen at all — iPadOS does — so hiding the control there would
+ * hide it on the device that needs it most.
  */
 export function useFullscreen(elementRef: RefObject<HTMLElement | null>): Fullscreen {
   const [isReal, setIsReal] = useState(false)

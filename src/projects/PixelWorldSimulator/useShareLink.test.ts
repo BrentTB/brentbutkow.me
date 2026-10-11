@@ -9,7 +9,8 @@ import {
   simCopy,
 } from './data'
 import { SnapshotRefusal, SnapshotResult } from './engine/snapshot'
-import { ShareOutcome, useShareLink } from './useShareLink'
+import { useShareLink } from './useShareLink'
+import { ShareOutcome } from '../../components/utils/useShareNote'
 
 const CODE = 'a-world-code'
 

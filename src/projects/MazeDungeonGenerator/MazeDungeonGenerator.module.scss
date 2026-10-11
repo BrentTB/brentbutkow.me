@@ -1,0 +1,119 @@
+@use '../../styles/shared' as *;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+// The maze sits on a raised sheet, the same frame Pixel World uses, so the dark of unbuilt cells reads as
+// part of the drawing rather than a hole in the page.
+.stage {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+
+  &[data-view='race'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+
+    @media (max-width: 640px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.lane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.laneTitle {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.placeholder {
+  width: 100%;
+  aspect-ratio: var(--grid-ratio);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.blurb {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+// Standing in for the Fullscreen API: a fixed overlay over the page.
+.body.pseudo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+// Full screen gives the maze every pixel the controls do not need. The canvas drops its own ratio and fills
+// what is left; the renderer letterboxes, so the cells stay square.
+.body:fullscreen,
+.body.filling {
+  gap: 10px;
+  padding: 10px;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+
+    &[data-view='race'] {
+      display: grid;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+
+      @media (max-width: 640px) {
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+      }
+    }
+  }
+
+  .lane {
+    flex: 1;
+    min-height: 0;
+
+    canvas {
+      flex: 1;
+      min-height: 0;
+      height: auto;
+      aspect-ratio: auto;
+    }
+  }
+
+  .notes {
+    display: none;
+  }
+}

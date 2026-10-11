@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { BRUSH_RADIUS, DEFAULT_SPEED, PRESETS, SIM_SPEEDS, simCopy } from '../../data'
-import { ShareOutcome } from '../../useShareLink'
+import { ShareOutcome } from '../../../../components/utils/useShareNote'
 import { SimControls } from './SimControls'
 
 function renderControls(overrides: Partial<Parameters<typeof SimControls>[0]> = {}) {

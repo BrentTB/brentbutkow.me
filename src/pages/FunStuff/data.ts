@@ -9,6 +9,7 @@ export const funStuffSubRoutes = {
   asciiArt: '/ascii-art',
   imageEncoder: '/image-encoder',
   maliciousUx: '/malicious-ux',
+  mazeDungeonGenerator: '/maze-dungeon-generator',
 }
 
 export const funStuff: FunItem[] = [
@@ -33,6 +34,13 @@ export const funStuff: FunItem[] = [
     description:
       'Hide a secret message inside a picture by changing its pixel colors, lock it with a key, and reveal it again. It all runs in your browser',
     link: funStuffSubRoutes.imageEncoder,
+  },
+  {
+    title: 'Maze & Dungeon Generator',
+    label: 'Toy',
+    description:
+      'Watch four different algorithms build a maze one wall at a time, then race each other to solve it',
+    link: funStuffSubRoutes.mazeDungeonGenerator,
   },
   {
     title: 'Malicious UX',

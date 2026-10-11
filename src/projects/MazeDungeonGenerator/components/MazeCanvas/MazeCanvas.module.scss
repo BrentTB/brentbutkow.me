@@ -1,0 +1,12 @@
+// Width only, plus the grid's own ratio: giving aspect-ratio two explicit bounds stretches it. Full screen
+// overrides both from the page, and the renderer letterboxes, so the cells stay square either way.
+.canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--grid-ratio);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  // A drag on the canvas moves a marker, never the page.
+  touch-action: none;
+}

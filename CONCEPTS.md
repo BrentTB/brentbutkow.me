@@ -78,6 +78,27 @@ Twenty-two deliberately hostile widgets across five wings, each in a "vitrine" b
 - Scroll-triggered and scrolling exhibits own their own frame: nothing here drives the page's scrollbar, and the back-button trap never touches real `history` (its browser chrome is drawn)
 - The payment exhibit shows a saved card and totals only. It has no card fields, and a test asserts there are none
 
+## Pixel World Simulator (falling-sand sandbox)
+
+Seeded, deterministic falling-sand world drawn to one canvas. Lives at [src/projects/PixelWorldSimulator/](src/projects/PixelWorldSimulator/).
+
+- Loop + renderer: `usePixelWorld.ts` (fixed-step rAF accumulator), `render.ts` (one `putImageData` per frame)
+- Engine: `engine/tick.ts` drives `step`, `heat`, `reactions`, `kinetic`, `forces`, `life`; materials are data in `engine/materials.ts`
+- Share links: `useShareLink.ts` + `engine/snapshot.ts` (whole grid, deflated, in the URL hash)
+
+## Maze & Dungeon Generator (procedural generators you watch build)
+
+Every generator and solver is a `function*` that yields once per visible change; one rAF loop pulls N steps a frame. Lives at [src/projects/MazeDungeonGenerator/](src/projects/MazeDungeonGenerator/).
+
+- Step contract: `engine/stepper.ts` (`StepGenerator`, `advance`, `drain`); add an algorithm to `MAZE_BUILDERS` in `engine/maze/algorithms.ts` and `algorithms.test.ts` checks it builds a perfect maze
+- Solver: `engine/solve.ts` (`floodSolve`, BFS one ring per step) takes a neighbour reader, so it works on any grid type
+- Run = build then solve in one stream: `engine/maze/maze-run.ts`; driven by `hooks/useGeneratorRun.ts` (shared pace, so the race is fair)
+- Share links are seed + settings only (`engine/share.ts`), so the same seed always rebuilds the same maze
+
+## Shared tool-page pieces
+
+- `components/inputs/Transport/` (play/pause, step, speed), `components/fullscreen/useFullscreen.ts`, `components/utils/useShareNote.ts` (clipboard + address bar + self-clearing note), `control-button` mixin in `_shared.scss`, `randomInt`/`shuffle` in `utils/rng.ts`
+
 ## Effects & atmosphere
 
 - Background water-ripple layer (mouse/touch reactive, Fun-mode only): [src/components/effects/WaterRipple.tsx](src/components/effects/WaterRipple.tsx)

@@ -1,0 +1,40 @@
+@use '../../../../styles/shared' as *;
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.button {
+  @include control-button;
+
+  &[data-outcome='copied'] {
+    color: var(--success);
+    border-color: var(--success);
+  }
+
+  &[data-outcome='inBar'],
+  &[data-outcome='loaded'] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+// Rolling a new maze is the thing people press over and over, so it carries the accent outline.
+.primary {
+  border-color: rgba(var(--accent-rgb), 0.55);
+}
+
+// Share, save and full screen are about keeping what is on screen, so they sit apart at the far end.
+.keep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+
+  @include compact-viewport {
+    margin-left: 0;
+  }
+}

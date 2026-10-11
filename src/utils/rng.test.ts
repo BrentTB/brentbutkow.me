@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pickOne, pickWeighted, seededRng } from './rng'
+import { pickOne, pickWeighted, randomInt, seededRng, shuffle } from './rng'
 
 describe('seededRng', () => {
   it('repeats exactly for the same seed', () => {
@@ -94,5 +94,30 @@ describe('pickWeighted', () => {
 
   it('returns undefined only for an empty list', () => {
     expect(pickWeighted([], [], seededRng(1))).toBeUndefined()
+  })
+})
+
+describe('randomInt', () => {
+  it('stays inside [0, n) even on a draw at the top of the range', () => {
+    expect(randomInt(5, () => 0.9999999999)).toBe(4)
+    expect(randomInt(5, () => 0)).toBe(0)
+
+    const rng = seededRng(7)
+    for (let draw = 0; draw < 500; draw++) {
+      const value = randomInt(3, rng)
+      expect(value >= 0 && value < 3 && Number.isInteger(value)).toBe(true)
+    }
+  })
+})
+
+describe('shuffle', () => {
+  it('keeps every item and repeats for the same seed', () => {
+    const items = Array.from({ length: 20 }, (_, index) => index)
+    const a = shuffle([...items], seededRng(3))
+    const b = shuffle([...items], seededRng(3))
+
+    expect(a).toEqual(b)
+    expect([...a].sort((x, y) => x - y)).toEqual(items)
+    expect(a).not.toEqual(items)
   })
 })
