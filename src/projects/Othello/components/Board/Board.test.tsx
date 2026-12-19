@@ -20,7 +20,7 @@ const renderBoard = (overrides = {}) => {
       legalCells={legalMoves(board, Player.dark)}
       currentPlayer={Player.dark}
       lastMove={null}
-      flipped={[]}
+      animated={[]}
       interactive
       flipSpeed={FlipSpeed.fast}
       onPlay={onPlay}
@@ -79,7 +79,7 @@ describe('Board', () => {
         legalCells={legalCells}
         currentPlayer={Player.light}
         lastMove={null}
-        flipped={[]}
+        animated={[]}
         interactive
         flipSpeed={FlipSpeed.fast}
         onPlay={vi.fn()}
@@ -117,7 +117,7 @@ describe('Board', () => {
     }
     const backs = () => document.querySelectorAll('[data-side="back"]')
 
-    const { rerender } = render(<Board board={board} lastMove={null} flipped={[]} {...props} />)
+    const { rerender } = render(<Board board={board} lastMove={null} animated={[]} {...props} />)
 
     // The four opening discs are down and settled: four faces between them, no reverses.
     expect(document.querySelectorAll('[data-side]')).toHaveLength(4)
@@ -127,10 +127,90 @@ describe('Board', () => {
       ...board,
       cells: board.cells.map((cell, index) => (index === turning ? Player.dark : cell)),
     }
-    rerender(<Board board={captured} lastMove={capturedFrom} flipped={[turning]} {...props} />)
+    rerender(
+      <Board
+        board={captured}
+        lastMove={capturedFrom}
+        animated={[{ move: capturedFrom, flipped: [turning] }]}
+        {...props}
+      />
+    )
 
     expect(backs()).toHaveLength(1)
     expect(backs()[0].getAttribute('data-player')).toBe(Player.dark)
+  })
+
+  describe('a disc caught by the next move mid-turn', () => {
+    const board = createBoard(BoardSize.standard)
+    const turning = idx(3, 3, BoardSize.standard)
+    const props = {
+      legalCells: [],
+      currentPlayer: Player.dark,
+      interactive: false,
+      flipSpeed: FlipSpeed.slow,
+      onPlay: vi.fn(),
+      playerName: name,
+    }
+    const withCell = (player: Player) => ({
+      ...board,
+      cells: board.cells.map((cell, index) => (index === turning ? player : cell)),
+    })
+    const disc = () => document.querySelector<HTMLElement>('[data-flipping]')
+    const back = () => document.querySelector('[data-side="back"]')
+
+    const startTurn = () => {
+      const view = render(<Board board={board} lastMove={null} animated={[]} {...props} />)
+      // Two rings out from the capture, so it waits a step before turning.
+      view.rerender(
+        <Board
+          board={withCell(Player.dark)}
+          lastMove={idx(1, 3, BoardSize.standard)}
+          animated={[{ move: idx(1, 3, BoardSize.standard), flipped: [turning] }]}
+          {...props}
+        />
+      )
+      return view
+    }
+
+    /** The next move gave this cell no flip data, which reset its delay and axis and cut the turn short. */
+    it('keeps the axis and delay its turn started with', () => {
+      const { rerender } = startTurn()
+      const delay = disc()?.style.getPropertyValue('--flip-delay')
+      expect(delay).not.toBe('0ms')
+
+      rerender(
+        <Board
+          board={withCell(Player.dark)}
+          lastMove={idx(5, 5, BoardSize.standard)}
+          animated={[]}
+          {...props}
+        />
+      )
+      expect(disc()?.style.getPropertyValue('--flip-delay')).toBe(delay)
+    })
+
+    /** Re-captured while still turning, it used to sit at its new angle and snap over at the bake. */
+    it('turns back from where it is, at once, then settles on its old colour', () => {
+      const { rerender } = startTurn()
+      const from = idx(4, 3, BoardSize.standard)
+      rerender(
+        <Board
+          board={withCell(Player.light)}
+          lastMove={from}
+          animated={[{ move: from, flipped: [turning] }]}
+          {...props}
+        />
+      )
+      const reversing = disc()
+      expect(reversing?.hasAttribute('data-reversing')).toBe(true)
+      expect(reversing?.style.getPropertyValue('--flip-delay')).toBe('0ms')
+      expect(back()).not.toBeNull()
+
+      fireEvent.transitionEnd(reversing!, { propertyName: 'transform' })
+      expect(disc()).toBeNull()
+      const face = screen.getAllByRole('button')[turning].querySelector('[data-side="front"]')
+      expect(face?.getAttribute('data-player')).toBe(Player.light)
+    })
   })
 
   it('marks the last move and the winner on the board', () => {
@@ -142,7 +222,7 @@ describe('Board', () => {
         legalCells={[]}
         currentPlayer={Player.light}
         lastMove={centre}
-        flipped={[]}
+        animated={[]}
         interactive={false}
         flipSpeed={FlipSpeed.fast}
         winner={Player.light}

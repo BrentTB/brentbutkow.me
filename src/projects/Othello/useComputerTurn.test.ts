@@ -22,6 +22,7 @@ const base = (overrides: Partial<Omit<Props, 'play' | 'pass'>> = {}): SpiedProps
   difficulty: Difficulty.beginner as Difficulty,
   finished: false,
   rng: seededRng(1),
+  flipCascadeMs: 0,
   ...overrides,
   play: vi.fn<(cell: number) => void>(),
   pass: vi.fn<() => void>(),
@@ -90,6 +91,20 @@ describe('useComputerTurn', () => {
     act(() => rerender({ ...props, currentPlayer: Player.dark }))
     expect(dispose).toHaveBeenCalledTimes(1)
     expect(props.play).not.toHaveBeenCalled()
+  })
+
+  /**
+   * On slow flips a long capture outlasts the thinking pause. Replying then re-captured discs that were
+   * still turning, so they skipped their flip and snapped over at the end.
+   */
+  it('waits for the flip cascade when it outlasts the thinking pause', () => {
+    const cascade = THINKING_TIME_MS + 600
+    const props = base({ flipCascadeMs: cascade })
+    renderHook(() => useComputerTurn(props))
+    act(() => vi.advanceTimersByTime(THINKING_TIME_MS))
+    expect(props.play).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(cascade - THINKING_TIME_MS))
+    expect(props.play).toHaveBeenCalledTimes(1)
   })
 
   it('picks a legal cell', () => {

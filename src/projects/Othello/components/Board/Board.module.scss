@@ -151,7 +151,16 @@ $disc-light: #e9e3d6; // warm off-white disc
      circle, so there is nothing below it for a change of size to disturb. */
   transition:
     background 140ms ease,
-    inset 140ms $ease-shoot;
+    inset 140ms $ease-shoot,
+    opacity 140ms ease,
+    filter 140ms ease;
+
+  /* Shown but not yet playable: discs still turning, the computer thinking, or the other side's turn.
+     The rings stay put so the board does not blink between moves; they only come up to full colour. */
+  .cell[aria-disabled='true'] & {
+    opacity: 0.4;
+    filter: grayscale(1);
+  }
 
   &[data-player='dark'] {
     --hint-rgb: #{channels($disc-dark)};
@@ -189,6 +198,12 @@ $disc-light: #e9e3d6; // warm off-white disc
     transition: transform var(--flip-duration) $flip-ease var(--flip-delay);
     /* Promote to its own layer so the turn runs on the compositor. */
     will-change: transform;
+  }
+
+  /* Captured back mid-turn: the same transform at 0°, so the turn runs backwards from its current
+     angle rather than jumping. Same function list as the turn, so it interpolates smoothly. */
+  &[data-flipping][data-reversing] {
+    transform: perspective(620px) rotate3d(var(--ax), var(--ay), 0, 0deg);
   }
 
   /* New disc dropping in — a short overshoot, not a bounce. */
@@ -274,6 +289,10 @@ $disc-light: #e9e3d6; // warm off-white disc
 :global(html.fun-mode) {
   .hint {
     animation: pulse 1.8s ease-in-out infinite;
+  }
+  /* A greyed ring holds still: the pulse animates opacity and would override the dimming. */
+  .cell[aria-disabled='true'] .hint {
+    animation: none;
   }
 }
 

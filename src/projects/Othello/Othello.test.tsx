@@ -8,7 +8,12 @@ import { saveRoomSession } from '../../multiplayer/room-session'
 import { Othello } from './Othello'
 import { BOARD_SIZE_LABELS, gameCopy } from './data'
 import { OTHELLO_GAME_ID } from './online'
-import { BoardSize } from './othello.types'
+import { BoardSize, FlipSpeed } from './othello.types'
+import { FLIP_TIMING } from './components/Board/flip-timing'
+
+/** Longer than any one capture's cascade at either speed on an 8×8 board. */
+const flipCascadeMsCap =
+  8 * FLIP_TIMING[FlipSpeed.slow].stepMs + FLIP_TIMING[FlipSpeed.slow].durationMs
 
 let baseRoom: OnlineRoom<number>
 let roomOverrides: Partial<OnlineRoom<number>> = {}
@@ -160,10 +165,12 @@ describe('Othello — local play', () => {
 
       const result = () => screen.queryByText(/wins$|level pegging/i)
       for (let step = 0; step < 120 && result() === null; step++) {
-        const legal = screen.queryAllByRole('button', { name: /legal move for/ })
+        const legal = screen
+          .queryAllByRole('button', { name: /legal move for/ })
+          .filter((cell) => cell.getAttribute('aria-disabled') !== 'true')
         act(() => {
           if (legal.length > 0) fireEvent.click(legal[0])
-          // A side with no move auto-passes after a short notice; let that timer fire.
+          // Discs still turning, or a side with no move auto-passing after a short notice: let it run.
           else vi.advanceTimersByTime(1000)
         })
       }
@@ -176,6 +183,26 @@ describe('Othello — local play', () => {
       vi.useRealTimers()
     }
   })
+
+  /**
+   * The board took the next move the moment a disc landed, so a quick tap could capture a disc still
+   * turning from the last capture and make it jump.
+   */
+  it('takes no move while the last capture is still turning over', () => {
+    vi.useFakeTimers()
+    renderGame()
+    fireEvent.click(screen.getByRole('button', { name: gameCopy.cellLegalLabel(3, 4, 'Dark') }))
+    const legal = () => screen.getAllByRole('button').filter((b) => b.hasAttribute('data-legal'))
+    const playable = () => legal().filter((b) => b.getAttribute('aria-disabled') !== 'true')
+
+    // Light's rings are up at once, greyed out until the capture has finished turning.
+    expect(screen.getByText(gameCopy.turn('Light'))).toBeTruthy()
+    expect(legal().length).toBeGreaterThan(0)
+    expect(playable()).toHaveLength(0)
+
+    act(() => vi.advanceTimersByTime(flipCascadeMsCap))
+    expect(playable()).toHaveLength(legal().length)
+  })
 })
 
 describe('Othello — online play', () => {
@@ -183,8 +210,9 @@ describe('Othello — online play', () => {
     holdASeat()
     const { roomChanged } = renderGame()
     roomChanged(activeRoom({ isMyTurn: false }))
+    // Legal cells keep their greyed rings and stay focusable, but are inert; the rest are disabled.
     for (const cell of screen.getAllByRole('button', { name: /^Row \d/ })) {
-      expect(isDisabled(cell)).toBe(true)
+      expect(isDisabled(cell) || cell.getAttribute('aria-disabled') === 'true').toBe(true)
     }
   })
 
@@ -291,5 +319,39 @@ describe('Othello — online play', () => {
     roomChanged(activeRoom({ seats: [seat(Seat.first, 'Ada'), seat(Seat.second, '')] }))
     const field = screen.getByLabelText(gameCopy.online.yourNameLabel) as HTMLInputElement
     expect(field.value).toBe('Ada')
+  })
+
+  /** Confirming cleared the aimed disc before the server answered, leaving the cell empty meanwhile. */
+  it('keeps the aimed disc up while the confirmed move is on its way', () => {
+    localStorage.setItem('othello-move-commit', 'confirm')
+    holdASeat()
+    baseRoom.submit = vi.fn(() => new Promise<boolean>(() => {}))
+    const { roomChanged } = renderGame()
+    roomChanged(activeRoom({ isMyTurn: true }))
+    const cell = () => screen.getAllByRole('button')[2 * 8 + 3]
+    fireEvent.click(cell())
+    fireEvent.click(cell())
+    expect(baseRoom.submit).toHaveBeenCalledWith(2 * 8 + 3)
+    expect(cell().querySelector('[data-ghost]')).not.toBeNull()
+  })
+
+  /** The winner's glow came on in the same frame as the last capture, ahead of its flips. */
+  it('lights the winner only once the last capture has turned over', () => {
+    vi.useFakeTimers()
+    holdASeat()
+    const { roomChanged } = renderGame()
+    roomChanged(
+      activeRoom({
+        status: RoomStatus.finished,
+        outcome: Outcome.timeout,
+        winnerSeat: Seat.first,
+        seats: [seat(Seat.first, ''), seat(Seat.second, '')],
+      })
+    )
+    act(() => roomProps?.onRemoteMove(2 * 8 + 3, 0))
+    const won = () => screen.getAllByRole('button').filter((b) => b.hasAttribute('data-won'))
+    expect(won()).toHaveLength(0)
+    act(() => vi.advanceTimersByTime(flipCascadeMsCap))
+    expect(won().length).toBeGreaterThan(0)
   })
 })

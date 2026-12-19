@@ -3,6 +3,7 @@ import { Board, Difficulty, Player } from './othello.types'
 import { Rng } from '../../utils/rng'
 import { chooseMove } from './engine/opponent'
 import { SearchWorker, createSearchWorker } from './engine/search-worker-client'
+import { prefersReducedMotion } from './components/Board/flip-timing'
 
 /**
  * How long the computer appears to think, whatever the difficulty.
@@ -28,6 +29,8 @@ type ComputerTurnOptions = {
   /** True once the game is over. */
   finished: boolean
   rng: Rng
+  /** How long the flip cascade of the move it is answering runs. It waits that out before replying. */
+  flipCascadeMs: number
   play: (cell: number) => void
   /** Called when the computer has no legal move and must forfeit its turn. */
   pass: () => void
@@ -52,6 +55,7 @@ export function useComputerTurn({
   difficulty,
   finished,
   rng,
+  flipCascadeMs,
   play,
   pass,
 }: ComputerTurnOptions): { isThinking: boolean } {
@@ -64,6 +68,8 @@ export function useComputerTurn({
   passRef.current = pass
   const rngRef = useRef(rng)
   rngRef.current = rng
+  const cascadeRef = useRef(flipCascadeMs)
+  cascadeRef.current = flipCascadeMs
 
   // undefined until the hard tier first needs it; null where the environment has no workers.
   const workerRef = useRef<SearchWorker | null>()
@@ -85,6 +91,9 @@ export function useComputerTurn({
 
     setIsThinking(true)
     const startedAt = Date.now()
+    // Replying while the last capture is still turning over cuts its flips short.
+    const cascade = prefersReducedMotion() ? 0 : cascadeRef.current
+    const replyAfter = Math.max(THINKING_TIME_MS, cascade)
     let settle: ReturnType<typeof setTimeout> | undefined
     let cancelled = false
     let inFlight = false
@@ -98,7 +107,7 @@ export function useComputerTurn({
           if (move === null) passRef.current()
           else playRef.current(move)
         },
-        Math.max(0, THINKING_TIME_MS - (Date.now() - startedAt))
+        Math.max(0, replyAfter - (Date.now() - startedAt))
       )
     }
 

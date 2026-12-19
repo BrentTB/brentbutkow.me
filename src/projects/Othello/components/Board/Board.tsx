@@ -1,31 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Board as BoardModel, FlipSpeed, Player } from '../../othello.types'
 import { coordOf } from '../../engine/board'
+import {
+  FLIP_TIMING,
+  FlipMeta,
+  MoveFlips,
+  flipChoreography,
+  prefersReducedMotion,
+} from './flip-timing'
 import { cssVars } from '../../../../utils/css-vars'
 import { gameCopy } from '../../data'
 import styles from './Board.module.scss'
-
-/**
- * How the cascade is timed at each speed: how long one disc takes to turn, and the extra delay per
- * ring of distance from the placed disc so the flip travels outward as a wave. Fast is the snappy
- * default; slow lets you watch the whole line go over.
- */
-const FLIP_TIMING: Record<FlipSpeed, { durationMs: number; stepMs: number }> = {
-  [FlipSpeed.fast]: { durationMs: 360, stepMs: 70 },
-  [FlipSpeed.slow]: { durationMs: 720, stepMs: 150 },
-}
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
-
-type FlipMeta = {
-  /** rotate3d axis in the board plane, perpendicular to the capture direction. */
-  ax: number
-  ay: number
-  /** Milliseconds before this disc starts turning, so nearer discs flip first. */
-  delay: number
-}
 
 type DiscProps = {
   player: Player
@@ -46,38 +31,61 @@ type DiscProps = {
  */
 function Disc({ player, flip, durationMs }: DiscProps) {
   const [shown, setShown] = useState(player)
-  const [flipping, setFlipping] = useState(false)
+  // The turn in progress, held from the moment it starts. The next move hands this cell a different
+  // `flip` (or none), and a turn whose axis or delay changes mid-flight jumps instead of turning.
+  const [turn, setTurn] = useState<FlipMeta | null>(null)
+  // Captured back mid-turn: the turn runs backwards from wherever it had reached.
+  const [reversing, setReversing] = useState(false)
+  const turning = useRef(false)
+  const shownRef = useRef(player)
   const previous = useRef(player)
   const bakeTimer = useRef<ReturnType<typeof setTimeout>>()
+
+  const bake = useCallback(() => {
+    window.clearTimeout(bakeTimer.current)
+    turning.current = false
+    shownRef.current = previous.current
+    setShown(previous.current)
+    setTurn(null)
+    setReversing(false)
+  }, [])
+
+  // Fallback bake, in case transitionend never lands (a disc scrolled out of view, or a reverse
+  // caught before the turn had moved).
+  const bakeAfter = useCallback(
+    (ms: number) => {
+      window.clearTimeout(bakeTimer.current)
+      bakeTimer.current = setTimeout(bake, ms + 80)
+    },
+    [bake]
+  )
 
   useEffect(() => {
     if (player === previous.current) return
     previous.current = player
 
-    if (prefersReducedMotion() || !flip) {
-      setShown(player)
+    if (prefersReducedMotion()) {
+      bake()
       return
     }
-
-    setFlipping(true)
-    // Fallback bake, in case transitionend never lands (a disc scrolled out of view mid-flip).
-    window.clearTimeout(bakeTimer.current)
-    bakeTimer.current = setTimeout(
-      () => {
-        setShown(player)
-        setFlipping(false)
-      },
-      flip.delay + durationMs + 80
-    )
-  }, [player, flip, durationMs])
+    if (turning.current) {
+      // Mid-turn: head back towards the face it started from, or on again towards the other.
+      // Either way it is already moving, so it goes at once rather than waiting out its stagger.
+      setTurn((current) => current && { ...current, delay: 0 })
+      setReversing(player === shownRef.current)
+      bakeAfter(durationMs)
+      return
+    }
+    if (!flip) {
+      bake()
+      return
+    }
+    turning.current = true
+    setTurn(flip)
+    bakeAfter(flip.delay + durationMs)
+  }, [player, flip, durationMs, bake, bakeAfter])
 
   useEffect(() => () => window.clearTimeout(bakeTimer.current), [])
-
-  const bake = () => {
-    window.clearTimeout(bakeTimer.current)
-    setShown(player)
-    setFlipping(false)
-  }
 
   // The back face carries the colour this disc is turning towards, revealed as it passes vertical.
   const back = shown === Player.dark ? Player.light : Player.dark
@@ -85,22 +93,23 @@ function Disc({ player, flip, durationMs }: DiscProps) {
   return (
     <span
       className={styles.disc}
-      data-flipping={flipping || undefined}
+      data-flipping={turn !== null || undefined}
+      data-reversing={reversing || undefined}
       style={cssVars({
-        '--ax': flip?.ax ?? 0,
-        '--ay': flip?.ay ?? 1,
-        '--flip-delay': `${flip?.delay ?? 0}ms`,
+        '--ax': turn?.ax ?? 0,
+        '--ay': turn?.ay ?? 1,
+        '--flip-delay': `${turn?.delay ?? 0}ms`,
         '--flip-duration': `${durationMs}ms`,
       })}
       onTransitionEnd={(event) => {
-        if (event.propertyName === 'transform') bake()
+        if (event.target === event.currentTarget && event.propertyName === 'transform') bake()
       }}
     >
       <span className={styles.face} data-player={shown} data-side="front" />
       {/* The reverse exists only for the duration of a turn. A resting disc has nothing to show on its
           far side, and two circles held at one depth is what let a line of the wrong colour strike
           through it — see the note on `.face` in the stylesheet. */}
-      {flipping && <span className={styles.face} data-player={back} data-side="back" />}
+      {turn !== null && <span className={styles.face} data-player={back} data-side="back" />}
     </span>
   )
 }
@@ -110,7 +119,8 @@ type BoardProps = {
   legalCells: readonly number[]
   currentPlayer: Player
   lastMove: number | null
-  flipped: readonly number[]
+  /** The moves whose captures turn over, oldest first; empty when the board should snap. */
+  animated: readonly MoveFlips[]
   /** In confirm-first play, the cell a first tap has aimed but not yet committed. */
   pendingMove?: number | null
   /** Whether the local player may play right now (their turn, game live, not mid-think). */
@@ -123,38 +133,13 @@ type BoardProps = {
   playerName: (player: Player) => string
 }
 
-const sign = (value: number) => (value > 0 ? 1 : value < 0 ? -1 : 0)
-
-/** The flip axis and stagger for every disc the last move turned over, keyed by cell index. */
-function flipChoreography(
-  flipped: readonly number[],
-  lastMove: number | null,
-  size: number,
-  stepMs: number
-): Map<number, FlipMeta> {
-  const meta = new Map<number, FlipMeta>()
-  if (lastMove === null) return meta
-  const from = coordOf(lastMove, size)
-  for (const cell of flipped) {
-    const to = coordOf(cell, size)
-    const dr = to.row - from.row
-    const dc = to.col - from.col
-    // Axis perpendicular to the capture direction, in the board plane.
-    const ax = -sign(dr)
-    const ay = sign(dc)
-    const ring = Math.max(Math.abs(dr), Math.abs(dc))
-    meta.set(cell, { ax, ay, delay: (ring - 1) * stepMs })
-  }
-  return meta
-}
-
 /** The playing surface: a tilted grid of cells, each holding a disc or a hint of a legal move. */
 export function Board({
   board,
   legalCells,
   currentPlayer,
   lastMove,
-  flipped,
+  animated,
   pendingMove = null,
   interactive,
   flipSpeed,
@@ -165,7 +150,7 @@ export function Board({
   const { cells, size } = board
   const legal = new Set(legalCells)
   const { durationMs, stepMs } = FLIP_TIMING[flipSpeed]
-  const choreography = flipChoreography(flipped, lastMove, size, stepMs)
+  const choreography = flipChoreography(animated, size, stepMs)
 
   return (
     <div className={styles.stage}>

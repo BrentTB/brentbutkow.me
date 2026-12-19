@@ -27,6 +27,8 @@ import { Rng, seededRng } from '../../utils/rng'
 import { opponentOf } from './engine/board'
 import { useGame } from './useGame'
 import { useComputerTurn } from './useComputerTurn'
+import { flipCascadeMs } from './components/Board/flip-timing'
+import { useFlipSettling } from './useFlipSettling'
 import { useMoveCommit } from './useMoveCommit'
 import { useFlipSpeed } from './useFlipSpeed'
 import {
@@ -122,7 +124,9 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
     board,
     currentPlayer,
     lastMove,
-    flipped,
+    animated,
+    positionKey,
+    gameNumber,
     skipped,
     outcome,
     counts,
@@ -185,6 +189,9 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
     computerRng.current = seededRng(computerSeed ?? Math.floor(Math.random() * 2 ** 31))
   }
 
+  const cascadeMs = flipCascadeMs(animated, board.size, flipSpeed)
+  const settling = useFlipSettling(positionKey, cascadeMs)
+
   const { isThinking } = useComputerTurn({
     board,
     computer,
@@ -192,20 +199,24 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
     difficulty,
     finished: outcome !== null,
     rng: computerRng.current,
+    flipCascadeMs: cascadeMs,
     play: playAt,
     pass,
   })
 
-  const locked = isOnline
-    ? !room.isMyTurn || sending
-    : isThinking || (computer !== null && currentPlayer === computer)
+  // No move while discs are still turning, in any mode: a capture mid-turn is what makes them jump.
+  const locked =
+    settling ||
+    (isOnline
+      ? !room.isMyTurn || sending
+      : isThinking || (computer !== null && currentPlayer === computer))
   const interactive = !locked && outcome === null
 
   const submitMove = room.submit
   const aimMove = room.aim
   const sendMove = useCallback(
     async (move: number) => {
-      setPending(null)
+      // The aimed disc stays up until the echo puts the real one down, so the cell never sits empty.
       setSending(true)
       try {
         // The server runs the Othello judge, so it decides the result; the client's flags are ignored.
@@ -219,8 +230,8 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
 
   const confirming = isOnline && commit === MoveCommit.confirm
   useEffect(() => {
-    if (!confirming || locked) setPending(null)
-  }, [confirming, locked])
+    if (!confirming || (locked && !sending)) setPending(null)
+  }, [confirming, locked, sending])
 
   const handlePlay = useCallback(
     (index: number) => {
@@ -440,17 +451,19 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
             currentPlayer={currentPlayer}
           />
           <Board
+            // A new game starts from fresh discs rather than reusing ones still turning from the last.
+            key={gameNumber}
             board={board}
-            legalCells={interactive ? legalCells : []}
+            legalCells={legalCells}
             currentPlayer={currentPlayer}
             lastMove={lastMove}
-            flipped={flipped}
+            animated={animated}
             pendingMove={confirming ? pending : null}
             interactive={interactive}
             flipSpeed={flipSpeed}
             // The winning colour lights up its discs: from the board when it filled, or from the room
             // when the clock or a walkout decided it, where there is no board-full outcome to read.
-            winner={outcome?.winner ?? winnerColour}
+            winner={settling ? null : (outcome?.winner ?? winnerColour)}
             onPlay={handlePlay}
             playerName={playerName}
           />
