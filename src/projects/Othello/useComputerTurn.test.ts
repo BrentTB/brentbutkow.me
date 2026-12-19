@@ -4,6 +4,10 @@ import { THINKING_TIME_MS, useComputerTurn } from './useComputerTurn'
 import { Board, BoardSize, Difficulty, Player } from './othello.types'
 import { createBoard, legalMoves } from './engine/board'
 import { seededRng } from '../../utils/rng'
+import { SearchWorker, createSearchWorker } from './engine/search-worker-client'
+import * as search from './engine/search'
+
+vi.mock('./engine/search-worker-client', () => ({ createSearchWorker: vi.fn(() => null) }))
 
 type Props = Parameters<typeof useComputerTurn>[0]
 type SpiedProps = Omit<Props, 'play' | 'pass'> & {
@@ -36,24 +40,56 @@ describe('useComputerTurn', () => {
   })
 
   /**
-   * The search is gated behind real animation frames, not a bare timeout, so the player's capturing
-   * move (and its flip cascade) paints before the hard tier's synchronous search seizes the thread.
-   * Without the gate this requests no frame and would freeze the flip mid-turn.
+   * The hard tier's search runs in a worker. On the main thread it held the page for most of a second,
+   * so the flip cascade of the player's move froze until the computer had already replied.
    */
-  it('waits for animation frames before searching, and cancels them on unmount', () => {
-    const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
-    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
-    const props = base()
+  it('hands the hard search to a worker, not the main thread', async () => {
+    const find = vi.fn<SearchWorker['find']>(() => Promise.resolve(19))
+    const dispose = vi.fn()
+    vi.mocked(createSearchWorker).mockReturnValue({ find, dispose })
+    const searchSpy = vi.spyOn(search, 'findBestMove')
+    const props = base({ difficulty: Difficulty.hard })
     const { unmount } = renderHook(() => useComputerTurn(props))
 
-    expect(rafSpy).toHaveBeenCalled()
-    expect(props.play).not.toHaveBeenCalled()
+    expect(find).toHaveBeenCalledTimes(1)
+    expect(searchSpy).not.toHaveBeenCalled()
+    await act(async () => {
+      await Promise.resolve()
+      vi.advanceTimersByTime(THINKING_TIME_MS)
+    })
+    expect(props.play).toHaveBeenCalledWith(19)
 
     unmount()
-    expect(cancelSpy).toHaveBeenCalled()
+    expect(dispose).toHaveBeenCalled()
+    searchSpy.mockRestore()
+  })
 
-    rafSpy.mockRestore()
-    cancelSpy.mockRestore()
+  it('searches on the main thread when the worker fails', async () => {
+    vi.mocked(createSearchWorker).mockReturnValue({
+      find: () => Promise.reject(new Error('boom')),
+      dispose: vi.fn(),
+    })
+    const props = base({ difficulty: Difficulty.hard })
+    renderHook(() => useComputerTurn(props))
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+      vi.advanceTimersByTime(THINKING_TIME_MS)
+    })
+    expect(legalMoves(props.board, Player.light)).toContain(props.play.mock.calls[0][0])
+  })
+
+  it('drops a worker whose search is abandoned mid-think', () => {
+    const dispose = vi.fn()
+    vi.mocked(createSearchWorker).mockReturnValue({
+      find: () => new Promise(() => {}),
+      dispose,
+    })
+    const props = base({ difficulty: Difficulty.hard })
+    const { rerender } = renderHook((p: SpiedProps) => useComputerTurn(p), { initialProps: props })
+    act(() => rerender({ ...props, currentPlayer: Player.dark }))
+    expect(dispose).toHaveBeenCalledTimes(1)
+    expect(props.play).not.toHaveBeenCalled()
   })
 
   it('picks a legal cell', () => {

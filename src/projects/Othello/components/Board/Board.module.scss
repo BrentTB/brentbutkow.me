@@ -187,8 +187,7 @@ $disc-light: #e9e3d6; // warm off-white disc
     transform: perspective(620px) rotate3d(var(--ax), var(--ay), 0, 180deg);
     transform-style: preserve-3d;
     transition: transform var(--flip-duration) $flip-ease var(--flip-delay);
-    /* Promote to its own layer so the turn keeps animating on the compositor even when the main
-       thread is busy — e.g. the hard bot's search running right after your capturing move. */
+    /* Promote to its own layer so the turn runs on the compositor. */
     will-change: transform;
   }
 
