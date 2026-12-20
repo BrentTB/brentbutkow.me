@@ -37,6 +37,35 @@
   min-width: 0;
 }
 
+/* Hangs centred off the bar's bottom edge, so it rides along while the bar sticks. It never takes a
+   click from the board under it. */
+.notice {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font-size: 0.85rem;
+  pointer-events: none;
+  transform: translateX(-50%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  animation: notice-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;
@@ -86,5 +115,16 @@
   .seatGroup,
   .seats {
     flex-basis: 100%;
+  }
+
+  .notice {
+    top: calc(100% + 8px);
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
   }
 }

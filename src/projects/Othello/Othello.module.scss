@@ -30,6 +30,19 @@ $disc-light: #e9e3d6;
   padding: 24px 0 40px;
 }
 
+/* The pass notice's disc and name: a long name trims rather than widening the notice past the bar. */
+.passDisc {
+  width: 16px;
+  height: 16px;
+}
+
+.passText {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Never taller than the window minus the navbar and the bar, so the whole board is always in view. The
    board's tilt makes it a touch taller than wide, which the margin here allows for. */
 .boardFit {

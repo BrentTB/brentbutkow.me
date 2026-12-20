@@ -10,12 +10,14 @@ interface GameStageProps {
   actions: ReactNode
   /** The game's state as one sentence, for screen readers: the seats show it visually. */
   status: string
+  /** A short notice hung under the bar, so it stays in view while the bar sticks. Not announced: say it in `status` too. */
+  notice?: ReactNode
   /** The board. */
   children: ReactNode
 }
 
 /** A board game's table: the players and actions in a bar that sticks under the navbar, the board below. */
-export function GameStage({ seats, meter, actions, status, children }: GameStageProps) {
+export function GameStage({ seats, meter, actions, status, notice, children }: GameStageProps) {
   return (
     <div className={styles.stage}>
       <div className={styles.bar}>
@@ -27,6 +29,7 @@ export function GameStage({ seats, meter, actions, status, children }: GameStage
         <p className={styles.visuallyHidden} aria-live="polite">
           {status}
         </p>
+        {notice && <div className={styles.notice}>{notice}</div>}
       </div>
       {children}
     </div>

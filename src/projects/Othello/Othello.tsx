@@ -160,6 +160,7 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
     counts,
     legalCells,
     mustPass,
+    recentPass,
     playAt,
     pass,
     newGame,
@@ -426,6 +427,13 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
 
   const playerName = useCallback((player: Player) => boardPlayers[player], [boardPlayers])
 
+  // Who passes this turn, owed or just played: the status line says it once.
+  const passingNow = mustPass ? currentPlayer : skipped
+  /* Who passed, kept on screen until you next play, so a side moving twice in a row has a reason
+     beside it. Online you are one colour, against the computer the other one's, locally both. */
+  const viewer = isOnline ? mySlot : computer === null ? null : opponentOf(computer)
+  const passer = recentPass(viewer)
+
   const started = counts.dark + counts.light > 4
 
   // An online game can end with nothing to point at: the clock decides one, walking out another.
@@ -459,8 +467,8 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
         ? room.opponentLeft
           ? gameCopy.online.opponentLeft(opponentName)
           : gameCopy.online.waiting
-        : skipped !== null
-          ? gameCopy.passed(playerName(skipped))
+        : passingNow !== null
+          ? gameCopy.passed(playerName(passingNow))
           : isThinking
             ? gameCopy.thinking(playerName(currentPlayer))
             : gameCopy.turn(playerName(currentPlayer))
@@ -480,7 +488,8 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
       return room.opponentLeft ? stageCopy.leftRoom : stageCopy.waitingToJoin
     }
     if (!turnRunning) return null
-    if (player === skipped) return gameCopy.passNote
+    // The pass notice says it; "to play" under a side that cannot move would contradict it.
+    if (mustPass && player === currentPlayer) return null
     if (isOnline && room.moveLimitSeconds !== null) {
       return (
         <SeatClock
@@ -517,6 +526,19 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
           />
         ))}
         meter={<ScoreMeter dark={counts.dark} light={counts.light} />}
+        notice={
+          passer !== null &&
+          turnRunning && (
+            <>
+              <span
+                className={`${styles.disc} ${styles.passDisc}`}
+                data-player={passer}
+                aria-hidden="true"
+              />
+              <span className={styles.passText}>{gameCopy.passed(playerName(passer))}</span>
+            </>
+          )
+        }
         actions={
           <StageActions
             // Online, a move belongs to both players and starting a game is the room's call, so the

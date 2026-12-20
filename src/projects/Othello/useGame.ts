@@ -104,6 +104,30 @@ function movesSince(history: GameHistory, shownSeq: number): readonly MoveFlips[
 }
 
 /**
+ * The side whose pass the viewer has not answered yet: one owed right now, or one committed since the
+ * viewer last put a disc down. `viewer` null means both colours play on this screen. Stops at the
+ * start of a game, so a pass never carries over into the next one.
+ */
+function unansweredPass(
+  history: GameHistory,
+  passOwed: boolean,
+  viewer: Player | null
+): Player | null {
+  const here = history.snapshots[history.cursor]
+  if (here.outcome !== null) return null
+  if (passOwed) return here.currentPlayer
+  for (let at = history.cursor; at >= 0; at--) {
+    const snapshot = history.snapshots[at]
+    if (snapshot.skipped !== null) return snapshot.skipped
+    if (snapshot.lastMove === null) return null
+    // After a move the turn has gone across, so the mover is the other colour.
+    const mover = opponentOf(snapshot.currentPlayer)
+    if (viewer === null || mover === viewer) return null
+  }
+  return null
+}
+
+/**
  * The game itself: whose turn it is, what is on the board, the running score, and whether it is over.
  * All the rules live in `engine/`, so this only sequences them.
  *
@@ -232,6 +256,13 @@ export function useGame(
 
   const counts = useMemo(() => countPieces(current.board), [current])
 
+  const mustPass = current.outcome === null && legalCells.length === 0
+
+  const recentPass = useCallback(
+    (viewer: Player | null) => unansweredPass(history, mustPass, viewer),
+    [history, mustPass]
+  )
+
   return {
     board: current.board,
     currentPlayer: current.currentPlayer,
@@ -247,7 +278,12 @@ export function useGame(
     counts,
     legalCells,
     /** The side to move has no legal move but the game is not over: a pass is owed. */
-    mustPass: current.outcome === null && legalCells.length === 0,
+    mustPass,
+    /**
+     * Who passed, for as long as the viewer has not moved since: the pass stays news until then. Pass
+     * the colour played on this screen, or null when both are.
+     */
+    recentPass,
     playAt,
     pass,
     newGame,

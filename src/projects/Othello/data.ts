@@ -92,10 +92,7 @@ export const gameCopy = {
   wins: (name: string) => `${name} wins`,
   tie: 'Board full, level pegging',
   /** When a side has no legal move and forfeits its turn. */
-  passed: (name: string) => `${name} has no move and passes`,
-
-  /** The seat note of a side with no legal move. */
-  passNote: 'no move, passes',
+  passed: (name: string) => `${name} had no move and passed`,
   starterLabel: 'You play',
   thinking: (name: string) => `${name} is thinking`,
   computerName: 'Computer',
