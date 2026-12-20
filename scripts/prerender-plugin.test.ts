@@ -24,6 +24,7 @@ const TEMPLATE = `<!doctype html>
 const baseMeta: RouteMeta = {
   title: 'Test Page',
   description: 'A test description.',
+  tabIcon: '~tp',
 }
 
 describe('renderRouteHtml', () => {
@@ -57,6 +58,7 @@ describe('renderRouteHtml', () => {
 
   it('escapes HTML-special characters in title and description', () => {
     const html = renderRouteHtml(TEMPLATE, '/x', {
+      ...baseMeta,
       title: 'A & B <script>',
       description: 'quote " and <tag>',
     })

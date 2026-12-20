@@ -23,6 +23,8 @@ export type RouteMeta = {
   jsonLd?: Record<string, unknown>
   /** Keep this route out of search indexes (emits `robots: noindex, nofollow`). */
   noindex?: boolean
+  /** The terminal path the animated favicon shows on this page, at most 3 characters (e.g. `~gs`). */
+  tabIcon: string
 }
 
 const gamesPath = `${routePaths.funStuff}${funStuffSubRoutes.games}`
@@ -41,6 +43,7 @@ export function metaFor(path: string): RouteMeta {
 /** Meta for every routable page, keyed by path ('*' is the 404 catch-all). */
 export const routesMeta: Record<string, RouteMeta> = {
   [routePaths.home]: {
+    tabIcon: '~bb',
     title: 'Brent Butkow — Full-stack engineer',
     description:
       'Full-stack engineer at Foodcomply. Building cloud infrastructure and web apps, with a side of wacky projects and dad jokes.',
@@ -56,30 +59,35 @@ export const routesMeta: Record<string, RouteMeta> = {
     },
   },
   [routePaths.experience]: {
+    tabIcon: '~ex',
     title: 'Experience — Brent Butkow',
     description:
       'The professional experience of Brent Butkow — full-stack and cloud engineering roles, the stacks used, and what was shipped.',
     ogImage: '/og/experience.png',
   },
   [routePaths.education]: {
+    tabIcon: '~ed',
     title: 'Education — Brent Butkow',
     description:
       'The education and academic background of Brent Butkow in software and engineering.',
     ogImage: '/og/education.png',
   },
   [routePaths.achievements]: {
+    tabIcon: '~ac',
     title: 'Achievements — Brent Butkow',
     description:
       'Awards, recognition, and standout achievements from the studies and career of Brent Butkow.',
     ogImage: '/og/achievements.png',
   },
   [routePaths.projects]: {
+    tabIcon: '~pr',
     title: 'Projects — Brent Butkow',
     description:
       'Software projects built by Brent Butkow, including Recall Radar, a live US, Canada, UK, EU and SA food-recall dashboard.',
     ogImage: '/og/projects.png',
   },
   [routePaths.recallRadar]: {
+    tabIcon: '~rr',
     title: 'Food Recall Tracker — US, Canada, UK, EU & SA | Recall Radar — Brent Butkow',
     description:
       'Track the latest food recalls across the US, Canada, UK, EU and South Africa. Updated daily from FDA, USDA, NCC, CFIA, FSA and RASFF, with free email alerts and severity ratings.',
@@ -99,38 +107,45 @@ export const routesMeta: Record<string, RouteMeta> = {
   },
   // Subscription flow pages are reached from email links only — keep them out of search indexes.
   [routePaths.recallRadarConfirm]: {
+    tabIcon: '~rr',
     title: 'Confirm subscription — Recall Radar',
     description: 'Confirm your Recall Radar alert subscription.',
     noindex: true,
   },
   [routePaths.recallRadarManage]: {
+    tabIcon: '~rr',
     title: 'Manage alerts — Recall Radar',
     description: 'Manage or unsubscribe from your Recall Radar alerts.',
     noindex: true,
   },
   [routePaths.recallRadarUnsubscribe]: {
+    tabIcon: '~rr',
     title: 'Unsubscribe — Recall Radar',
     description: 'Unsubscribe from your Recall Radar alerts.',
     noindex: true,
   },
   [`${routePaths.recallRadar}/:source/:recallNumber`]: {
+    tabIcon: '~rr',
     title: 'Recall — Recall Radar',
     description:
       'A single food-recall record on Recall Radar — full details, ML classification, and related recalls.',
   },
   [routePaths.funStuff]: {
+    tabIcon: '~fs',
     title: 'Fun Stuff — Brent Butkow',
     description:
       'Side projects, experiments, and playful builds by Brent Butkow — browser games, a joke sorting algorithm, and more.',
     ogImage: '/og/fun-stuff.png',
   },
   [gamesPath]: {
+    tabIcon: '~gm',
     title: 'Games — Brent Butkow',
     description:
       'Browser games and interactive experiments by Brent Butkow, playable right in your browser.',
     ogImage: '/og/games.png',
   },
   [nullSpacePath]: {
+    tabIcon: '~ns',
     title: 'Null Space — Brent Butkow',
     description:
       'Null Space — a browser space-defense game where you bend space itself: launch meteors, open black holes, and warp reality to protect your ship.',
@@ -150,6 +165,7 @@ export const routesMeta: Record<string, RouteMeta> = {
     },
   },
   [pixelWorldPath]: {
+    tabIcon: '~pw',
     title: 'Pixel World Simulator — Brent Butkow',
     description:
       'Pixel World Simulator — a browser sandbox where you draw materials and watch them fall, flow, and react to each other.',
@@ -169,6 +185,7 @@ export const routesMeta: Record<string, RouteMeta> = {
     },
   },
   [ticTacToePath]: {
+    tabIcon: '~tt',
     title: '4×4×4 Tic-Tac-Toe — Brent Butkow',
     description:
       'Four in a row on a 4×4 board, except the board is a cube four layers deep. Turn the cube or spread the layers out, then play a friend on the same screen, a friend online over a room code, or a computer opponent with four difficulty levels.',
@@ -188,6 +205,7 @@ export const routesMeta: Record<string, RouteMeta> = {
     },
   },
   [othelloPath]: {
+    tabIcon: '~ot',
     title: 'Othello — Brent Butkow',
     description:
       'Play Othello in your browser. Trap a line of your opponent’s discs and they flip to your colour; whoever holds the most when the board fills wins. Play a friend on the same screen, a friend online over a room code, or a computer opponent at three difficulty levels, on a 6×6, 8×8, or 10×10 board.',
@@ -207,46 +225,54 @@ export const routesMeta: Record<string, RouteMeta> = {
     },
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.asciiArt}`]: {
+    tabIcon: '~aa',
     title: 'ASCII Art Studio — Brent Butkow',
     description:
       'ASCII Art Studio — turn a photo, video, or your webcam into live ASCII art entirely in your browser. A TypeScript port of Brent Butkow’s Python vidToAscii tool.',
     ogImage: '/og/ascii-art.png',
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.imageEncoder}`]: {
+    tabIcon: '~ie',
     title: 'Image Encoder — Brent Butkow',
     description:
       'Image Encoder — hide a secret message inside a picture by nudging its pixel colors, optionally lock it with a key, and reveal it again. Steganography that runs entirely in your browser.',
     ogImage: '/og/image-encoder.png',
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.maliciousUx}`]: {
+    tabIcon: '~mu',
     title: 'Malicious UX — Brent Butkow',
     description:
       'A working collection of dark patterns and hostile interface design, with a No button that runs away from your cursor, a setting that switches itself back on when you look away, a phone field that eats digits, and an unsubscribe buried five screens deep.',
     ogImage: '/og/malicious-ux.png',
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.gulagSort}`]: {
+    tabIcon: '~gs',
     title: 'Gulag Sort — Brent Butkow',
     description:
       'Gulag Sort — a self-developed sorting algorithm by Brent Butkow, riffing on the joke Stalin sort.',
     ogImage: '/og/gulag-sort.png',
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.courseProjects}`]: {
+    tabIcon: '~cp',
     title: 'Course Projects — Brent Butkow',
     description:
       'A collection of software projects Brent Butkow built during school and university.',
     ogImage: '/og/course-projects.png',
   },
   [routePaths.contact]: {
+    tabIcon: '~ct',
     title: 'Contact — Brent Butkow',
     description: 'Get in touch with Brent Butkow — email, GitHub, LinkedIn, and more.',
     ogImage: '/og/contact.png',
   },
   [routePaths.admin]: {
+    tabIcon: '~ad',
     title: 'Admin — Brent Butkow',
     description: 'Private admin dashboard.',
     noindex: true,
   },
   [routePaths.notFound]: {
+    tabIcon: '404',
     title: 'Page not found — Brent Butkow',
     description: 'The page you are looking for does not exist.',
   },
