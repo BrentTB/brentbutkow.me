@@ -22,6 +22,15 @@ Add a page = edit one config file. Nav, router, doc-title, 404 all derive.
 - Head/SEO sync (title, description, canonical, OG): [src/routes/useRouteMeta.ts](src/routes/useRouteMeta.ts)
 - Nav reuses config: [src/components/navbar/Navbar.tsx](src/components/navbar/Navbar.tsx) (filters `dontShowInNavbar`)
 
+## Animated favicon
+
+The tab icon is a terminal path (`~bb` on home, `~gs` on Gulag Sort…) that types itself over on navigation, plays an idle animation every few seconds, and shows a zzz loop while the tab is in the background.
+
+- Each page's path: `tabIcon` in [src/routes/routes.meta.ts](src/routes/routes.meta.ts) (at most 3 characters)
+- Frames and animations (pure data): [src/favicon/favicon-timeline.ts](src/favicon/favicon-timeline.ts); what plays when: [src/favicon/favicon-player.ts](src/favicon/favicon-player.ts)
+- Canvas drawing: [src/favicon/favicon-renderer.ts](src/favicon/favicon-renderer.ts); wiring (timers, visibility, reduced motion): [src/favicon/useAnimatedFavicon.ts](src/favicon/useAnimatedFavicon.ts), called in `Router`
+- Static `~bb` files in `public/` (what crawlers and Safari see): `npm run generate:favicons` ([scripts/generate-favicons.mjs](scripts/generate-favicons.mjs)) draws them with the same renderer
+
 ## Prerendering + hydration
 
 Static routes ship their rendered HTML (crawlers without JS see content and links); the browser hydrates it.
