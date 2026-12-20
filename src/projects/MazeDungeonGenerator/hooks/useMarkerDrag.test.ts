@@ -101,4 +101,18 @@ describe('useMarkerDrag', () => {
     handlers.onPointerMove(at(5, 2))
     expect(canvas.style.cursor).toBe('')
   })
+
+  it('does nothing while there are no markers to drag, as in a dungeon still being dug', () => {
+    const canvas = makeCanvas()
+    const onMove = vi.fn()
+    const { result } = renderHook(() =>
+      useMarkerDrag({ current: canvas }, { markers: null, onMove })
+    )
+
+    result.current.onPointerDown(at(0, 0))
+    result.current.onPointerMove(at(3, 2))
+
+    expect(onMove).not.toHaveBeenCalled()
+    expect(canvas.style.cursor).toBe('')
+  })
 })

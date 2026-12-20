@@ -1,12 +1,11 @@
 import { PointerEvent, RefObject, useCallback, useRef } from 'react'
-import { Marker } from '../maze-dungeon.types'
-import { MazeGrid } from '../engine/maze/grid'
-import { cellAtPoint } from '../render/maze-renderer'
+import { GridDimensions, Marker } from '../maze-dungeon.types'
+import { cellAtPoint } from '../render/overlay'
 
 /** How close, in cells, a press has to land to a marker to pick it up. Small cells are hard to hit exactly. */
 const GRAB_RADIUS = 1.5
 
-type Markers = { grid: MazeGrid; start: number; goal: number }
+type Markers = { grid: GridDimensions; start: number; goal: number }
 
 type MarkerDragOptions = {
   /** Null while there is no maze to drag on. */
@@ -25,7 +24,7 @@ export type MarkerDragHandlers = {
 function cellUnder(
   event: PointerEvent<HTMLCanvasElement>,
   canvas: HTMLCanvasElement,
-  grid: MazeGrid
+  grid: GridDimensions
 ) {
   const rect = canvas.getBoundingClientRect()
   if (rect.width === 0 || rect.height === 0) return -1
@@ -34,7 +33,7 @@ function cellUnder(
   return cellAtPoint(x, y, canvas.width, canvas.height, grid)
 }
 
-function distanceInCells(grid: MazeGrid, a: number, b: number) {
+function distanceInCells(grid: GridDimensions, a: number, b: number) {
   return Math.hypot(
     (a % grid.width) - (b % grid.width),
     Math.floor(a / grid.width) - Math.floor(b / grid.width)

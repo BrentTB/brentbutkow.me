@@ -39,7 +39,7 @@ export const funStuff: FunItem[] = [
     title: 'Maze & Dungeon Generator',
     label: 'Toy',
     description:
-      'Watch four different algorithms build a maze one wall at a time, then race each other to solve it',
+      'Watch algorithms build mazes one wall at a time or dig out whole dungeons, then find the shortest way through',
     link: funStuffSubRoutes.mazeDungeonGenerator,
   },
   {

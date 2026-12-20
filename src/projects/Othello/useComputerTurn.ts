@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Board, Difficulty, Player } from './othello.types'
 import { Rng } from '../../utils/rng'
 import { chooseMove } from './engine/opponent'
+import { SearchWorker, createSearchWorker } from './engine/search-worker-client'
+import { prefersReducedMotion } from './components/Board/flip-timing'
 
 /**
  * How long the computer appears to think, whatever the difficulty.
@@ -12,11 +14,11 @@ import { chooseMove } from './engine/opponent'
  */
 export const THINKING_TIME_MS = 850
 
-/** Roughly the two paint frames the search waits out before it runs (see the rAF gate below). */
-const PAINT_DELAY_MS = 32
+/** Headroom for the round trip to the search worker and back. */
+const MESSAGE_HEADROOM_MS = 50
 
-/** What the hard tier may spend searching: the thinking window, less the paint headroom. */
-const SEARCH_BUDGET_MS = THINKING_TIME_MS - PAINT_DELAY_MS
+/** What the hard tier may spend searching: the thinking window, less the message headroom. */
+const SEARCH_BUDGET_MS = THINKING_TIME_MS - MESSAGE_HEADROOM_MS
 
 type ComputerTurnOptions = {
   board: Board
@@ -27,6 +29,8 @@ type ComputerTurnOptions = {
   /** True once the game is over. */
   finished: boolean
   rng: Rng
+  /** How long the flip cascade of the move it is answering runs. It waits that out before replying. */
+  flipCascadeMs: number
   play: (cell: number) => void
   /** Called when the computer has no legal move and must forfeit its turn. */
   pass: () => void
@@ -40,6 +44,9 @@ type ComputerTurnOptions = {
  *
  * The move is chosen first and the wait padded afterwards, so the total comes out the same for every
  * difficulty. Padding first and then searching would make the hard tier visibly slower than the rest.
+ *
+ * The hard tier searches in a worker: run on the main thread it holds the page for most of a second,
+ * and the flip cascade of the move it is answering freezes until it is done.
  */
 export function useComputerTurn({
   board,
@@ -48,6 +55,7 @@ export function useComputerTurn({
   difficulty,
   finished,
   rng,
+  flipCascadeMs,
   play,
   pass,
 }: ComputerTurnOptions): { isThinking: boolean } {
@@ -60,6 +68,18 @@ export function useComputerTurn({
   passRef.current = pass
   const rngRef = useRef(rng)
   rngRef.current = rng
+  const cascadeRef = useRef(flipCascadeMs)
+  cascadeRef.current = flipCascadeMs
+
+  // undefined until the hard tier first needs it; null where the environment has no workers.
+  const workerRef = useRef<SearchWorker | null>()
+  useEffect(
+    () => () => {
+      workerRef.current?.dispose()
+      workerRef.current = undefined
+    },
+    []
+  )
 
   const itsTurn = computer !== null && !finished && currentPlayer === computer
 
@@ -71,40 +91,51 @@ export function useComputerTurn({
 
     setIsThinking(true)
     const startedAt = Date.now()
+    // Replying while the last capture is still turning over cuts its flips short.
+    const cascade = prefersReducedMotion() ? 0 : cascadeRef.current
+    const replyAfter = Math.max(THINKING_TIME_MS, cascade)
     let settle: ReturnType<typeof setTimeout> | undefined
-    let firstFrame = 0
-    let secondFrame = 0
+    let cancelled = false
+    let inFlight = false
 
-    const search = () => {
-      const move = chooseMove(board, computer, difficulty, {
-        rng: rngRef.current,
-        budgetMs: SEARCH_BUDGET_MS,
-      })
-      const spent = Date.now() - startedAt
-
+    const reply = (move: number | null) => {
+      inFlight = false
+      if (cancelled) return
       settle = setTimeout(
         () => {
           setIsThinking(false)
           if (move === null) passRef.current()
           else playRef.current(move)
         },
-        Math.max(0, THINKING_TIME_MS - spent)
+        Math.max(0, replyAfter - (Date.now() - startedAt))
       )
     }
 
-    // Two painted frames of headroom before the search. The hard tier searches synchronously and can
-    // hold the main thread for most of a second; kicked off any sooner, it seizes the thread before
-    // the player's capturing move has painted, and the flip cascade freezes so the discs look like
-    // they never turned. Waiting for two frames lets that paint land first — the flip then rides the
-    // compositor (see `will-change` on the disc) while the search runs.
-    firstFrame = requestAnimationFrame(() => {
-      secondFrame = requestAnimationFrame(search)
-    })
+    const searchHere = () =>
+      chooseMove(board, computer, difficulty, { rng: rngRef.current, budgetMs: SEARCH_BUDGET_MS })
+
+    if (difficulty === Difficulty.hard && workerRef.current === undefined) {
+      workerRef.current = createSearchWorker()
+    }
+    const worker = difficulty === Difficulty.hard ? workerRef.current : null
+
+    if (worker) {
+      inFlight = true
+      worker.find(board, computer, SEARCH_BUDGET_MS).then(reply, () => {
+        if (!cancelled) reply(searchHere())
+      })
+    } else {
+      reply(searchHere())
+    }
 
     return () => {
-      cancelAnimationFrame(firstFrame)
-      cancelAnimationFrame(secondFrame)
+      cancelled = true
       if (settle !== undefined) clearTimeout(settle)
+      // A search still running would hold up the next one queued behind it, so drop that worker.
+      if (inFlight && worker) {
+        worker.dispose()
+        workerRef.current = undefined
+      }
       setIsThinking(false)
     }
   }, [board, computer, difficulty, itsTurn])

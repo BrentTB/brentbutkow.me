@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Board, GameOutcome, Player } from './othello.types'
+import { MoveFlips } from './components/Board/flip-timing'
 import {
   applyMove,
   countPieces,
@@ -16,12 +17,16 @@ type GameSnapshot = {
   currentPlayer: Player
   /** The cell just played, or null for the opening position and for a pass. */
   lastMove: number | null
-  /** The discs the move flipped, so the board can animate the turn — and undo can replay it. */
+  /** The discs the move flipped, so the board can animate the turn. */
   flipped: number[]
   /** Who just passed to reach this position, for the status line. Null unless the last step was a pass. */
   skipped: Player | null
   /** The final tally once neither side can move, else null. */
   outcome: GameOutcome | null
+  /** Rises with every position added, resets included, so the board can tell what is new. */
+  seq: number
+  /** Which game this position belongs to; New game and a reset start the next one. */
+  game: number
 }
 
 /**
@@ -33,7 +38,18 @@ export const MAX_HISTORY = 300
 type GameHistory = {
   snapshots: GameSnapshot[]
   cursor: number
+  /** The `seq` the next position added will take. */
+  nextSeq: number
 }
+
+/**
+ * Most moves the board animates at once: a move plus its reply, which an online poll can deliver
+ * together, or a redo that steps over the computer's answer. A longer run (rejoining a room
+ * mid-game) snaps into place.
+ */
+export const MAX_ANIMATED_MOVES = 2
+
+const NO_MOVES: readonly MoveFlips[] = []
 
 function outcomeOf(board: Board): GameOutcome | null {
   if (!isGameOver(board)) return null
@@ -43,25 +59,48 @@ function outcomeOf(board: Board): GameOutcome | null {
   return { dark: counts.dark, light: counts.light, winner }
 }
 
-const freshGame = (size: number, startsWith: Player): GameSnapshot => ({
+const freshGame = (size: number, startsWith: Player, game: number): GameSnapshot => ({
   board: createBoard(size),
   currentPlayer: startsWith,
   lastMove: null,
   flipped: [],
   skipped: null,
   outcome: null,
+  seq: 0,
+  game,
 })
 
-const initialHistory = (size: number, startsWith: Player) => (): GameHistory => ({
-  snapshots: [freshGame(size, startsWith)],
-  cursor: 0,
-})
+const initialHistory =
+  (size: number, startsWith: Player, game = 0, seq = 0) =>
+  (): GameHistory => ({
+    snapshots: [{ ...freshGame(size, startsWith, game), seq }],
+    cursor: 0,
+    nextSeq: seq + 1,
+  })
 
 /** Appends a position, dropping any branch that had been undone. */
-function commit(history: GameHistory, next: GameSnapshot): GameHistory {
-  const kept = [...history.snapshots.slice(0, history.cursor + 1), next]
+function commit(history: GameHistory, next: Omit<GameSnapshot, 'seq'>): GameHistory {
+  const kept = [
+    ...history.snapshots.slice(0, history.cursor + 1),
+    { ...next, seq: history.nextSeq },
+  ]
   const snapshots = kept.slice(Math.max(0, kept.length - MAX_HISTORY))
-  return { snapshots, cursor: snapshots.length - 1 }
+  return { snapshots, cursor: snapshots.length - 1, nextSeq: history.nextSeq + 1 }
+}
+
+/**
+ * The moves that lead from the position on screen (`shownSeq`) to the one at the cursor, oldest first:
+ * empty after undo, after a reset, or when more than `MAX_ANIMATED_MOVES` arrive at once.
+ */
+function movesSince(history: GameHistory, shownSeq: number): readonly MoveFlips[] {
+  const moves: MoveFlips[] = []
+  for (let at = history.cursor; at >= 0; at--) {
+    const snapshot = history.snapshots[at]
+    if (snapshot.seq === shownSeq) return moves
+    if (snapshot.seq < shownSeq || moves.length === MAX_ANIMATED_MOVES) return NO_MOVES
+    moves.unshift({ move: snapshot.lastMove, flipped: snapshot.flipped })
+  }
+  return NO_MOVES
 }
 
 /**
@@ -87,6 +126,13 @@ export function useGame(
   const [history, setHistory] = useState<GameHistory>(initialHistory(size, startsWith))
 
   const current = history.snapshots[history.cursor]
+
+  // The moves to animate, worked out once per new position and then held, so a re-render for some
+  // other reason does not drop them while discs are still turning.
+  const [shown, setShown] = useState({ seq: current.seq, moves: NO_MOVES })
+  if (shown.seq !== current.seq) {
+    setShown({ seq: current.seq, moves: movesSince(history, shown.seq) })
+  }
 
   const canRestOn = useCallback(
     (game: GameSnapshot) =>
@@ -118,6 +164,7 @@ export function useGame(
         flipped,
         skipped: null,
         outcome: outcomeOf(board),
+        game: game.game,
       })
     })
   }, [])
@@ -134,13 +181,16 @@ export function useGame(
         flipped: [],
         skipped: game.currentPlayer,
         outcome: outcomeOf(game.board),
+        game: game.game,
       })
     })
   }, [])
 
   const newGame = useCallback(
     (opensWith: Player = startsWith, nextSize: number = size) =>
-      setHistory((past) => commit(past, freshGame(nextSize, opensWith))),
+      setHistory((past) =>
+        commit(past, freshGame(nextSize, opensWith, past.snapshots[past.cursor].game + 1))
+      ),
     [size, startsWith]
   )
 
@@ -151,7 +201,9 @@ export function useGame(
    */
   const resetGame = useCallback(
     (opensWith: Player = startsWith, nextSize: number = size) =>
-      setHistory(initialHistory(nextSize, opensWith)),
+      setHistory((past) =>
+        initialHistory(nextSize, opensWith, past.snapshots[past.cursor].game + 1, past.nextSeq)()
+      ),
     [size, startsWith]
   )
 
@@ -184,7 +236,12 @@ export function useGame(
     board: current.board,
     currentPlayer: current.currentPlayer,
     lastMove: current.lastMove,
-    flipped: current.flipped,
+    /** The moves whose captures the board should turn over, oldest first; empty when it should snap. */
+    animated: shown.seq === current.seq ? shown.moves : NO_MOVES,
+    /** Changes with every new position, for anything timed off the latest change to the board. */
+    positionKey: current.seq,
+    /** Which game is on the board, so a new one can start from fresh discs. */
+    gameNumber: current.game,
     skipped: current.skipped,
     outcome: current.outcome,
     counts,

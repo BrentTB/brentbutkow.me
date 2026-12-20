@@ -92,7 +92,8 @@ Every generator and solver is a `function*` that yields once per visible change;
 
 - Step contract: `engine/stepper.ts` (`StepGenerator`, `advance`, `drain`); add an algorithm to `MAZE_BUILDERS` in `engine/maze/algorithms.ts` and `algorithms.test.ts` checks it builds a perfect maze
 - Solver: `engine/solve.ts` (`floodSolve`, BFS one ring per step) takes a neighbour reader, so it works on any grid type
-- Run = build then solve in one stream: `engine/maze/maze-run.ts`; driven by `hooks/useGeneratorRun.ts` (shared pace, so the race is fair)
+- Run = build then solve in one stream: `engine/run.ts` (`createRun`), wrapped by `engine/maze/maze-run.ts` and `engine/dungeon/dungeon-run.ts`; driven by `hooks/useGeneratorRun.ts` (shared pace, so the race is fair)
+- Dungeons: add a generator to `DUNGEON_BUILDERS` in `engine/dungeon/algorithms.ts`; its test checks every open cell is connected and the edge stays rock. Renderers share `render/overlay.ts` (palette, flood, path, markers)
 - Share links are seed + settings only (`engine/share.ts`), so the same seed always rebuilds the same maze
 
 ## Shared tool-page pieces

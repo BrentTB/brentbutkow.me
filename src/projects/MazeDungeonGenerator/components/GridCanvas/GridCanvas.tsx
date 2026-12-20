@@ -1,12 +1,13 @@
 import { RefObject, useEffect } from 'react'
 import { useElementSize } from '../../../../components/utils/useElementSize'
 import { cssVars } from '../../../../utils/css-vars'
-import { MazeRun } from '../../engine/maze/maze-run'
+import { GridDimensions } from '../../maze-dungeon.types'
+import { Run } from '../../engine/run'
 import { useMarkerDrag } from '../../hooks/useMarkerDrag'
-import styles from './MazeCanvas.module.scss'
+import styles from './GridCanvas.module.scss'
 
-type MazeCanvasProps = {
-  run: MazeRun
+type GridCanvasProps = {
+  run: Run<GridDimensions>
   canvasRef: RefObject<HTMLCanvasElement>
   label: string
   /** Called after the backing store is resized, so the page can repaint at the new resolution. */
@@ -15,10 +16,10 @@ type MazeCanvasProps = {
 }
 
 /**
- * One maze on screen. The canvas fills its box at the screen's real pixel density; the renderer letterboxes
+ * One grid on screen. The canvas fills its box at the screen's real pixel density; the renderer letterboxes
  * the grid inside it, so the box can be any shape without stretching the cells.
  */
-export function MazeCanvas({ run, canvasRef, label, onResize, onMoveMarkers }: MazeCanvasProps) {
+export function GridCanvas({ run, canvasRef, label, onResize, onMoveMarkers }: GridCanvasProps) {
   const { width, height } = useElementSize(canvasRef)
 
   useEffect(() => {
@@ -31,7 +32,8 @@ export function MazeCanvas({ run, canvasRef, label, onResize, onMoveMarkers }: M
   }, [canvasRef, width, height, onResize])
 
   const handlers = useMarkerDrag(canvasRef, {
-    markers: { grid: run.grid, start: run.start, goal: run.goal },
+    // Nothing to drag until the run has somewhere for its markers to stand.
+    markers: run.start < 0 ? null : { grid: run.grid, start: run.start, goal: run.goal },
     onMove: onMoveMarkers,
   })
 

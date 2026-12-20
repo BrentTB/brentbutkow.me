@@ -1,15 +1,17 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { StrictMode, createElement, ReactNode } from 'react'
 import { renderHook, act, cleanup } from '@testing-library/react'
-import { MazeAlgorithm, MazeSize, MazeView } from '../maze-dungeon.types'
+import { DungeonAlgorithm, GridSize, MazeAlgorithm, MazeView, Mode } from '../maze-dungeon.types'
 import { ShareOutcome } from '../../../components/utils/useShareNote'
 import { copy } from '../data'
-import { MazeParams, decodeMazeParams, encodeMazeParams } from '../engine/share'
+import { GeneratorParams, decodeParams, encodeParams } from '../engine/share'
 import { useShareParams } from './useShareParams'
 
-const PARAMS: MazeParams = {
+const PARAMS: GeneratorParams = {
+  mode: Mode.maze,
+  dungeonAlgorithm: DungeonAlgorithm.drunkard,
   algorithm: MazeAlgorithm.kruskal,
-  size: MazeSize.small,
+  size: GridSize.small,
   view: MazeView.single,
   seed: 12345,
 }
@@ -28,7 +30,7 @@ afterEach(() => {
 
 describe('useShareParams', () => {
   it('hands over the maze in the hash once, even under StrictMode', () => {
-    setHash(`#${encodeMazeParams(PARAMS)}`)
+    setHash(`#${encodeParams(PARAMS)}`)
     const onArrive = vi.fn()
     const wrapper = ({ children }: { children: ReactNode }) =>
       createElement(StrictMode, null, children)
@@ -56,7 +58,7 @@ describe('useShareParams', () => {
 
     await act(async () => result.current.share(PARAMS))
 
-    expect(decodeMazeParams(window.location.hash)).toEqual(PARAMS)
+    expect(decodeParams(window.location.hash)).toEqual(PARAMS)
     expect(writeText).toHaveBeenCalledWith(window.location.href)
     expect(result.current.outcome).toBe(ShareOutcome.copied)
   })

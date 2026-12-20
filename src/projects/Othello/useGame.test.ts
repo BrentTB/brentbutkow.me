@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { BoardSize, Player } from './othello.types'
-import { MAX_HISTORY, useGame } from './useGame'
-import { idx, legalMoves } from './engine/board'
+import { MAX_ANIMATED_MOVES, MAX_HISTORY, useGame } from './useGame'
+import { applyMove, idx, legalMoves, opponentOf } from './engine/board'
 
 describe('useGame', () => {
   it('opens with the standard four discs and dark to move', () => {
@@ -21,7 +21,7 @@ describe('useGame', () => {
 
     expect(result.current.currentPlayer).toBe(Player.light)
     expect(result.current.lastMove).toBe(move)
-    expect(result.current.flipped).toEqual([idx(3, 3, BoardSize.standard)])
+    expect(result.current.animated).toEqual([{ move, flipped: [idx(3, 3, BoardSize.standard)] }])
     expect(result.current.counts).toEqual({ dark: 4, light: 1 })
   })
 
@@ -41,21 +41,81 @@ describe('useGame', () => {
     expect(result.current.counts).toEqual({ dark: 2, light: 2 })
   })
 
-  it('undo/redo restores the board and the flipped discs it recorded', () => {
+  it('undo/redo restores the board, animating only a step forward', () => {
     const { result } = renderHook(() => useGame(BoardSize.standard))
     const first = idx(2, 3, BoardSize.standard)
     act(() => result.current.playAt(first))
-    const flippedAfterFirst = result.current.flipped
     const second = legalMoves(result.current.board, Player.light)[0]
     act(() => result.current.playAt(second))
+    const animatedBySecond = result.current.animated
 
+    // Undo restores the earlier position, but that position's flip list describes a different change
+    // from the one undo makes — animating it turned over a few stray discs.
     act(() => result.current.undo())
     expect(result.current.lastMove).toBe(first)
-    expect(result.current.flipped).toEqual(flippedAfterFirst)
+    expect(result.current.animated).toEqual([])
     expect(result.current.currentPlayer).toBe(Player.light)
 
     act(() => result.current.redo())
     expect(result.current.lastMove).toBe(second)
+    expect(result.current.animated).toEqual(animatedBySecond)
+  })
+
+  it('animates both moves of a redo that steps over the computer’s reply', () => {
+    const { result } = renderHook(() => useGame(BoardSize.standard, Player.light))
+    const mine = idx(2, 3, BoardSize.standard)
+    act(() => result.current.playAt(mine))
+    const reply = legalMoves(result.current.board, Player.light)[0]
+    act(() => result.current.playAt(reply))
+    act(() => result.current.undo())
+    act(() => result.current.redo())
+    expect(result.current.currentPlayer).toBe(Player.dark)
+    expect(result.current.animated.map(({ move }) => move)).toEqual([mine, reply])
+  })
+
+  /**
+   * An online poll can deliver my echoed move and the opponent's reply in one update. Only the last
+   * move's captures used to animate; the first move's discs snapped over.
+   */
+  it('animates every move that lands in one update', () => {
+    const { result } = renderHook(() => useGame(BoardSize.standard))
+    const first = idx(2, 3, BoardSize.standard)
+    act(() => {
+      result.current.playAt(first)
+      result.current.playAt(idx(2, 2, BoardSize.standard))
+    })
+    expect(result.current.animated).toHaveLength(2)
+    expect(result.current.animated[0]).toEqual({
+      move: first,
+      flipped: [idx(3, 3, BoardSize.standard)],
+    })
+  })
+
+  it('snaps a longer run of moves landing at once, as when rejoining a game', () => {
+    const { result } = renderHook(() => useGame(BoardSize.standard))
+    // Work the moves out ahead: inside one act the hook's board does not update between plays.
+    const moves: number[] = []
+    let board = result.current.board
+    let player = result.current.currentPlayer
+    for (let i = 0; i <= MAX_ANIMATED_MOVES; i++) {
+      const move = legalMoves(board, player)[0]
+      moves.push(move)
+      board = applyMove(board, move, player).board
+      player = opponentOf(player)
+    }
+    act(() => moves.forEach((move) => result.current.playAt(move)))
+    expect(result.current.board).toEqual(board)
+    expect(result.current.animated).toEqual([])
+  })
+
+  it('numbers each game, so the board can start a new one from fresh discs', () => {
+    const { result } = renderHook(() => useGame(BoardSize.standard))
+    const opening = result.current.gameNumber
+    act(() => result.current.newGame())
+    expect(result.current.gameNumber).toBe(opening + 1)
+    act(() => result.current.resetGame())
+    expect(result.current.gameNumber).toBe(opening + 2)
+    expect(result.current.animated).toEqual([])
   })
 
   it('skips the computer’s positions when stepping through history', () => {

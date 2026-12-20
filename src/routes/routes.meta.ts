@@ -227,8 +227,8 @@ export const routesMeta: Record<string, RouteMeta> = {
   [`${routePaths.funStuff}${funStuffSubRoutes.mazeDungeonGenerator}`]: {
     title: 'Maze & Dungeon Generator — Brent Butkow',
     description:
-      "Watch maze algorithms build a maze one wall at a time, then watch it get solved. Recursive backtracker, Prim's, Kruskal's and Wilson's, one at a time or racing side by side.",
-    // Indexed once the maze mode has been playtested; it gets its social card then.
+      "Watch maze and dungeon algorithms build a map one step at a time, then watch it get solved. Four maze algorithms that can race side by side, plus rooms and corridors, caves and a drunkard's walk for dungeons.",
+    // Indexed once the playtest passes; it gets its social card then.
     noindex: true,
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.gulagSort}`]: {

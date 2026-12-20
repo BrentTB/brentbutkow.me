@@ -2,10 +2,12 @@ import { Transport } from '../../../../components/inputs/Transport/Transport'
 import { ShareOutcome } from '../../../../components/utils/useShareNote'
 import { SPEEDS, copy } from '../../data'
 import { GeneratorRun } from '../../hooks/useGeneratorRun'
-import styles from './MazeActions.module.scss'
+import styles from './GeneratorActions.module.scss'
 
-type MazeActionsProps = {
+type GeneratorActionsProps = {
   run: GeneratorRun
+  /** Names what a new one is: a new maze, a new dungeon. */
+  regenerateLabel: string
   onRegenerate(): void
   shareOutcome: ShareOutcome
   onShare(): void
@@ -15,16 +17,17 @@ type MazeActionsProps = {
   onToggleFullscreen(): void
 }
 
-/** Everything you do to the maze on screen: run it, skip it, roll a new one, keep it. */
-export function MazeActions({
+/** Everything you do to what is on screen: run it, skip it, roll a new one, keep it. */
+export function GeneratorActions({
   run,
+  regenerateLabel,
   onRegenerate,
   shareOutcome,
   onShare,
   onExport,
   isFullscreen,
   onToggleFullscreen,
-}: MazeActionsProps) {
+}: GeneratorActionsProps) {
   return (
     <div className={styles.actions}>
       <Transport
@@ -48,7 +51,7 @@ export function MazeActions({
       </button>
 
       <button type="button" className={`${styles.button} ${styles.primary}`} onClick={onRegenerate}>
-        {copy.regenerate}
+        {regenerateLabel}
       </button>
 
       <div className={styles.keep}>

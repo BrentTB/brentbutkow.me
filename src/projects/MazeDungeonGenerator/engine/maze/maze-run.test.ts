@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MazeAlgorithm, RunPhase } from '../../maze-dungeon.types'
+import { MazeAlgorithm, Mode, RunPhase } from '../../maze-dungeon.types'
 import { createMazeRun } from './maze-run'
 
 const WIDTH = 12
@@ -56,5 +56,22 @@ describe('createMazeRun', () => {
     b.finish()
     expect(a.grid.walls).toEqual(b.grid.walls)
     expect(a.solution.path).toEqual(b.solution.path)
+  })
+
+  it('tags itself as a maze with its algorithm, so the page knows how to draw it', () => {
+    const run = makeRun(MazeAlgorithm.wilson)
+    expect(run.mode).toBe(Mode.maze)
+    expect(run.algorithm).toBe(MazeAlgorithm.wilson)
+  })
+
+  it('refuses to stack both markers on one cell or put one off the grid', () => {
+    const run = makeRun()
+    run.finish()
+
+    expect(run.moveMarkers(7, 7)).toBe(false)
+    expect(run.moveMarkers(-1, LAST)).toBe(false)
+    expect(run.moveMarkers(0, LAST + 1)).toBe(false)
+    expect(run.start).toBe(0)
+    expect(run.goal).toBe(LAST)
   })
 })

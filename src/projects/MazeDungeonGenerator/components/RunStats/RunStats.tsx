@@ -1,16 +1,16 @@
-import { RunPhase } from '../../maze-dungeon.types'
-import { MazeRun } from '../../engine/maze/maze-run'
+import { GridDimensions, RunPhase } from '../../maze-dungeon.types'
+import { Run } from '../../engine/run'
 import { copy } from '../../data'
-import styles from './MazeStats.module.scss'
+import styles from './RunStats.module.scss'
 
-type MazeStatsProps = {
-  run: MazeRun
+type RunStatsProps = {
+  run: Run<GridDimensions>
   /** Where this maze finished in a race, counting from 0; left out outside a race or while it runs. */
   place?: number
 }
 
-/** One line under a maze: what it is doing, how many steps the build took, and how long the path is. */
-export function MazeStats({ run, place }: MazeStatsProps) {
+/** One line under a grid: what it is doing, how many steps the build took, and how long the path is. */
+export function RunStats({ run, place }: RunStatsProps) {
   const { path } = run.solution
   return (
     <p className={styles.stats} data-phase={run.phase}>
