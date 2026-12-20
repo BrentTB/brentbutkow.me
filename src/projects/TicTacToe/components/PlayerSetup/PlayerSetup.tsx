@@ -1,6 +1,7 @@
 import { useRovingRadio } from '../../../../components/utils/useRovingRadio'
 import { Player, PlayerProfile } from '../../tic-tac-toe.types'
 import { cssVars } from '../../../../utils/css-vars'
+import { ComputerTag } from '../../../../components/gameStage/ComputerTag'
 import { MAX_NAME_LENGTH, PLAYER_COLOURS, PLAYER_SLOTS, gameCopy } from '../../data'
 import styles from './PlayerSetup.module.scss'
 
@@ -101,7 +102,7 @@ function PlayerRow({
           className={styles.input}
           aria-label={nameLabel}
         />
-        {isComputer && <span className={styles.tag}>{gameCopy.computerTag}</span>}
+        {isComputer && <ComputerTag />}
       </label>
 
       <div

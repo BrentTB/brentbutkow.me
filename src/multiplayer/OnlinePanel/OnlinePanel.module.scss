@@ -1,5 +1,20 @@
 @use '../../styles/shared' as *;
 
+/* A button with no fill, outlined firmly enough to read as one on the sheet's lighter surface. */
+@mixin outlined-button {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
 .panel {
   display: flex;
   flex-direction: column;
@@ -59,16 +74,7 @@
 /* The quieter twin of .action: same shape, no fill, for the step beside the main one. */
 .secondary {
   @include panel-button;
-  background: transparent;
-  color: var(--text-secondary);
-  transition:
-    color 160ms ease,
-    border-color 160ms ease;
-
-  &:hover {
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
+  @include outlined-button;
 }
 
 .hint {
@@ -206,6 +212,7 @@
  */
 .leave {
   @include quiet-pill;
+  @include outlined-button;
   align-self: flex-start;
   display: inline-flex;
   align-items: center;

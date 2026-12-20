@@ -11,6 +11,7 @@ export const stageCopy = {
   room: 'Room',
   roomLabel: (code: string | null) => (code === null ? 'Room' : `Room ${code}`),
   youTag: 'You',
+  computerTag: 'computer',
 
   /* The note under a seat's name. */
   toPlay: 'to play',

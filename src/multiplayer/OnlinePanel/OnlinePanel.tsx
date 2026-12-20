@@ -68,6 +68,7 @@ export function OnlinePanel({
 
   // Every code the server issues is this long, so a shorter one cannot match a room.
   const codeComplete = code.length === ROOM_CODE_LENGTH
+  const connecting = room.connection === Connection.connecting
 
   const submitJoin = (event: FormEvent) => {
     event.preventDefault()
@@ -214,70 +215,79 @@ export function OnlinePanel({
   return (
     <div className={styles.panel}>
       <p className={styles.intro}>{copy.intro}</p>
-      {room.connection === Connection.connecting ? (
-        <p className={styles.status}>{copy.connecting}</p>
-      ) : (
-        <>
-          {/* Two ways in, kept apart: open a room of your own, or get into somebody else's. Opening one
-              asks about its settings first, in the dialog. */}
-          <div className={styles.block}>
-            <h3 className={styles.blockTitle}>{copy.createTitle}</h3>
-            <button type="button" className={styles.action} onClick={() => setEditing(true)}>
-              {copy.create}
-            </button>
-          </div>
+      {/* While connecting the controls stay in place, only disabled: swapping them for a one-line status
+          would shrink the settings sheet and drop its scroll to the top, so a refused code would leave
+          the player back at the top of the sheet. */}
+      {/* Two ways in, kept apart: open a room of your own, or get into somebody else's. Opening one asks
+          about its settings first, in the dialog. */}
+      <div className={styles.block}>
+        <h3 className={styles.blockTitle}>{copy.createTitle}</h3>
+        <button
+          type="button"
+          className={styles.action}
+          disabled={connecting}
+          onClick={() => setEditing(true)}
+        >
+          {copy.create}
+        </button>
+      </div>
 
-          <div className={styles.block}>
-            <h3 className={styles.blockTitle}>{copy.joinTitle}</h3>
-            <button
-              type="button"
-              className={styles.action}
-              onClick={() => void room.findGame(profile, STANDARD_OPTIONS)}
-            >
-              {copy.findGame}
-            </button>
-            <p className={styles.hint}>{copy.findHint}</p>
+      <div className={styles.block}>
+        <h3 className={styles.blockTitle}>{copy.joinTitle}</h3>
+        <button
+          type="button"
+          className={styles.action}
+          disabled={connecting}
+          onClick={() => void room.findGame(profile, STANDARD_OPTIONS)}
+        >
+          {copy.findGame}
+        </button>
+        <p className={styles.hint}>{copy.findHint}</p>
 
-            <form className={styles.joinRow} onSubmit={submitJoin}>
-              <label className={styles.codeLabel} htmlFor="room-code">
-                {copy.codeLabel}
-              </label>
-              <div className={styles.joinControls}>
-                <input
-                  id="room-code"
-                  className={styles.input}
-                  value={code}
-                  onChange={(event) => setCode(sanitiseCode(event.target.value))}
-                  placeholder={copy.codePlaceholder}
-                  maxLength={ROOM_CODE_LENGTH}
-                  autoCapitalize="characters"
-                  autoCorrect="off"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-                <button type="submit" className={styles.action} disabled={!codeComplete}>
-                  {copy.join}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {editing && (
-            <RoomSettingsDialog
-              options={
-                boardSizes ? { ...STANDARD_OPTIONS, cellCount: room.cellCount } : STANDARD_OPTIONS
-              }
-              confirmLabel={copy.openRoom}
-              copy={copy}
-              boardSizes={boardSizes}
-              onCancel={() => setEditing(false)}
-              onConfirm={(next) => {
-                setEditing(false)
-                void room.create(profile, next)
-              }}
+        <form className={styles.joinRow} onSubmit={submitJoin}>
+          <label className={styles.codeLabel} htmlFor="room-code">
+            {copy.codeLabel}
+          </label>
+          <div className={styles.joinControls}>
+            <input
+              id="room-code"
+              className={styles.input}
+              value={code}
+              onChange={(event) => setCode(sanitiseCode(event.target.value))}
+              placeholder={copy.codePlaceholder}
+              maxLength={ROOM_CODE_LENGTH}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
             />
-          )}
-        </>
+            <button type="submit" className={styles.action} disabled={!codeComplete || connecting}>
+              {copy.join}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {editing && (
+        <RoomSettingsDialog
+          options={
+            boardSizes ? { ...STANDARD_OPTIONS, cellCount: room.cellCount } : STANDARD_OPTIONS
+          }
+          confirmLabel={copy.openRoom}
+          copy={copy}
+          boardSizes={boardSizes}
+          onCancel={() => setEditing(false)}
+          onConfirm={(next) => {
+            setEditing(false)
+            void room.create(profile, next)
+          }}
+        />
+      )}
+
+      {connecting && (
+        <p className={styles.status} role="status">
+          {copy.connecting}
+        </p>
       )}
       {room.error !== null && (
         <p className={styles.error} role="alert">

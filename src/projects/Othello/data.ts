@@ -111,7 +111,7 @@ export const gameCopy = {
       BOARD_SIZE_LABELS[size],
     ].join(', '),
   /** The sheet's footnote, once a game is under way. */
-  restartNote: 'Changing the board or opponent starts a new game.',
+  restartNote: 'Changing the opponent or board starts a new game.',
 
   online: {
     // The room flow, seats, and clock read the same for every game — see DEFAULT_ONLINE_COPY.

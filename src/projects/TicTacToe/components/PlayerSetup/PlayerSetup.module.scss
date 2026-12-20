@@ -49,16 +49,6 @@
   }
 }
 
-/* Marks which seat the computer holds, since the name itself is free text. */
-.tag {
-  flex-shrink: 0;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--surface-strong);
-  color: var(--muted);
-  font-size: 0.72rem;
-}
-
 /* Indented to sit under the name, past the bead. */
 .colours {
   display: flex;

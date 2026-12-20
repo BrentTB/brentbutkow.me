@@ -56,6 +56,7 @@ import { GameStage } from '../../components/gameStage/GameStage'
 import { Seat, SeatSide } from '../../components/gameStage/Seat'
 import { StageActions } from '../../components/gameStage/StageActions'
 import { FitNote } from '../../components/gameStage/FitNote'
+import { ComputerTag } from '../../components/gameStage/ComputerTag'
 import { Pills } from '../../components/gameStage/Pills'
 import { Field, SettingsSheet, SheetSection } from '../../components/gameStage/SettingsSheet'
 import { stageCopy } from '../../components/gameStage/stage-copy'
@@ -676,6 +677,7 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
                   onChange={(event) => rename(slot, event.target.value)}
                   aria-label={gameCopy.nameLabel(DEFAULT_PLAYERS[slot].name)}
                 />
+                {slot === computer && <ComputerTag />}
               </label>
             ))}
           </SheetSection>

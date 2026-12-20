@@ -101,7 +101,6 @@ export const gameCopy = {
   starterLabel: 'First move',
   thinking: (name: string) => `${name} is thinking`,
   computerName: 'Computer',
-  computerTag: 'computer',
 
   /** What the settings button says on a wide screen. */
   summary: (mode: GameMode, difficulty: Difficulty) =>

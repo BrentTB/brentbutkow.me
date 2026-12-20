@@ -234,6 +234,17 @@ describe('Othello — local play', () => {
     expect(screen.getByRole('radio', { name: YOU_PLAY_LABELS[Starter.you] })).toBeTruthy()
   })
 
+  it('marks the computer’s player in the sheet, and only against the computer', () => {
+    renderGame()
+    openSettings()
+    expect(screen.queryByText(stageCopy.computerTag)).toBeNull()
+
+    fireEvent.click(screen.getByRole('radio', { name: MODE_LABELS[GameMode.onePlayer] }))
+    const row = (name: string) => screen.getByLabelText(gameCopy.nameLabel(name)).closest('label')
+    expect(row('Light')?.textContent).toContain(stageCopy.computerTag)
+    expect(row('Dark')?.textContent).not.toContain(stageCopy.computerTag)
+  })
+
   it('renames a player from the sheet, and the seat follows', () => {
     renderGame()
     openSettings()

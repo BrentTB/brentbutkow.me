@@ -15,8 +15,11 @@
   );
 }
 
+/* The board is the last thing on the page, so the negative margin takes back most of the site's usual
+   gap above the footer, which left a band of nothing under the deck. */
 .boardWrap {
-  padding: 16px 0 40px;
+  padding: 16px 0 8px;
+  margin-bottom: -96px;
 }
 
 /* Holds the board and the view dock. A view switch scrolls this back to just under the sticky bar. */
@@ -76,6 +79,7 @@
   /* Room at the foot for the docked actions. */
   .boardWrap {
     padding: 12px 0 96px;
+    margin-bottom: 0;
   }
 
   /* A phone has no spare corner on the board, so the dock sits under it. */
