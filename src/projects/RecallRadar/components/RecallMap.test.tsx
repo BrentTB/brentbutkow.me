@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { RecallMap } from './RecallMap'
@@ -83,5 +85,38 @@ describe('RecallMap', () => {
     expect(screen.getByRole('button', { name: 'Malta: 0 recalls' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Ireland: 3 recalls' }))
     expect(onSelect).toHaveBeenCalledWith('IE')
+  })
+})
+
+/** The z-index a flat stylesheet rule gives `selector`, from the first rule whose selector list names it. */
+function zIndexFor(css: string, selector: string): number | null {
+  for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const names = selectors
+      .replace(/\/\/.*$/gm, '')
+      .split(',')
+      .map((name) => name.trim())
+    if (!names.includes(selector)) continue
+    const match = body.match(/z-index:\s*(\d+)/)
+    if (match) return Number(match[1])
+  }
+  return null
+}
+
+// Tiles are listed column by column, so any tile in a later column paints over an earlier tile's
+// bubble unless the hovered tile is lifted. Jsdom cannot paint, so this reads the stylesheet.
+describe('RecallMap tooltip stacking', () => {
+  // Vitest runs from the repo root; jsdom's import.meta.url is not a file URL.
+  const css = readFileSync(
+    join(process.cwd(), 'src/projects/RecallRadar/components/RecallMap.module.scss'),
+    'utf8'
+  )
+  const active = zIndexFor(css, '.active') ?? 0
+
+  it('lifts a hovered tile above every other tile, the selected one included', () => {
+    expect(zIndexFor(css, '.tile:hover')).toBeGreaterThan(active)
+  })
+
+  it('lifts a keyboard-focused tile the same way', () => {
+    expect(zIndexFor(css, '.tile:focus-visible')).toBeGreaterThan(active)
   })
 })
