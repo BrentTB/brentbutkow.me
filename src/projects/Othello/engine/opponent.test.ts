@@ -20,6 +20,7 @@ describe('chooseMove', () => {
       const move = chooseMove(board, Player.dark, difficulty, {
         rng: seededRng(42),
         now: frozenClock(),
+        maxDepth: 3,
       })
       expect(legalMoves(board, Player.dark)).toContain(move)
     }
@@ -52,9 +53,9 @@ describe('chooseMove', () => {
     const viaChoose = chooseMove(board, Player.dark, Difficulty.hard, {
       rng: seededRng(1),
       now: frozenClock(),
-      budgetMs: 200,
+      maxDepth: 3,
     })
-    const viaSearch = findBestMove(board, Player.dark, { now: frozenClock(), budgetMs: 200 })
+    const viaSearch = findBestMove(board, Player.dark, { now: frozenClock(), maxDepth: 3 })
     expect(viaChoose).toBe(viaSearch?.move)
   })
 })

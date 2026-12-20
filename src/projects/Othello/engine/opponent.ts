@@ -49,6 +49,8 @@ export type ChooseOptions = {
   now?: () => number
   /** Left off by callers happy with the search's own default. */
   budgetMs?: number
+  /** Caps the hard tier's search, for a test on a frozen clock. Left off, the budget decides. */
+  maxDepth?: number
   /** Overrides the tuned positional weights, for the intermediate tier. */
   weights?: Weights
 }
@@ -60,13 +62,13 @@ export function chooseMove(
   board: Board,
   player: Player,
   difficulty: Difficulty,
-  { rng, now, budgetMs, weights }: ChooseOptions
+  { rng, now, budgetMs, maxDepth, weights }: ChooseOptions
 ): number | null {
   const free = legalMoves(board, player)
   if (free.length === 0) return null
 
   if (difficulty === Difficulty.hard) {
-    return findBestMove(board, player, { budgetMs, now })?.move ?? free[0]
+    return findBestMove(board, player, { budgetMs, now, maxDepth })?.move ?? free[0]
   }
 
   const { how, sharpness } = PERSONALITIES[difficulty]

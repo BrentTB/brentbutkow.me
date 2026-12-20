@@ -70,14 +70,21 @@ describe('useComputerTurn', () => {
       find: () => Promise.reject(new Error('boom')),
       dispose: vi.fn(),
     })
+    // Fake timers freeze the clock the search budgets by, so the search itself is stood in for.
     const props = base({ difficulty: Difficulty.hard })
+    const move = legalMoves(props.board, Player.light)[0]
+    const searchSpy = vi
+      .spyOn(search, 'findBestMove')
+      .mockReturnValue({ move, score: 0, depth: 1, nodes: 0 })
     renderHook(() => useComputerTurn(props))
     await act(async () => {
       await Promise.resolve()
       await Promise.resolve()
       vi.advanceTimersByTime(THINKING_TIME_MS)
     })
-    expect(legalMoves(props.board, Player.light)).toContain(props.play.mock.calls[0][0])
+    expect(searchSpy).toHaveBeenCalled()
+    expect(props.play).toHaveBeenCalledWith(move)
+    searchSpy.mockRestore()
   })
 
   it('drops a worker whose search is abandoned mid-think', () => {
