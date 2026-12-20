@@ -88,6 +88,17 @@ export function Terminal() {
     sectionRef.current?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
   }, [mode])
 
+  // The page is prerendered, so a visitor can focus the input and type or paste before React
+  // hydrates. Hydration keeps that DOM text but neither the state nor the focus event saw it: adopt
+  // both, or Enter runs an empty line into a hidden log.
+  useEffect(() => {
+    const field = inputRef.current
+    if (!field) return
+    if (field.value) setInput(field.value)
+    if (document.activeElement === field) setActive(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only: reads pre-hydration DOM
+  }, [])
+
   // Closing the terminal stops any train and drops out of fullscreen (Escape or the exit command).
   useEffect(() => {
     if (!active) {

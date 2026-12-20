@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
-import { render, fireEvent } from '@testing-library/react'
+import { render, fireEvent, act } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { FunModeProvider } from '../../../../contexts/FunModeProvider'
 import { Terminal } from './Terminal'
@@ -277,5 +279,33 @@ describe('Terminal — the prompt and the command are one line', () => {
     type(input, 'hel')
 
     expect(input.style.paddingRight).toBe('42px')
+  })
+})
+
+// Regression: the home page is prerendered. Text pasted into the input before hydration stayed in
+// the DOM but not in state, and the focus event fired before React listened, so Enter ran an empty
+// line into a hidden log — "cowsay hi" and "sl" appeared to do nothing.
+describe('Terminal — input typed before hydration', () => {
+  it('runs the pre-hydration text and shows its output', async () => {
+    const app = (
+      <MemoryRouter>
+        <FunModeProvider>
+          <Terminal />
+        </FunModeProvider>
+      </MemoryRouter>
+    )
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    container.innerHTML = renderToString(app)
+    const input = container.querySelector('input[aria-label="Type a command"]') as HTMLInputElement
+    input.focus()
+    input.value = 'cowsay hi'
+
+    const root = await act(async () => hydrateRoot(container, app))
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(container.querySelector('[role="log"] pre')?.textContent).toContain('< hi >')
+    act(() => root.unmount())
+    container.remove()
   })
 })
