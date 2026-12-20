@@ -7,7 +7,7 @@
 /* Desktop: a panel that floats under the navbar, the same surface as Recall Radar's sticky bar. */
 .bar {
   position: sticky;
-  top: calc(var(--site-nav-height, 68px) + 8px);
+  top: var(--site-nav-height, 68px);
   z-index: 5;
   display: flex;
   align-items: center;
