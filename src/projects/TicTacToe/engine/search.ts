@@ -4,6 +4,7 @@ import { LOSS_VALUE, WIN_VALUE, orderedMoves, scorePosition } from './evaluate'
 import { CELL_COUNT, findWinningLine } from './lines'
 import { findForcedWin, hasForcedWin } from './forced-win'
 import { winningMoves } from './threats'
+import { Bound, answers, boundFor } from '../../../utils/transposition'
 
 /**
  * Depth-limited alpha-beta for the strongest difficulty.
@@ -126,27 +127,7 @@ function boardKey(board: Board, player: Player): string {
   return key
 }
 
-/**
- * What a stored score actually says. Alpha-beta returns a bound, not a value: a node that cut off only
- * proves the score is at least that much, and one where nothing beat the incoming alpha only proves it
- * is at most that much. Storing either as the truth lets a later visit under a different window read
- * back a score the search never established.
- */
-const Bound = {
-  exact: 'exact',
-  atLeast: 'atLeast',
-  atMost: 'atMost',
-} as const
-type Bound = (typeof Bound)[keyof typeof Bound]
-
 type Entry = { score: number; bound: Bound }
-
-/** Whether a stored bound settles the question inside the window being asked about. */
-function answers(entry: Entry, alpha: number, beta: number): boolean {
-  if (entry.bound === Bound.exact) return true
-  if (entry.bound === Bound.atLeast) return entry.score >= beta
-  return entry.score <= alpha
-}
 
 /**
  * Best move for `player`, or null on a full board.
@@ -237,7 +218,6 @@ export function findBestMove(
     if (cached && answers(cached, alphaIn, beta)) return cached.score
 
     let alpha = alphaIn
-    let cutoff = false
     let truncated = false
     for (const move of candidates(state, side)) {
       if (outOfTime()) {
@@ -252,16 +232,12 @@ export function findBestMove(
         -alpha
       )
       if (score > alpha) alpha = score
-      if (alpha >= beta) {
-        cutoff = true
-        break
-      }
+      if (alpha >= beta) break
     }
 
     // A node that ran out of time saw only part of its moves, so its alpha is not worth keeping.
     if (!truncated) {
-      const bound = cutoff ? Bound.atLeast : alpha > alphaIn ? Bound.exact : Bound.atMost
-      table.set(key, { score: alpha, bound })
+      table.set(key, { score: alpha, bound: boundFor(alpha, alphaIn, beta) })
     }
     return alpha
   }

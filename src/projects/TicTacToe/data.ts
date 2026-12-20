@@ -37,9 +37,10 @@ export const DEFAULT_PLAYERS: Record<Player, PlayerProfile> = {
   [Player.two]: { name: 'Player 2', rgb: PLAYER_COLOURS[1].rgb },
 }
 
+/** Who you play against, as the settings sheet offers it. */
 export const MODE_LABELS: Record<GameMode, string> = {
-  [GameMode.onePlayer]: '1 player',
-  [GameMode.twoPlayer]: '2 players',
+  [GameMode.onePlayer]: 'Computer',
+  [GameMode.twoPlayer]: 'Pass and play',
   [GameMode.online]: 'Online',
 }
 
@@ -82,9 +83,6 @@ export const gameCopy = {
   viewLabel: 'View',
   layerLabel: 'Layer',
 
-  newGame: 'New game',
-  undo: 'Undo',
-  redo: 'Redo',
   /** What Undo actually takes back: on your own it is the pair, since one step would just hand the turn back. */
   undoTitle: (pair: boolean) =>
     pair ? "Take back your and the computers' last moves" : 'Take back the last move',
@@ -96,17 +94,21 @@ export const gameCopy = {
 
   turn: (name: string) => `${name} to play`,
   wins: (name: string) => `${name} wins`,
+  /** The winner's seat note: how the line ran, since four beads in a cube do not read as a line. */
+  winNote: (shape: string) => `wins, ${shape}`,
   draw: 'Board full, nobody got four',
 
-  gameTitle: 'Game',
-  opponentLabel: 'Opponent',
-  difficultyLabel: 'Difficulty',
   starterLabel: 'First move',
-  /** Shown once there are pieces on the board, where switching hands your colour to the computer. */
-  starterSwapNote: 'Switch now to trade colours and pieces with the computer.',
   thinking: (name: string) => `${name} is thinking`,
   computerName: 'Computer',
-  computerTag: 'computer',
+
+  /** What the settings button says on a wide screen. */
+  summary: (mode: GameMode, difficulty: Difficulty) =>
+    mode === GameMode.onePlayer
+      ? `vs computer, ${DIFFICULTY_LABELS[difficulty].toLowerCase()}`
+      : mode === GameMode.twoPlayer
+        ? '2 players'
+        : 'Online',
 
   online: {
     // The room flow, seats, and clock read the same for every game — see DEFAULT_ONLINE_COPY.
@@ -128,7 +130,6 @@ export const gameCopy = {
     wonByDefault: (name: string) => `${name} wins, the other player left`,
   },
 
-  playersTitle: 'Players',
   nameLabel: (slot: number) => `Player ${slot} name`,
   colourLabel: (name: string) => `Colour for ${name}`,
   colourTakenLabel: (colour: string) => `${colour}, taken by the other player`,

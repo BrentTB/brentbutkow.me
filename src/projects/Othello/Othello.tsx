@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PageLayout } from '../../components/PageFormatting/PageLayout'
 import { PageHeader } from '../../components/PageFormatting/PageHeader'
 import { useFunMode } from '../../contexts/useFunMode'
@@ -9,6 +9,7 @@ import { Outcome, RoomStatus } from '../../multiplayer/multiplayer.types'
 import {
   BoardSize,
   Difficulty,
+  FlipSpeed,
   GameMode,
   MoveCommit,
   Player,
@@ -19,8 +20,14 @@ import {
   BOARD_SIZES,
   BOARD_SIZE_LABELS,
   DEFAULT_PLAYERS,
+  DIFFICULTY_BLURBS,
+  DIFFICULTY_LABELS,
+  FLIP_SPEED_LABELS,
   MAX_NAME_LENGTH,
+  MODE_LABELS,
+  MOVE_COMMIT_LABELS,
   PLAYER_SLOTS,
+  YOU_PLAY_LABELS,
   gameCopy,
 } from './data'
 import { Rng, seededRng } from '../../utils/rng'
@@ -43,10 +50,18 @@ import {
   seatSwatchRgb,
 } from './online'
 import { OnlinePanel } from '../../multiplayer/OnlinePanel/OnlinePanel'
-import { BoardClock } from '../../multiplayer/BoardClock'
+import { SeatClock } from '../../multiplayer/SeatClock'
+import { roomStartAction } from '../../multiplayer/room-start'
+import { GameStage } from '../../components/gameStage/GameStage'
+import { Seat, SeatSide } from '../../components/gameStage/Seat'
+import { StageActions } from '../../components/gameStage/StageActions'
+import { FitNote } from '../../components/gameStage/FitNote'
+import { ComputerTag } from '../../components/gameStage/ComputerTag'
+import { Pills } from '../../components/gameStage/Pills'
+import { Field, SettingsSheet, SheetSection } from '../../components/gameStage/SettingsSheet'
+import { stageCopy } from '../../components/gameStage/stage-copy'
 import { Board } from './components/Board/Board'
-import { GameSetup } from './components/GameSetup/GameSetup'
-import { ScoreBar } from './components/ScoreBar/ScoreBar'
+import { ScoreMeter } from './components/ScoreMeter/ScoreMeter'
 import styles from './Othello.module.scss'
 
 /** The board sizes the room-settings dialog offers, each as its cell count and label. */
@@ -55,8 +70,20 @@ const BOARD_SIZE_OPTIONS = BOARD_SIZES.map((size) => ({
   label: BOARD_SIZE_LABELS[size],
 }))
 
-/** How long "X passes" stays on the status line before the forced pass is committed. */
+/** How long "no move, passes" shows on the seat before the forced pass is committed. */
 const PASS_NOTICE_MS = 750
+
+const MODES = Object.values(GameMode)
+const DIFFICULTIES = Object.values(Difficulty)
+const STARTERS = Object.values(Starter)
+const COMMITS = Object.values(MoveCommit)
+const FLIP_SPEEDS = Object.values(FlipSpeed)
+
+/** The lit seat's glow. Both read as white: the dark disc's own colour would vanish on the page. */
+const SEAT_GLOW: Record<Player, string> = {
+  [Player.dark]: '243, 239, 231',
+  [Player.light]: '233, 227, 214',
+}
 
 /** How long typing settles before your name goes to the room, so a rename is one write, not ten. */
 const PROFILE_DEBOUNCE_MS = 400
@@ -70,7 +97,7 @@ function computerColour(mode: GameMode, starter: Starter): Player | null {
   return starter === Starter.computer ? Player.dark : Player.light
 }
 
-/** An emptied name field falls back to its default rather than leaving the turn line blank. */
+/** An emptied name field falls back to its default rather than leaving the seat blank. */
 function displayName(profile: PlayerProfile, slot: Player): string {
   return profile.name.trim() || DEFAULT_PLAYERS[slot].name
 }
@@ -113,6 +140,7 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
      blank one falls back to your disc colour, so two players who never type a name still read as
      "Dark" and "Light" rather than both defaulting to the same thing. */
   const [myName, setMyName] = useState('')
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [pending, setPending] = useState<number | null>(null)
   const [sending, setSending] = useState(false)
   const { commit, choose: chooseCommit } = useMoveCommit()
@@ -132,6 +160,7 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
     counts,
     legalCells,
     mustPass,
+    recentPass,
     playAt,
     pass,
     newGame,
@@ -166,7 +195,11 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   useEffect(() => {
     const code = parseRoomInvite(new URLSearchParams(window.location.search))
-    if (code !== null) setInviteCode(code)
+    // An invite opens the sheet on the room, where the code is waiting in the join field.
+    if (code !== null) {
+      setInviteCode(code)
+      setSheetOpen(true)
+    }
     if (code !== null || loadRoomSession(OTHELLO_GAME_ID) !== null) setGameMode(GameMode.online)
   }, [])
 
@@ -282,12 +315,14 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
 
   const modeLocked = isOnline && room.connection !== Connection.idle
 
+  /* A different opponent is a different game, so the board starts afresh (the sheet's footnote says so). */
   const changeGameMode = useCallback(
     (next: GameMode) => {
-      if (modeLocked && next !== gameMode) return
+      if (next === gameMode || modeLocked) return
       setGameMode(next)
+      setPending(null)
       setPlayers((current) => retitle(current, computerColour(next, starter)))
-      if (next === GameMode.online) newGame(openingColour(), boardSize)
+      newGame(openingColour(), boardSize)
     },
     [gameMode, modeLocked, newGame, starter, boardSize]
   )
@@ -392,6 +427,13 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
 
   const playerName = useCallback((player: Player) => boardPlayers[player], [boardPlayers])
 
+  // Who passes this turn, owed or just played: the status line says it once.
+  const passingNow = mustPass ? currentPlayer : skipped
+  /* Who passed, kept on screen until you next play, so a side moving twice in a row has a reason
+     beside it. Online you are one colour, against the computer the other one's, locally both. */
+  const viewer = isOnline ? mySlot : computer === null ? null : opponentOf(computer)
+  const passer = recentPass(viewer)
+
   const started = counts.dark + counts.light > 4
 
   // An online game can end with nothing to point at: the clock decides one, walking out another.
@@ -402,14 +444,17 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
     winnerColour !== null &&
     (room.outcome === Outcome.timeout || room.outcome === Outcome.forfeit)
 
-  const opponentName = boardPlayers[opponentOf(mySlot)]
+  const opponentSlot = opponentOf(mySlot)
+  const opponentName = boardPlayers[opponentSlot]
   const onlineWaiting =
     isOnline && connected && !room.opponentPresent && room.status !== RoomStatus.finished
+  // Online, nobody is on turn until the room's game is running.
+  const turnRunning = !isOnline || room.status === RoomStatus.active
 
-  // The game is over, on the board or off it, so the status line becomes a result banner.
+  // The game is over, on the board or off it.
   const gameFinished = outcome !== null || decidedOffBoard
-  // The disc beside the line: the winner once it is over (null on a tie), else whoever is to move.
-  const statusColour = gameFinished ? (outcome?.winner ?? winnerColour) : currentPlayer
+  // The winning colour, once the last capture has turned over (null on a tie or mid-game).
+  const shownWinner = settling ? null : (outcome?.winner ?? winnerColour)
   const status = decidedOffBoard
     ? room.outcome === Outcome.timeout
       ? gameCopy.online.wonOnTime(playerName(winnerColour))
@@ -422,11 +467,41 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
         ? room.opponentLeft
           ? gameCopy.online.opponentLeft(opponentName)
           : gameCopy.online.waiting
-        : skipped !== null
-          ? gameCopy.passed(playerName(skipped))
+        : passingNow !== null
+          ? gameCopy.passed(playerName(passingNow))
           : isThinking
             ? gameCopy.thinking(playerName(currentPlayer))
             : gameCopy.turn(playerName(currentPlayer))
+
+  /** The line under a seat's name: its result, its clock, or that it is on turn. */
+  const seatNote = (player: Player): ReactNode => {
+    if (gameFinished) {
+      if (settling) return null
+      if (decidedOffBoard && player === winnerColour) {
+        const full = room.outcome === Outcome.timeout ? stageCopy.wonOnTime : stageCopy.wonByDefault
+        return <FitNote full={full} short={stageCopy.wins} />
+      }
+      if (outcome?.winner === null) return stageCopy.draw
+      return player === shownWinner ? stageCopy.wins : null
+    }
+    if (onlineWaiting && player === opponentSlot) {
+      return room.opponentLeft ? stageCopy.leftRoom : stageCopy.waitingToJoin
+    }
+    if (!turnRunning) return null
+    // The pass notice says it; "to play" under a side that cannot move would contradict it.
+    if (mustPass && player === currentPlayer) return null
+    if (isOnline && room.moveLimitSeconds !== null) {
+      return (
+        <SeatClock
+          turnEndsAt={room.turnEndsAt}
+          limitSeconds={room.moveLimitSeconds}
+          active={player === currentPlayer}
+        />
+      )
+    }
+    if (player !== currentPlayer) return null
+    return isThinking ? stageCopy.thinking : stageCopy.toPlay
+  }
 
   return (
     <PageLayout>
@@ -434,143 +509,174 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
         {isFunMode ? gameCopy.taglineFun : gameCopy.tagline}
       </PageHeader>
 
-      <div className={styles.status} data-win={gameFinished || undefined} aria-live="polite">
-        {statusColour !== null && (
-          <span className={styles.swatch} data-player={statusColour} aria-hidden="true" />
-        )}
-        <span className={styles.statusText}>{status}</span>
-      </div>
-
-      <div className={styles.play}>
-        <div className={styles.boardArea}>
-          <ScoreBar
-            dark={counts.dark}
-            light={counts.light}
-            darkName={playerName(Player.dark)}
-            lightName={playerName(Player.light)}
-            currentPlayer={currentPlayer}
+      <GameStage
+        status={status}
+        seats={PLAYER_SLOTS.map((player, index) => (
+          <Seat
+            key={player}
+            side={index === 0 ? SeatSide.left : SeatSide.right}
+            disc={<span className={styles.disc} data-player={player} aria-hidden="true" />}
+            name={playerName(player)}
+            tag={isOnline && connected && player === mySlot ? stageCopy.youTag : undefined}
+            score={player === Player.dark ? counts.dark : counts.light}
+            active={!gameFinished && turnRunning && player === currentPlayer}
+            won={player === shownWinner}
+            note={seatNote(player)}
+            rgb={SEAT_GLOW[player]}
           />
-          <Board
-            // A new game starts from fresh discs rather than reusing ones still turning from the last.
-            key={gameNumber}
-            board={board}
-            legalCells={legalCells}
-            currentPlayer={currentPlayer}
-            lastMove={lastMove}
-            animated={animated}
-            pendingMove={confirming ? pending : null}
-            interactive={interactive}
-            flipSpeed={flipSpeed}
-            // The winning colour lights up its discs: from the board when it filled, or from the room
-            // when the clock or a walkout decided it, where there is no board-full outcome to read.
-            winner={settling ? null : (outcome?.winner ?? winnerColour)}
-            onPlay={handlePlay}
-            playerName={playerName}
+        ))}
+        meter={<ScoreMeter dark={counts.dark} light={counts.light} />}
+        notice={
+          passer !== null &&
+          turnRunning && (
+            <>
+              <span
+                className={`${styles.disc} ${styles.passDisc}`}
+                data-player={passer}
+                aria-hidden="true"
+              />
+              <span className={styles.passText}>{gameCopy.passed(playerName(passer))}</span>
+            </>
+          )
+        }
+        actions={
+          <StageActions
+            // Online, a move belongs to both players and starting a game is the room's call, so the
+            // take-backs and New game step out: here they would reset this screen and desync the boards.
+            local={
+              isOnline
+                ? undefined
+                : {
+                    canUndo,
+                    canRedo,
+                    onUndo: undo,
+                    onRedo: redo,
+                    undoTitle: gameCopy.undoTitle(computer !== null),
+                    redoTitle: gameCopy.redoTitle(computer !== null),
+                    onNewGame: handleNewGame,
+                    finished: gameFinished,
+                  }
+            }
+            room={
+              isOnline
+                ? { code: room.code, start: roomStartAction(room, gameCopy.online) }
+                : undefined
+            }
+            summary={gameCopy.summary(gameMode, difficulty, boardSize)}
+            onSettings={() => setSheetOpen(true)}
           />
-
-          {/* On a phone the room panel sits well below the board, so the clock comes up here, directly
-              under it. On a wide layout the panel is beside the board and keeps its own — see the CSS. */}
-          {isOnline && (
-            <BoardClock
-              turnEndsAt={room.turnEndsAt}
-              label={gameCopy.online.timeLeft}
-              finished={room.status === RoomStatus.finished}
-              className={styles.boardClock}
+        }
+      >
+        <div className={styles.boardWrap}>
+          <div className={styles.boardFit}>
+            <Board
+              // A new game starts from fresh discs rather than reusing ones still turning from the last.
+              key={gameNumber}
+              board={board}
+              legalCells={legalCells}
+              currentPlayer={currentPlayer}
+              lastMove={lastMove}
+              animated={animated}
+              pendingMove={confirming ? pending : null}
+              interactive={interactive}
+              flipSpeed={flipSpeed}
+              // The winning colour lights up its discs: from the board when it filled, or from the room
+              // when the clock or a walkout decided it, where there is no board-full outcome to read.
+              winner={shownWinner}
+              onPlay={handlePlay}
+              playerName={playerName}
             />
-          )}
-
-          {/* Undo, redo and New game are local-only: online, starting a game is the room owner's call,
-              handled by the panel's Start / Play again — a New game button here would reset only this
-              screen and desync the two boards. */}
-          {!isOnline && (
-            <div className={styles.controls}>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={undo}
-                disabled={!canUndo}
-                title={gameCopy.undoTitle(computer !== null)}
-              >
-                {gameCopy.undo}
-              </button>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={redo}
-                disabled={!canRedo}
-                title={gameCopy.redoTitle(computer !== null)}
-              >
-                {gameCopy.redo}
-              </button>
-              <button type="button" className={styles.button} onClick={handleNewGame}>
-                {gameCopy.newGame}
-              </button>
-            </div>
-          )}
+          </div>
         </div>
+      </GameStage>
 
-        <div className={styles.sidebar}>
-          <GameSetup
-            mode={gameMode}
-            difficulty={difficulty}
-            starter={starter}
-            boardSize={boardSize}
-            started={started}
-            modeLocked={modeLocked}
-            modeLockedReason={gameCopy.online.modeLocked}
-            commit={commit}
-            onCommitChange={chooseCommit}
-            flipSpeed={flipSpeed}
-            onFlipSpeedChange={chooseFlipSpeed}
-            onModeChange={changeGameMode}
-            onDifficultyChange={setDifficulty}
-            onStarterChange={changeStarter}
-            onBoardSizeChange={changeBoardSize}
-          />
-
-          {!isOnline && (
-            <section className={styles.players} aria-labelledby="players-heading">
-              <h2 id="players-heading" className={styles.playersHeading}>
-                {gameCopy.playersTitle}
-              </h2>
-              {PLAYER_SLOTS.map((slot, index) => (
-                <label key={slot} className={styles.nameRow}>
-                  <span className={styles.swatch} data-player={slot} aria-hidden="true" />
-                  <span className={styles.visuallyHidden}>{gameCopy.nameLabel(index + 1)}</span>
-                  <input
-                    className={styles.nameInput}
-                    value={players[slot].name}
-                    maxLength={MAX_NAME_LENGTH}
-                    onChange={(event) => rename(slot, event.target.value)}
-                    aria-label={gameCopy.nameLabel(index + 1)}
-                  />
-                </label>
-              ))}
-            </section>
-          )}
-
-          {isOnline && (
-            <section className={styles.players} aria-labelledby="online-name-heading">
-              <h2 id="online-name-heading" className={styles.playersHeading}>
-                {gameCopy.playersTitle}
-              </h2>
-              <label className={styles.nameRow}>
-                {/* The disc you play, so you can see which colour your name belongs to. */}
-                <span className={styles.swatch} data-player={mySlot} aria-hidden="true" />
-                <span className={styles.visuallyHidden}>{gameCopy.online.yourNameLabel}</span>
-                <input
-                  className={styles.nameInput}
-                  value={myName}
-                  maxLength={MAX_NAME_LENGTH}
-                  placeholder={gameCopy.online.yourNameLabel}
-                  onChange={(event) => setMyName(event.target.value)}
-                  aria-label={gameCopy.online.yourNameLabel}
+      <SettingsSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        footnote={started ? gameCopy.restartNote : undefined}
+      >
+        <SheetSection title={stageCopy.matchTitle}>
+          <Field
+            label={stageCopy.opponentLabel}
+            marked={started}
+            hint={modeLocked ? gameCopy.online.modeLocked : undefined}
+          >
+            <Pills
+              label={stageCopy.opponentLabel}
+              options={MODES}
+              value={gameMode}
+              labels={MODE_LABELS}
+              onChange={changeGameMode}
+              isDisabled={(option) => modeLocked && option !== gameMode}
+              disabledTitle={gameCopy.online.modeLocked}
+            />
+          </Field>
+          {gameMode === GameMode.onePlayer && (
+            <>
+              <Field label={stageCopy.difficultyLabel} hint={DIFFICULTY_BLURBS[difficulty]}>
+                <Pills
+                  label={stageCopy.difficultyLabel}
+                  options={DIFFICULTIES}
+                  value={difficulty}
+                  labels={DIFFICULTY_LABELS}
+                  onChange={setDifficulty}
                 />
-              </label>
-            </section>
+              </Field>
+              <Field label={gameCopy.starterLabel}>
+                <Pills
+                  label={gameCopy.starterLabel}
+                  options={STARTERS}
+                  value={starter}
+                  labels={YOU_PLAY_LABELS}
+                  onChange={changeStarter}
+                />
+              </Field>
+            </>
           )}
+          <Field label={gameCopy.boardSizeLabel} marked={started}>
+            <Pills
+              label={gameCopy.boardSizeLabel}
+              options={BOARD_SIZES}
+              value={boardSize}
+              labels={BOARD_SIZE_LABELS}
+              onChange={changeBoardSize}
+              // A room fixes its board size; the host changes it in the room's own settings.
+              isDisabled={(option) => modeLocked && option !== boardSize}
+              disabledTitle={gameCopy.online.modeLocked}
+            />
+          </Field>
+        </SheetSection>
 
-          {isOnline && (
+        {isOnline ? (
+          <SheetSection title={stageCopy.roomTitle}>
+            <label className={styles.nameRow}>
+              {/* The disc you play, so you can see which colour your name belongs to. */}
+              <span className={styles.disc} data-player={mySlot} aria-hidden="true" />
+              <input
+                className={styles.nameInput}
+                value={myName}
+                maxLength={MAX_NAME_LENGTH}
+                placeholder={gameCopy.online.yourNameLabel}
+                onChange={(event) => setMyName(event.target.value)}
+                aria-label={gameCopy.online.yourNameLabel}
+              />
+            </label>
+            <Field
+              label={gameCopy.online.commitLabel}
+              hint={
+                commit === MoveCommit.confirm
+                  ? gameCopy.online.commitHint
+                  : gameCopy.online.commitHintInstant
+              }
+            >
+              <Pills
+                label={gameCopy.online.commitLabel}
+                options={COMMITS}
+                value={commit}
+                labels={MOVE_COMMIT_LABELS}
+                onChange={chooseCommit}
+              />
+            </Field>
             <OnlinePanel
               room={room}
               profile={myProfile}
@@ -578,12 +684,39 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
               copy={gameCopy.online}
               maxNameLength={MAX_NAME_LENGTH}
               seatSwatchRgb={seatSwatchRgb}
-              hideClockOnMobile
               boardSizes={BOARD_SIZE_OPTIONS}
             />
-          )}
-        </div>
-      </div>
+          </SheetSection>
+        ) : (
+          <SheetSection title={stageCopy.playersTitle}>
+            {PLAYER_SLOTS.map((slot) => (
+              <label key={slot} className={styles.nameRow}>
+                <span className={styles.disc} data-player={slot} aria-hidden="true" />
+                <input
+                  className={styles.nameInput}
+                  value={players[slot].name}
+                  maxLength={MAX_NAME_LENGTH}
+                  onChange={(event) => rename(slot, event.target.value)}
+                  aria-label={gameCopy.nameLabel(DEFAULT_PLAYERS[slot].name)}
+                />
+                {slot === computer && <ComputerTag />}
+              </label>
+            ))}
+          </SheetSection>
+        )}
+
+        <SheetSection title={stageCopy.displayTitle}>
+          <Field label={gameCopy.flipSpeedLabel}>
+            <Pills
+              label={gameCopy.flipSpeedLabel}
+              options={FLIP_SPEEDS}
+              value={flipSpeed}
+              labels={FLIP_SPEED_LABELS}
+              onChange={chooseFlipSpeed}
+            />
+          </Field>
+        </SheetSection>
+      </SettingsSheet>
     </PageLayout>
   )
 }

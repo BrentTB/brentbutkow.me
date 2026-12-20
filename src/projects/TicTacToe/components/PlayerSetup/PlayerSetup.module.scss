@@ -1,88 +1,64 @@
+@use '../../../../styles/shared' as *;
+
 .setup {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 16px;
 }
 
-.heading {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* Row plus hairline, like the rest of the site's lists. */
 .row {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 12px 0;
-  border-top: 1px solid var(--border);
+  flex-direction: column;
+  gap: 10px;
 }
 
 .field {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
+  align-items: center;
+  gap: 10px;
 }
 
-.label {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* Marks which seat the computer holds, since the name itself is now free text. */
-.tag {
-  margin-left: 8px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--surface-strong);
-  color: var(--muted);
-  font-size: 0.9em;
-  letter-spacing: 0.06em;
+/* The player's piece, so the name and the colour row below read as one seat. */
+.bead {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: radial-gradient(
+    circle at 34% 30%,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(var(--bead-rgb), 0.95) 42%,
+    rgba(var(--bead-rgb), 0.55) 100%
+  );
 }
 
 .input {
-  width: 11rem;
-  max-width: 100%;
-  padding: 7px 10px 7px 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 11px;
   border: 1px solid var(--border);
-  /* The player's own colour marks their field, so the two rows never get mixed up. */
-  border-left: 2px solid rgba(var(--bead-rgb), 0.9);
-  border-radius: var(--radius);
+  border-radius: 8px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 0.92rem;
-
-  &:hover {
-    border-color: var(--border-strong);
-    border-left-color: rgba(var(--bead-rgb), 0.9);
-  }
+  font-size: 0.9rem;
 
   &:focus-visible {
-    outline: 2px solid rgba(var(--accent-rgb), 0.9);
-    outline-offset: 1px;
+    @include focus-ring(0);
+    border-color: transparent;
   }
 }
 
+/* Indented to sit under the name, past the bead. */
 .colours {
   display: flex;
-  gap: 7px;
+  gap: 8px;
+  padding-left: 30px;
 }
 
 .swatch {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 1px solid rgba(var(--bead-rgb), 0.55);
   border-radius: 50%;
@@ -104,18 +80,17 @@
 
   &[aria-checked='true'] {
     box-shadow:
-      0 0 0 2px var(--bg),
+      0 0 0 2px var(--bg-elevated),
       0 0 0 3px rgba(var(--bead-rgb), 0.95);
   }
 
   &:disabled {
-    opacity: 0.22;
+    opacity: 0.2;
     cursor: not-allowed;
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(var(--accent-rgb), 0.9);
-    outline-offset: 3px;
+    @include focus-ring(3px);
   }
 }
 

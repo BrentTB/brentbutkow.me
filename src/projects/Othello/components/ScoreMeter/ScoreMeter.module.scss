@@ -1,0 +1,26 @@
+// The disc palette, matching the board.
+$disc-dark: #16171c;
+$disc-light: #e9e3d6;
+
+.meter {
+  height: 5px;
+  border-radius: 999px;
+  background: $disc-light;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.dark {
+  display: block;
+  width: var(--dark-share, 50%);
+  height: 100%;
+  background: $disc-dark;
+  border-right: 1px solid rgba(0, 0, 0, 0.4);
+  transition: width 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark {
+    transition-duration: 1ms;
+  }
+}

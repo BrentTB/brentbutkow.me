@@ -30,15 +30,18 @@
     transform 0.12s ease;
 }
 
+// Tiles are listed column by column, so a later column paints over an earlier tile's tooltip. The
+// hovered or focused tile lifts above every sibling, the selected one included.
 .tile:hover {
   border-color: var(--border-strong);
   transform: translateY(-1px);
+  z-index: 2;
 }
 
 .tile:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  z-index: 1;
+  z-index: 2;
 }
 
 // Instant tooltip — a native `title` waits on the browser's ~1s hover delay, so the name + count

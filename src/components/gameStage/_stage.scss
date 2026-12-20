@@ -1,0 +1,11 @@
+/* Below this the two seats and the full action row no longer share one line, so the actions dock to
+   the bottom of the screen. Wider than the site's 640px phone cut: at ~650px the full bar squashed the
+   names to a few letters. */
+/* How tall the phone action dock stands, short of the safe-area inset it also pads for. */
+$dock-height: 63px;
+
+@mixin stage-compact {
+  @media (max-width: 860px), (orientation: landscape) and (max-height: 600px) {
+    @content;
+  }
+}

@@ -1,0 +1,169 @@
+@use '../../styles/shared' as *;
+@use 'stage' as *;
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.iconButton {
+  @include quiet-pill(0.8rem, 0);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.textButton {
+  @include quiet-pill(0.84rem, 0 14px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+
+  &[data-primary] {
+    color: var(--on-accent);
+    background: rgba(var(--accent-rgb), 0.92);
+    border-color: transparent;
+    font-weight: 600;
+
+    &:hover {
+      color: var(--on-accent);
+      background: var(--accent-strong);
+    }
+  }
+}
+
+.settingsButton {
+  @include quiet-pill(0.84rem, 0 14px 0 12px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  max-width: 260px;
+}
+
+.summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settingsLabel,
+.phoneLabel {
+  display: none;
+}
+
+.roomPill {
+  @include quiet-pill(0.82rem, 0 12px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+}
+
+.roomTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.roomCode {
+  color: var(--text);
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+/* Green while in a room; grey while there is none yet. */
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+
+  &[data-live] {
+    background: rgb(var(--success-rgb));
+    box-shadow: 0 0 8px rgba(var(--success-rgb), 0.8);
+  }
+}
+
+/* Mid widths: the summary gives way to a plain label. */
+@media (max-width: 1100px) {
+  .summary {
+    display: none;
+  }
+
+  .settingsLabel {
+    display: inline;
+  }
+}
+
+@include stage-compact {
+  /* Thumb reach: the actions dock to the bottom of the screen, icon over label, equal cells. */
+  .actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 0;
+    margin: 0;
+    min-height: $dock-height;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(16, 18, 24, 0.94);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+  }
+
+  /* The dock sits over the bottom of the screen, so the page reserves that much past the footer and
+     scrolls everything, the footer included, clear of it. */
+  :global(body):has(.actions) {
+    padding-bottom: calc(#{$dock-height} + env(safe-area-inset-bottom));
+  }
+
+  .roomWord {
+    display: none;
+  }
+
+  .iconButton,
+  .textButton,
+  .settingsButton,
+  .roomPill {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: auto;
+    max-width: none;
+    height: 50px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-size: 0.7rem;
+  }
+
+  .textButton[data-primary] {
+    background: rgba(var(--accent-rgb), 0.92);
+  }
+
+  .summary {
+    display: none;
+  }
+
+  .settingsLabel,
+  .phoneLabel {
+    display: block;
+  }
+}

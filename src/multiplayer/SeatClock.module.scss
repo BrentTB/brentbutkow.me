@@ -1,0 +1,13 @@
+.clock {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+
+  &[data-idle] {
+    color: var(--muted);
+  }
+
+  &[data-low] {
+    color: rgb(var(--danger-rgb));
+    font-weight: 600;
+  }
+}

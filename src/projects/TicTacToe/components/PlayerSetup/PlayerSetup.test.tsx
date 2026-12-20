@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { PlayerSetup } from './PlayerSetup'
+import { stageCopy } from '../../../../components/gameStage/stage-copy'
 import { DEFAULT_PLAYERS, MAX_NAME_LENGTH, PLAYER_COLOURS, gameCopy } from '../../data'
 import { Player } from '../../tic-tac-toe.types'
 
@@ -52,7 +53,7 @@ describe('PlayerSetup', () => {
 
   it('marks the seat the computer is playing', () => {
     renderSetup({ computer: Player.two })
-    expect(screen.getByText(gameCopy.computerTag)).toBeTruthy()
+    expect(screen.getByText(stageCopy.computerTag)).toBeTruthy()
   })
 
   /**

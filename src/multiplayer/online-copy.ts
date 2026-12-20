@@ -4,7 +4,6 @@
  * these (and may carry more — extra fields are fine).
  */
 export interface OnlineCopy {
-  title: string
   intro: string
   connecting: string
 
@@ -24,11 +23,8 @@ export interface OnlineCopy {
   copyLink: string
   copied: string
 
-  // Whose move it is, and the clock.
+  // Before the other player arrives.
   waiting: string
-  yourTurn: string
-  theirTurn: string
-  timeLeft: (clock: string) => string
 
   // Seats.
   opponentLeft: (name: string) => string
@@ -72,7 +68,6 @@ export interface OnlineCopy {
  * hint), so a fix here reaches every game at once.
  */
 export const DEFAULT_ONLINE_COPY: OnlineCopy = {
-  title: 'Online game',
   intro: 'Play a friend or a stranger online.',
   connecting: 'Connecting…',
   createTitle: 'Create a room',
@@ -88,9 +83,6 @@ export const DEFAULT_ONLINE_COPY: OnlineCopy = {
   copyLink: 'Copy link',
   copied: 'Copied',
   waiting: 'Waiting for someone to join',
-  yourTurn: 'Your move',
-  theirTurn: 'Their move',
-  timeLeft: (clock: string) => `${clock} left`,
   opponentLeft: (name: string) => `${name} left the room`,
   opponentLeftUnnamed: 'The other player left the room',
   unnamed: 'No name yet',

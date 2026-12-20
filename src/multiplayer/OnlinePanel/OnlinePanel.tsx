@@ -2,10 +2,10 @@ import { FormEvent, useEffect, useRef, useState } from 'react'
 import { ROOM_CODE_LENGTH, roomInviteUrl } from '../room-code'
 import { RoomChange, RoomStatus, Seat, SeatInfo, SeatProfile } from '../multiplayer.types'
 import { Connection, OnlineRoom } from '../useOnlineRoom'
-import { LOW_CLOCK_SECONDS, formatClock, useTurnClock } from '../useTurnClock'
 import { cssVars } from '../../utils/css-vars'
 import { OnlineCopy } from '../online-copy'
 import { LeaveIcon } from './LeaveIcon'
+import { roomStartLabel } from '../room-start'
 import { RoomSettings } from './RoomSettings'
 import { BoardSizeOption, RoomSettingsDialog } from './RoomSettingsDialog'
 import styles from './OnlinePanel.module.scss'
@@ -41,16 +41,14 @@ interface OnlinePanelProps {
    * the stored one; a game with fixed colours (Othello) derives it from the seat and who opens.
    */
   seatSwatchRgb: (entry: SeatInfo, firstSeat: Seat) => string
-  /**
-   * Hide the panel's clock once the layout stacks (the sidebar drops below the board), for a game that
-   * shows the clock under the board there instead, so the two don't both appear. Off by default.
-   */
-  hideClockOnMobile?: boolean
   /** Board sizes the settings dialog may pick from, for a game whose size can change. */
   boardSizes?: readonly BoardSizeOption[]
 }
 
-/** Set up a room or join one, then show the code, both players, the clock, and whose move it is. */
+/**
+ * Set up a room or join one, then show the code, both players and the room's terms. Sits under a
+ * heading of the page's own; the game's bar shows whose move it is and the clock.
+ */
 export function OnlinePanel({
   room,
   profile,
@@ -58,20 +56,19 @@ export function OnlinePanel({
   copy,
   maxNameLength,
   seatSwatchRgb,
-  hideClockOnMobile = false,
   boardSizes,
 }: OnlinePanelProps) {
   const [code, setCode] = useState(() => sanitiseCode(initialCode))
   const [copied, setCopied] = useState(false)
   /* The settings dialog is the only place settings are edited: shut, nothing is pending anywhere. */
   const [editing, setEditing] = useState(false)
-  const secondsLeft = useTurnClock(room.turnEndsAt)
 
   // Follows the code the page supplies, so an invite fills the field and leaving a room empties it.
   useEffect(() => setCode(sanitiseCode(initialCode)), [initialCode])
 
   // Every code the server issues is this long, so a shorter one cannot match a room.
   const codeComplete = code.length === ROOM_CODE_LENGTH
+  const connecting = room.connection === Connection.connecting
 
   const submitJoin = (event: FormEvent) => {
     event.preventDefault()
@@ -97,30 +94,14 @@ export function OnlinePanel({
   if (room.connection === Connection.connected) {
     const running = room.status === RoomStatus.active
     const finished = room.status === RoomStatus.finished
-    // A room that has a game behind it says "play again" rather than "start".
-    const played = finished || room.version > 0
     const opponent = room.seats.find((seat) => seat.seat !== room.mySeat)
     const opponentName = (opponent?.name.trim() ?? '').slice(0, maxNameLength)
-    /* Whose turn it is, but only once a game is actually running. Before the first move — both players
-       here, nobody has pressed start — neither side is "on turn", so saying "their move" reads as a game
-       already under way. A finished room says nothing here either: the result is on the status line above
-       the board, and a seat somebody walked out of has its own note below. */
-    const turn =
-      finished || room.opponentLeft
-        ? null
-        : !room.opponentPresent
-          ? copy.waiting
-          : !running
-            ? null
-            : room.isMyTurn
-              ? copy.yourTurn
-              : copy.theirTurn
+    /* Who the room is waiting on. A finished room says nothing: the result is on the seats, and a seat
+       somebody walked out of has its own note below. */
+    const waiting = !finished && !room.opponentLeft && !room.opponentPresent
 
     return (
-      <section className={styles.panel} aria-labelledby="online-heading">
-        <h2 id="online-heading" className={styles.heading}>
-          {copy.title}
-        </h2>
+      <div className={styles.panel}>
         {/* Code and the button that shares it on one line: they are the same errand. */}
         <div className={styles.codeRow}>
           <span className={styles.codeLabel}>{copy.yourCode}</span>
@@ -149,22 +130,9 @@ export function OnlinePanel({
           ))}
         </ul>
 
-        {turn !== null && (
+        {waiting && (
           <p className={styles.status} aria-live="polite">
-            {turn}
-          </p>
-        )}
-
-        {/* The clock is a nudge, not the ruling: the server decides a game on time by itself. Left out
-            of any live region so it is not read aloud once a second; the turn line above carries the
-            state that matters. */}
-        {secondsLeft !== null && !finished && (
-          <p
-            className={styles.clock}
-            data-low={secondsLeft <= LOW_CLOCK_SECONDS || undefined}
-            data-hide-mobile={hideClockOnMobile || undefined}
-          >
-            {copy.timeLeft(formatClock(secondsLeft))}
+            {copy.waiting}
           </p>
         )}
 
@@ -200,7 +168,7 @@ export function OnlinePanel({
         {room.canStart && (
           <>
             <button type="button" className={styles.action} onClick={() => void room.start()}>
-              {played ? copy.playAgain : copy.startGame}
+              {roomStartLabel(room, copy)}
             </button>
             <p className={styles.hint}>{copy.startHint}</p>
           </>
@@ -240,86 +208,92 @@ export function OnlinePanel({
           <LeaveIcon />
           {copy.leave}
         </button>
-      </section>
+      </div>
     )
   }
 
   return (
-    <section className={styles.panel} aria-labelledby="online-heading">
-      <h2 id="online-heading" className={styles.heading}>
-        {copy.title}
-      </h2>
+    <div className={styles.panel}>
       <p className={styles.intro}>{copy.intro}</p>
-      {room.connection === Connection.connecting ? (
-        <p className={styles.status}>{copy.connecting}</p>
-      ) : (
-        <>
-          {/* Two ways in, kept apart: open a room of your own, or get into somebody else's. Opening one
-              asks about its settings first, in the dialog. */}
-          <div className={styles.block}>
-            <h3 className={styles.blockTitle}>{copy.createTitle}</h3>
-            <button type="button" className={styles.action} onClick={() => setEditing(true)}>
-              {copy.create}
-            </button>
-          </div>
+      {/* While connecting the controls stay in place, only disabled: swapping them for a one-line status
+          would shrink the settings sheet and drop its scroll to the top, so a refused code would leave
+          the player back at the top of the sheet. */}
+      {/* Two ways in, kept apart: open a room of your own, or get into somebody else's. Opening one asks
+          about its settings first, in the dialog. */}
+      <div className={styles.block}>
+        <h3 className={styles.blockTitle}>{copy.createTitle}</h3>
+        <button
+          type="button"
+          className={styles.action}
+          disabled={connecting}
+          onClick={() => setEditing(true)}
+        >
+          {copy.create}
+        </button>
+      </div>
 
-          <div className={styles.block}>
-            <h3 className={styles.blockTitle}>{copy.joinTitle}</h3>
-            <button
-              type="button"
-              className={styles.action}
-              onClick={() => void room.findGame(profile, STANDARD_OPTIONS)}
-            >
-              {copy.findGame}
-            </button>
-            <p className={styles.hint}>{copy.findHint}</p>
+      <div className={styles.block}>
+        <h3 className={styles.blockTitle}>{copy.joinTitle}</h3>
+        <button
+          type="button"
+          className={styles.action}
+          disabled={connecting}
+          onClick={() => void room.findGame(profile, STANDARD_OPTIONS)}
+        >
+          {copy.findGame}
+        </button>
+        <p className={styles.hint}>{copy.findHint}</p>
 
-            <form className={styles.joinRow} onSubmit={submitJoin}>
-              <label className={styles.codeLabel} htmlFor="room-code">
-                {copy.codeLabel}
-              </label>
-              <div className={styles.joinControls}>
-                <input
-                  id="room-code"
-                  className={styles.input}
-                  value={code}
-                  onChange={(event) => setCode(sanitiseCode(event.target.value))}
-                  placeholder={copy.codePlaceholder}
-                  maxLength={ROOM_CODE_LENGTH}
-                  autoCapitalize="characters"
-                  autoCorrect="off"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-                <button type="submit" className={styles.action} disabled={!codeComplete}>
-                  {copy.join}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {editing && (
-            <RoomSettingsDialog
-              options={
-                boardSizes ? { ...STANDARD_OPTIONS, cellCount: room.cellCount } : STANDARD_OPTIONS
-              }
-              confirmLabel={copy.openRoom}
-              copy={copy}
-              boardSizes={boardSizes}
-              onCancel={() => setEditing(false)}
-              onConfirm={(next) => {
-                setEditing(false)
-                void room.create(profile, next)
-              }}
+        <form className={styles.joinRow} onSubmit={submitJoin}>
+          <label className={styles.codeLabel} htmlFor="room-code">
+            {copy.codeLabel}
+          </label>
+          <div className={styles.joinControls}>
+            <input
+              id="room-code"
+              className={styles.input}
+              value={code}
+              onChange={(event) => setCode(sanitiseCode(event.target.value))}
+              placeholder={copy.codePlaceholder}
+              maxLength={ROOM_CODE_LENGTH}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
             />
-          )}
-        </>
+            <button type="submit" className={styles.action} disabled={!codeComplete || connecting}>
+              {copy.join}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {editing && (
+        <RoomSettingsDialog
+          options={
+            boardSizes ? { ...STANDARD_OPTIONS, cellCount: room.cellCount } : STANDARD_OPTIONS
+          }
+          confirmLabel={copy.openRoom}
+          copy={copy}
+          boardSizes={boardSizes}
+          onCancel={() => setEditing(false)}
+          onConfirm={(next) => {
+            setEditing(false)
+            void room.create(profile, next)
+          }}
+        />
+      )}
+
+      {connecting && (
+        <p className={styles.status} role="status">
+          {copy.connecting}
+        </p>
       )}
       {room.error !== null && (
         <p className={styles.error} role="alert">
           {room.error}
         </p>
       )}
-    </section>
+    </div>
   )
 }

@@ -13,7 +13,6 @@ const MAX_NAME_LENGTH = 14
 
 /** A self-contained copy fixture, so the shared panel's test does not lean on any one game's wording. */
 const copy: OnlineCopy = {
-  title: 'Online game',
   intro: 'Play a friend or a stranger online.',
   connecting: 'Connecting…',
   createTitle: 'Create a room',
@@ -29,9 +28,6 @@ const copy: OnlineCopy = {
   copyLink: 'Copy link',
   copied: 'Copied',
   waiting: 'Waiting for someone to join',
-  yourTurn: 'Your move',
-  theirTurn: 'Their move',
-  timeLeft: (clock: string) => `${clock} left`,
   opponentLeft: (name: string) => `${name} left the room`,
   opponentLeftUnnamed: 'The other player left the room',
   unnamed: 'No name yet',
@@ -110,17 +106,19 @@ const seat = (which: Seat, name: string, joined = true): SeatInfo => ({
   joined,
 })
 
+const panelFor = (room: OnlineRoom<number>, initialCode?: string) => (
+  <OnlinePanel
+    room={room}
+    profile={PROFILE}
+    initialCode={initialCode}
+    copy={copy}
+    maxNameLength={MAX_NAME_LENGTH}
+    seatSwatchRgb={(entry) => entry.colour}
+  />
+)
+
 const show = (room: OnlineRoom<number>, initialCode?: string) => {
-  render(
-    <OnlinePanel
-      room={room}
-      profile={PROFILE}
-      initialCode={initialCode}
-      copy={copy}
-      maxNameLength={MAX_NAME_LENGTH}
-      seatSwatchRgb={(entry) => entry.colour}
-    />
-  )
+  render(panelFor(room, initialCode))
   return room
 }
 
@@ -210,11 +208,28 @@ describe('OnlinePanel — getting into a game', () => {
     expect(radio(ONLINE_STARTERS[0].label).getAttribute('aria-checked')).toBe('true')
   })
 
-  it('says so while it is connecting, and shows the error when it could not', () => {
+  it('says so while it is connecting, with the controls disabled', () => {
     show(fakeRoom({ connection: Connection.connecting }))
-    expect(screen.getByText(copy.connecting)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: copy.create })).toBeNull()
+    expect(screen.getByRole('status').textContent).toBe(copy.connecting)
+    expect((button(copy.create) as HTMLButtonElement).disabled).toBe(true)
+  })
 
+  /* Swapping the controls for a one-line status shrank the settings sheet mid-join, which reset its
+     scroll to the top, so a refused code left the player at the top of the sheet. */
+  it('keeps the join form in place while connecting, so the sheet does not lose its scroll', () => {
+    const room = fakeRoom()
+    const { rerender } = render(panelFor(room))
+    const field = screen.getByLabelText(copy.codeLabel)
+    const join = button(copy.join)
+
+    rerender(panelFor({ ...room, connection: Connection.connecting }))
+
+    expect(screen.getByLabelText(copy.codeLabel)).toBe(field)
+    expect(button(copy.join)).toBe(join)
+    expect((button(copy.findGame) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('shows the error when it could not connect', () => {
     cleanup()
     show(fakeRoom({ connection: Connection.error, error: 'That room code was not found.' }))
     expect(screen.getByRole('alert').textContent).toBe('That room code was not found.')
@@ -243,32 +258,18 @@ describe('OnlinePanel — in a room', () => {
     expect(screen.getByText(copy.unnamed)).toBeTruthy()
   })
 
-  it('says whose move it is while a game is running, and who is waited on before one', () => {
-    show(connectedRoom({ status: RoomStatus.active, isMyTurn: true }))
-    expect(screen.getByText(copy.yourTurn)).toBeTruthy()
-
-    cleanup()
-    show(connectedRoom({ status: RoomStatus.active, isMyTurn: false }))
-    expect(screen.getByText(copy.theirTurn)).toBeTruthy()
-
-    cleanup()
+  it('says who the room is waiting on until they arrive', () => {
     show(connectedRoom({ opponentPresent: false, seats: [seat(Seat.first, 'Ada')] }))
     expect(screen.getByText(copy.waiting)).toBeTruthy()
+
+    cleanup()
+    show(connectedRoom({ status: RoomStatus.active }))
+    expect(screen.queryByText(copy.waiting)).toBeNull()
   })
 
-  /** Both players in, nobody has started: neither is "on turn", so the turn line stays quiet. */
-  it('claims no turn before the first game has started', () => {
-    show(connectedRoom({ status: RoomStatus.waiting, isMyTurn: false }))
-    expect(screen.queryByText(copy.theirTurn)).toBeNull()
-    expect(screen.queryByText(copy.yourTurn)).toBeNull()
-  })
-
-  it('says nothing about turns once the game is over', () => {
-    show(connectedRoom({ status: RoomStatus.finished }))
-
-    for (const line of [copy.yourTurn, copy.theirTurn, copy.waiting]) {
-      expect(screen.queryByText(line)).toBeNull()
-    }
+  it('stops waiting once the game is over', () => {
+    show(connectedRoom({ status: RoomStatus.finished, opponentPresent: false }))
+    expect(screen.queryByText(copy.waiting)).toBeNull()
   })
 
   it('reports an opponent who walked out', () => {

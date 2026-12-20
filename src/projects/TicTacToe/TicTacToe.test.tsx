@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { FunModeProvider } from '../../contexts/FunModeProvider'
 import { Outcome, RoomStatus, Seat, SeatInfo } from '../../multiplayer/multiplayer.types'
 import { Connection, OnlineRoom, UseOnlineRoomOptions } from '../../multiplayer/useOnlineRoom'
 import { saveRoomSession } from '../../multiplayer/room-session'
 import { TicTacToe } from './TicTacToe'
+import { stageCopy } from '../../components/gameStage/stage-copy'
 import {
   DEFAULT_PLAYERS,
   MODE_LABELS,
@@ -17,6 +18,7 @@ import {
 } from './data'
 import { MOVE_COMMIT_KEY } from './useMoveCommit'
 import { TIC_TAC_TOE_GAME_ID } from './online'
+import { LineShape } from './engine/lines'
 import { THINKING_TIME_MS } from './useComputerTurn'
 import { GameMode, MoveCommit, Player, Starter, ViewMode } from './tic-tac-toe.types'
 
@@ -143,8 +145,19 @@ const renderGame = () => {
 
 const button = (name: string) => screen.getByRole('button', { name })
 
-/** The setup controls are radio groups: one tab stop, arrow keys between the options. */
-const option = (name: string) => screen.getByRole('radio', { name })
+/** Opens the settings sheet, where the opponent, difficulty and names live. */
+const openSettings = () => fireEvent.click(screen.getByRole('button', { name: /^Settings/ }))
+
+/**
+ * A radio option, by name. The view switch is on the board; the rest are in the settings sheet, which
+ * is opened to reach them.
+ */
+const option = (name: string) => {
+  const onBoard = screen.queryByRole('radio', { name })
+  if (onBoard !== null) return onBoard
+  openSettings()
+  return screen.getByRole('radio', { name })
+}
 
 const cell = (x: number, y: number, layer: number) =>
   button(gameCopy.cellLabel(layer + 1, x + 1, y + 1))
@@ -208,11 +221,15 @@ describe('TicTacToe — one player', () => {
     renderGame()
 
     fireEvent.click(option(MODE_LABELS[GameMode.onePlayer]))
-    fireEvent.click(option(STARTER_LABELS[Starter.computer]))
+    fireEvent.click(
+      within(screen.getByRole('radiogroup', { name: gameCopy.starterLabel })).getByRole('radio', {
+        name: STARTER_LABELS[Starter.computer],
+      })
+    )
     letTheComputerMove()
 
     expect(played()).toHaveLength(1)
-    expect(button(gameCopy.undo).hasAttribute('disabled')).toBe(true)
+    expect(button(stageCopy.undo).hasAttribute('disabled')).toBe(true)
   })
 
   it('steps back over the pair once both sides have moved', () => {
@@ -224,7 +241,7 @@ describe('TicTacToe — one player', () => {
     letTheComputerMove()
     expect(played()).toHaveLength(2)
 
-    fireEvent.click(button(gameCopy.undo))
+    fireEvent.click(button(stageCopy.undo))
     expect(screen.queryAllByRole('button', { name: /taken by/ })).toHaveLength(0)
   })
 })
@@ -275,6 +292,46 @@ describe('TicTacToe — two players', () => {
   })
 })
 
+describe('TicTacToe — the result', () => {
+  it('lights the winner’s seat, names the line, and offers Play again', () => {
+    renderGame()
+    for (let x = 0; x < 3; x++) {
+      fireEvent.click(cell(x, 0, 0), { detail: 1 })
+      fireEvent.click(cell(x, 1, 0), { detail: 1 })
+    }
+    fireEvent.click(cell(3, 0, 0), { detail: 1 })
+
+    const note = gameCopy.winNote(gameCopy.lineShape({ shape: LineShape.flatRow, layer: 1 }))
+    const seat = screen.getAllByText(note)[0].closest('[data-won]')
+    expect(seat?.textContent).toContain(DEFAULT_PLAYERS[Player.one].name)
+    expect(document.querySelector('[data-active]')).toBeNull()
+
+    fireEvent.click(button(stageCopy.playAgain))
+    expect(screen.queryAllByRole('button', { name: /taken by/ })).toHaveLength(0)
+    expect(button(stageCopy.newGame)).toBeTruthy()
+  })
+})
+
+describe('TicTacToe — settings', () => {
+  it('asks about difficulty and the first move only against the computer', () => {
+    renderGame()
+    openSettings()
+    expect(screen.queryByRole('radiogroup', { name: stageCopy.difficultyLabel })).toBeNull()
+    fireEvent.click(option(MODE_LABELS[GameMode.onePlayer]))
+    expect(screen.getByRole('radiogroup', { name: stageCopy.difficultyLabel })).toBeTruthy()
+    expect(screen.getByRole('radiogroup', { name: gameCopy.starterLabel })).toBeTruthy()
+  })
+
+  it('offers the confirm-moves choice only online', () => {
+    renderGame()
+    openSettings()
+    expect(screen.queryByRole('radiogroup', { name: gameCopy.online.commitLabel })).toBeNull()
+    fireEvent.click(option(MODE_LABELS[GameMode.online]))
+    expect(screen.getByRole('radiogroup', { name: gameCopy.online.commitLabel })).toBeTruthy()
+    expect(screen.getByText(gameCopy.online.commitHintInstant)).toBeTruthy()
+  })
+})
+
 describe('TicTacToe — online', () => {
   it('closes the board while the turn belongs to the other player', () => {
     roomOverrides = activeRoom({ isMyTurn: false })
@@ -310,7 +367,7 @@ describe('TicTacToe — online', () => {
     holdASeat()
     renderGame()
 
-    for (const label of [gameCopy.undo, gameCopy.redo, gameCopy.newGame]) {
+    for (const label of [stageCopy.undo, stageCopy.redo, stageCopy.newGame]) {
       expect(screen.queryByRole('button', { name: label })).toBeNull()
     }
   })

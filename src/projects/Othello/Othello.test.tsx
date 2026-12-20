@@ -6,9 +6,16 @@ import { Outcome, RoomStatus, Seat, SeatInfo } from '../../multiplayer/multiplay
 import { Connection, OnlineRoom, UseOnlineRoomOptions } from '../../multiplayer/useOnlineRoom'
 import { saveRoomSession } from '../../multiplayer/room-session'
 import { Othello } from './Othello'
-import { BOARD_SIZE_LABELS, gameCopy } from './data'
+import {
+  BOARD_SIZE_LABELS,
+  DIFFICULTY_BLURBS,
+  MODE_LABELS,
+  YOU_PLAY_LABELS,
+  gameCopy,
+} from './data'
+import { stageCopy } from '../../components/gameStage/stage-copy'
 import { OTHELLO_GAME_ID } from './online'
-import { BoardSize, FlipSpeed } from './othello.types'
+import { BoardSize, Difficulty, FlipSpeed, GameMode, Starter } from './othello.types'
 import { FLIP_TIMING } from './components/Board/flip-timing'
 
 /** Longer than any one capture's cascade at either speed on an 8×8 board. */
@@ -122,9 +129,12 @@ const renderGame = () => {
   return { ...view, roomChanged }
 }
 
+/** Opens the settings sheet, where the board size, opponent and names live. */
+const openSettings = () => fireEvent.click(screen.getByRole('button', { name: /^Settings/ }))
+
 const isDisabled = (element: HTMLElement) => element.hasAttribute('disabled')
 // A taken cell ends "…, Dark"; a legal one ends "…legal move for Dark", so the comma keeps them apart.
-const takenDiscs = () => screen.getAllByRole('button', { name: /, (Dark|Light)$/ })
+const takenDiscs = () => screen.getAllByRole('button', { name: /, (Dark|Light|Computer)$/ })
 
 describe('Othello — local play', () => {
   it('opens with the four centre discs and dark to move', () => {
@@ -143,6 +153,7 @@ describe('Othello — local play', () => {
 
   it('resizes the board to a new game when the size changes', () => {
     renderGame()
+    openSettings()
     fireEvent.click(screen.getByRole('radio', { name: BOARD_SIZE_LABELS[BoardSize.small] }))
     // 6×6 = 36 cells, back to the four opening discs.
     expect(screen.getAllByRole('button', { name: /^Row \d/ }).length).toBe(BoardSize.small ** 2)
@@ -151,19 +162,21 @@ describe('Othello — local play', () => {
 
   it('offers New game in a local game', () => {
     renderGame()
-    expect(screen.getByRole('button', { name: gameCopy.newGame })).toBeTruthy()
+    expect(screen.getByRole('button', { name: stageCopy.newGame })).toBeTruthy()
   })
 
-  it('ends with a result banner once the board is played out', () => {
+  it('lights the winner’s seat and offers Play again once the board is played out', () => {
     vi.useFakeTimers()
     try {
       renderGame()
       // A quick 6×6 hotseat game, playing the first legal move each turn until it is over.
+      openSettings()
       act(() => {
         fireEvent.click(screen.getByRole('radio', { name: BOARD_SIZE_LABELS[BoardSize.small] }))
       })
 
-      const result = () => screen.queryByText(/wins$|level pegging/i)
+      // The screen-reader line: "Dark wins", or the tie. The seat's own note is just "wins".
+      const result = () => screen.queryByText(/ wins$|level pegging/i)
       for (let step = 0; step < 120 && result() === null; step++) {
         const legal = screen
           .queryAllByRole('button', { name: /legal move for/ })
@@ -175,13 +188,70 @@ describe('Othello — local play', () => {
         })
       }
 
-      const banner = result()
-      expect(banner).not.toBeNull()
-      // The whole status bar is flagged as a finished game, which is what the accent styling keys off.
-      expect(banner?.closest('[data-win]')).not.toBeNull()
+      const line = result()
+      expect(line).not.toBeNull()
+      act(() => vi.advanceTimersByTime(flipCascadeMsCap))
+      // A win lights one seat in the accent; a tie marks both seats as a draw.
+      const tie = /level pegging/i.test(line?.textContent ?? '')
+      if (tie) expect(screen.getAllByText(stageCopy.draw)).toHaveLength(2)
+      else expect(screen.getByText(stageCopy.wins).closest('[data-won]')).not.toBeNull()
+      expect(document.querySelector('[data-active]')).toBeNull()
+
+      const again = screen.getByRole('button', { name: stageCopy.playAgain })
+      expect(again.getAttribute('data-primary')).toBe('true')
+      act(() => fireEvent.click(again))
+      expect(takenDiscs()).toHaveLength(4)
+      expect(screen.getByRole('button', { name: stageCopy.newGame })).toBeTruthy()
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('marks the opponent and board once a game is under way, and a new opponent starts afresh', () => {
+    renderGame()
+    openSettings()
+    expect(screen.queryByText(gameCopy.restartNote)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: stageCopy.done }))
+
+    fireEvent.click(screen.getByRole('button', { name: gameCopy.cellLegalLabel(3, 4, 'Dark') }))
+    expect(takenDiscs()).toHaveLength(5)
+    openSettings()
+    expect(screen.getByText(gameCopy.restartNote)).toBeTruthy()
+    // The footnote's star, and one each on Opponent and Board.
+    expect(screen.getAllByText('*', { exact: false })).toHaveLength(3)
+
+    fireEvent.click(screen.getByRole('radio', { name: MODE_LABELS[GameMode.onePlayer] }))
+    expect(takenDiscs()).toHaveLength(4)
+  })
+
+  it('asks about difficulty and your colour only against the computer', () => {
+    renderGame()
+    openSettings()
+    expect(screen.queryByRole('radiogroup', { name: stageCopy.difficultyLabel })).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: MODE_LABELS[GameMode.onePlayer] }))
+    expect(screen.getByRole('radiogroup', { name: stageCopy.difficultyLabel })).toBeTruthy()
+    expect(screen.getByText(DIFFICULTY_BLURBS[Difficulty.intermediate])).toBeTruthy()
+    expect(screen.getByRole('radio', { name: YOU_PLAY_LABELS[Starter.you] })).toBeTruthy()
+  })
+
+  it('marks the computer’s player in the sheet, and only against the computer', () => {
+    renderGame()
+    openSettings()
+    expect(screen.queryByText(stageCopy.computerTag)).toBeNull()
+
+    fireEvent.click(screen.getByRole('radio', { name: MODE_LABELS[GameMode.onePlayer] }))
+    const row = (name: string) => screen.getByLabelText(gameCopy.nameLabel(name)).closest('label')
+    expect(row('Light')?.textContent).toContain(stageCopy.computerTag)
+    expect(row('Dark')?.textContent).not.toContain(stageCopy.computerTag)
+  })
+
+  it('renames a player from the sheet, and the seat follows', () => {
+    renderGame()
+    openSettings()
+    fireEvent.change(screen.getByLabelText(gameCopy.nameLabel('Dark')), {
+      target: { value: 'Ada' },
+    })
+    expect(screen.getByText(gameCopy.turn('Ada'))).toBeTruthy()
   })
 
   /**
@@ -259,8 +329,39 @@ describe('Othello — online play', () => {
     const { roomChanged } = renderGame()
     // Both players are in the room, but nobody has pressed start yet.
     roomChanged(activeRoom({ status: RoomStatus.waiting, isMyTurn: false }))
-    expect(screen.queryByText(gameCopy.online.theirTurn)).toBeNull()
-    expect(screen.queryByText(gameCopy.online.yourTurn)).toBeNull()
+    expect(document.querySelector('[data-active]')).toBeNull()
+    expect(screen.queryByText(stageCopy.toPlay)).toBeNull()
+  })
+
+  it('shows the room on the bar and the move clock on the seats', () => {
+    holdASeat()
+    const { roomChanged } = renderGame()
+    roomChanged(activeRoom({ moveLimitSeconds: 60, turnEndsAt: null }))
+    expect(screen.getByRole('button', { name: stageCopy.roomLabel('AB2K9M') })).toBeTruthy()
+    expect(screen.getByText(stageCopy.youTag)).toBeTruthy()
+    // No deadline yet: both seats show the full minute.
+    expect(screen.getAllByText('1:00')).toHaveLength(2)
+  })
+
+  it('says on the empty seat that the room is waiting for someone', () => {
+    holdASeat()
+    const { roomChanged } = renderGame()
+    roomChanged(
+      activeRoom({
+        status: RoomStatus.waiting,
+        opponentPresent: false,
+        seats: [seat(Seat.first, 'Ada')],
+      })
+    )
+    expect(screen.getByText(stageCopy.waitingToJoin)).toBeTruthy()
+  })
+
+  it('gives the host a start button on the bar', () => {
+    holdASeat()
+    const { roomChanged } = renderGame()
+    roomChanged(activeRoom({ status: RoomStatus.waiting, canStart: true }))
+    fireEvent.click(screen.getByRole('button', { name: gameCopy.online.startGame }))
+    expect(baseRoom.start).toHaveBeenCalledTimes(1)
   })
 
   it('hides the local undo/redo/New game controls in a room', () => {
@@ -269,9 +370,9 @@ describe('Othello — online play', () => {
     // A joiner (not the owner) especially should not see a local New game button — resetting the
     // board is the owner's call, through the room panel's Start / Play again.
     roomChanged(activeRoom({ mySeat: Seat.second }))
-    expect(screen.queryByRole('button', { name: gameCopy.newGame })).toBeNull()
-    expect(screen.queryByRole('button', { name: gameCopy.undo })).toBeNull()
-    expect(screen.queryByRole('button', { name: gameCopy.redo })).toBeNull()
+    expect(screen.queryByRole('button', { name: stageCopy.newGame })).toBeNull()
+    expect(screen.queryByRole('button', { name: stageCopy.undo })).toBeNull()
+    expect(screen.queryByRole('button', { name: stageCopy.redo })).toBeNull()
   })
 
   it('lights up the winner’s discs when the clock decides the game', () => {
@@ -296,6 +397,7 @@ describe('Othello — online play', () => {
     const { roomChanged } = renderGame()
     // Matched into a 10×10 room though this client defaulted to 8×8.
     roomChanged(activeRoom({ cellCount: 100 }))
+    openSettings()
     const largePill = screen.getByRole('radio', { name: BOARD_SIZE_LABELS[BoardSize.large] })
     expect(largePill.getAttribute('aria-checked')).toBe('true')
   })
@@ -328,7 +430,7 @@ describe('Othello — online play', () => {
     baseRoom.submit = vi.fn(() => new Promise<boolean>(() => {}))
     const { roomChanged } = renderGame()
     roomChanged(activeRoom({ isMyTurn: true }))
-    const cell = () => screen.getAllByRole('button')[2 * 8 + 3]
+    const cell = () => screen.getAllByRole('button', { name: /^Row \d/ })[2 * 8 + 3]
     fireEvent.click(cell())
     fireEvent.click(cell())
     expect(baseRoom.submit).toHaveBeenCalledWith(2 * 8 + 3)

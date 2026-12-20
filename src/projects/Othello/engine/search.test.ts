@@ -9,6 +9,7 @@ import {
   legalMoves,
   opponentOf,
 } from './board'
+import { scorePosition } from './evaluate'
 import { findBestMove } from './search'
 import { skipSoaks } from '../../PixelWorldSimulator/test-env'
 
@@ -33,6 +34,22 @@ function playoutPositions(size: BoardSize): { board: Board; toMove: Player }[] {
   return positions
 }
 const itSlow = it.skipIf(skipSoaks)
+
+/** The same scoring as the search with no pruning and no table: the answer the shortcuts must keep. */
+function minimax(board: Board, side: Player, depth: number): number {
+  const moves = legalMoves(board, side)
+  if (moves.length === 0) {
+    if (!hasLegalMove(board, opponentOf(side))) return scorePosition(board, side)
+    if (depth <= 0) return scorePosition(board, side)
+    return -minimax(board, opponentOf(side), depth - 1)
+  }
+  if (depth <= 0) return scorePosition(board, side)
+  return Math.max(
+    ...moves.map(
+      (move) => -minimax(applyMove(board, move, side).board, opponentOf(side), depth - 1)
+    )
+  )
+}
 
 describe('findBestMove', () => {
   it('returns null when the player has no legal move', () => {
@@ -80,5 +97,33 @@ describe('findBestMove', () => {
     const board: Board = { cells, size }
     const result = findBestMove(board, Player.dark, { now: frozenClock() })
     expect(result?.move).toBe(idx(0, 0, size))
+  })
+
+  /* The position table answers from scores and bounds stored earlier in the turn. A bound stored or read
+     the wrong way round still returns a move, just one scored on a value the position does not have. */
+  it('scores the best move exactly as a search without the table would', () => {
+    const depth = 5
+    for (const { board, toMove } of playoutPositions(BoardSize.standard).slice(10, 30)) {
+      const result = findBestMove(board, toMove, { now: frozenClock(), maxDepth: depth })
+      if (result === null || legalMoves(board, toMove).length === 1) continue
+      const expected = Math.max(
+        ...legalMoves(board, toMove).map(
+          (move) => -minimax(applyMove(board, move, toMove).board, opponentOf(toMove), depth - 1)
+        )
+      )
+      expect(result.score).toBe(expected)
+    }
+  })
+
+  /* The search stopped at seven moves ahead however much time was left, so at the game's real budget it
+     finished early and sat idle. Each call to this clock is a tick, so the budget is a fixed amount of
+     work and the depth reached does not depend on the machine. */
+  it('keeps looking deeper for as long as the budget lasts', () => {
+    let tick = 0
+    const result = findBestMove(createBoard(BoardSize.standard), Player.dark, {
+      now: () => tick++,
+      budgetMs: 50_000,
+    })
+    expect(result?.depth).toBeGreaterThan(7)
   })
 })

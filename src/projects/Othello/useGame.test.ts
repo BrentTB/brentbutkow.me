@@ -172,6 +172,59 @@ describe('useGame', () => {
     expect(sawPass).toBe(true)
   })
 
+  describe('recentPass — the pass notice lasts until the viewer next plays', () => {
+    // The 8×8 first-legal-move game forces passes by both colours; follow it from each seat.
+    it.each([
+      ['both colours on this screen', null],
+      ['playing dark', Player.dark],
+      ['playing light', Player.light],
+    ])('%s', (_, viewer) => {
+      const { result } = renderHook(() => useGame(BoardSize.standard, null, Player.dark))
+      let expected: Player | null = null
+      let guard = 0
+      while (result.current.outcome === null && guard++ < 200) {
+        const mover = result.current.currentPlayer
+        const wasPass = result.current.mustPass
+        // A pass still owed shows at once, before it is committed.
+        if (wasPass) expect(result.current.recentPass(viewer)).toBe(mover)
+        act(() => {
+          if (result.current.mustPass) result.current.pass()
+          else result.current.playAt(result.current.legalCells[0])
+        })
+        if (wasPass) expected = mover
+        else if (viewer === null || mover === viewer) expected = null
+        if (result.current.outcome === null && !result.current.mustPass) {
+          expect(result.current.recentPass(viewer)).toBe(expected)
+        }
+      }
+      expect(result.current.recentPass(viewer)).toBeNull()
+    })
+
+    it('outlives the reply when the viewer passed, and not into the next game', () => {
+      const { result } = renderHook(() => useGame(BoardSize.standard, null, Player.dark))
+      // Find a pass whose reply leaves the passer a move, so nothing new is owed.
+      let passer: Player | null = null
+      let guard = 0
+      while (passer === null && result.current.outcome === null && guard++ < 200) {
+        const mover = result.current.currentPlayer
+        const wasPass = result.current.mustPass
+        act(() => {
+          if (result.current.mustPass) result.current.pass()
+          else result.current.playAt(result.current.legalCells[0])
+        })
+        if (!wasPass || result.current.mustPass || result.current.outcome !== null) continue
+        act(() => result.current.playAt(result.current.legalCells[0]))
+        if (!result.current.mustPass && result.current.outcome === null) passer = mover
+      }
+      if (passer === null) throw new Error('the scripted game never passed and replied')
+      // The other side has had its turn back; the one who passed has not played since.
+      expect(result.current.recentPass(passer)).toBe(passer)
+      expect(result.current.recentPass(null)).toBeNull()
+      act(() => result.current.newGame(Player.dark, BoardSize.standard))
+      expect(result.current.recentPass(passer)).toBeNull()
+    })
+  })
+
   it('caps history at MAX_HISTORY and stays coherent past it', () => {
     // Leaning on New game must not grow history unbounded or leave the cursor pointing off the array —
     // `current` would be undefined and every render would throw.

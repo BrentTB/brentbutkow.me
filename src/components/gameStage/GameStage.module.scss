@@ -1,0 +1,130 @@
+@use 'stage' as *;
+
+.stage {
+  margin-top: 8px;
+}
+
+/* Desktop: a panel that floats under the navbar, the same surface as Recall Radar's sticky bar. */
+.bar {
+  position: sticky;
+  top: var(--site-nav-height, 68px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(16, 18, 24, 0.96);
+  backdrop-filter: blur(8px);
+}
+
+/* Fun mode's background is the water ripple, so the bar turns to the navbar's glass and tints with it. */
+:global(html.fun-mode) .bar {
+  background: var(--fun-surface);
+}
+
+.seatGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.seats {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Hangs centred off the bar's bottom edge, so it rides along while the bar sticks. It never takes a
+   click from the board under it. */
+.notice {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font-size: 0.85rem;
+  pointer-events: none;
+  transform: translateX(-50%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  animation: notice-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@include stage-compact {
+  /* A phone: a strip edge to edge under the navbar. The glass is on ::before, not the bar: a
+     backdrop-filter on the bar would make it the containing block for the fixed action dock, which
+     would then pin to the bar and cover the seats. */
+  .bar {
+    top: var(--site-nav-height, 68px);
+    flex-wrap: wrap;
+    padding: 8px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      bottom: 0;
+      left: calc(50% - 50vw);
+      width: 100vw;
+      background: rgba(11, 12, 15, 0.72);
+      backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+  }
+
+  :global(html.fun-mode) .bar {
+    background: none;
+
+    &::before {
+      background: var(--fun-surface);
+    }
+  }
+
+  .seatGroup,
+  .seats {
+    flex-basis: 100%;
+  }
+
+  .notice {
+    top: calc(100% + 8px);
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
+}
