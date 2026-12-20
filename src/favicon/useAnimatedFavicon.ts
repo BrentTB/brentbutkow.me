@@ -1,0 +1,109 @@
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
+import { FaviconPlayer } from './favicon-player'
+import { drawFavicon } from './favicon-renderer'
+import { HOME_TAB_ICON, tabIconFor, type Frame } from './favicon-timeline'
+
+/** Pixel size of the drawn frames: a 16px tab icon on a 2× screen. */
+const ICON_PX = 32
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+/** Never wake sooner than a frame at 60 Hz, whatever a keyframe asks for. */
+const MIN_WAKE_MS = 16
+
+/** The home path at rest is exactly what the static icon files show, so those are used instead. */
+const isStaticFrame = (frame: Frame) =>
+  frame.text === HOME_TAB_ICON && !frame.cursor && !frame.glitch && !frame.yoffs
+
+const frameKey = (frame: Frame) =>
+  `${frame.text}|${frame.cursor ? 1 : 0}|${frame.yoffs?.join(',') ?? ''}|${frame.glitch?.seed ?? ''}`
+
+/**
+ * Animates the tab icon: the page's terminal path (`~bb`, `~gs`…), typed over on navigation, an idle
+ * animation every few seconds, and a zzz loop while the tab is in the background. Under reduced motion
+ * it only swaps in each page's path. The `<link rel="icon">` files in index.html stay the plain `~bb`
+ * frame, which is what crawlers, Safari and unloaded tabs see.
+ */
+export function useAnimatedFavicon() {
+  const { pathname } = useLocation()
+  const pathnameRef = useRef(pathname)
+  pathnameRef.current = pathname
+  const navigateRef = useRef<((path: string) => void) | null>(null)
+
+  // Mounted once. The motion preference is read here rather than through React state: a re-render of
+  // the router while the prerendered page hydrates would make React discard the server HTML.
+  useEffect(() => {
+    const links = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="icon"]'))
+    if (!links.length) return
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = ICON_PX
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const originals = links.map((link) => link.getAttribute('href') ?? '')
+    const motionQuery =
+      typeof window.matchMedia === 'function' ? window.matchMedia(REDUCED_MOTION) : null
+    const makePlayer = () => {
+      const next = new FaviconPlayer(tabIconFor(pathnameRef.current), performance.now(), {
+        motion: !motionQuery?.matches,
+      })
+      if (document.hidden) next.hide(performance.now())
+      return next
+    }
+    let player = makePlayer()
+    let lastKey = ''
+    let timer: number | undefined
+
+    const draw = (frame: Frame) => {
+      const key = isStaticFrame(frame) ? 'static' : frameKey(frame)
+      if (key === lastKey) return
+      lastKey = key
+      if (key === 'static') {
+        links.forEach((link, i) => link.setAttribute('href', originals[i]))
+        return
+      }
+      drawFavicon(ctx, frame)
+      const url = canvas.toDataURL('image/png')
+      links.forEach((link) => link.setAttribute('href', url))
+    }
+
+    const run = () => {
+      window.clearTimeout(timer)
+      const { frame, nextChangeMs } = player.tick(performance.now())
+      draw(frame)
+      if (Number.isFinite(nextChangeMs)) {
+        timer = window.setTimeout(run, Math.max(nextChangeMs, MIN_WAKE_MS))
+      }
+    }
+
+    const onVisibility = () => {
+      if (document.hidden) player.hide(performance.now())
+      else player.show(performance.now())
+      run()
+    }
+
+    const onMotionChange = () => {
+      player = makePlayer()
+      run()
+    }
+
+    navigateRef.current = (path) => {
+      player.navigate(path, performance.now())
+      run()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    motionQuery?.addEventListener('change', onMotionChange)
+    run()
+
+    return () => {
+      navigateRef.current = null
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+      motionQuery?.removeEventListener('change', onMotionChange)
+      links.forEach((link, i) => link.setAttribute('href', originals[i]))
+    }
+  }, [])
+
+  useEffect(() => {
+    navigateRef.current?.(tabIconFor(pathname))
+  }, [pathname])
+}
