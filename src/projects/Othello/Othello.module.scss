@@ -61,9 +61,8 @@ $disc-light: #e9e3d6;
 }
 
 @include stage-compact {
-  /* Room at the foot for the docked actions. */
   .boardWrap {
-    padding: 14px 0 96px;
+    padding: 14px 0 0;
   }
 
   .boardFit {

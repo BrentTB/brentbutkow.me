@@ -73,9 +73,8 @@
 }
 
 @include stage-compact {
-  /* Room at the foot for the docked actions. */
   .boardWrap {
-    padding: 12px 0 96px;
+    padding: 12px 0 0;
   }
 
   /* A phone has no spare corner on the board, so the dock sits under it. */
