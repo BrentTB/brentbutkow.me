@@ -13,7 +13,6 @@ const MAX_NAME_LENGTH = 14
 
 /** A self-contained copy fixture, so the shared panel's test does not lean on any one game's wording. */
 const copy: OnlineCopy = {
-  title: 'Online game',
   intro: 'Play a friend or a stranger online.',
   connecting: 'Connecting…',
   createTitle: 'Create a room',
@@ -29,9 +28,6 @@ const copy: OnlineCopy = {
   copyLink: 'Copy link',
   copied: 'Copied',
   waiting: 'Waiting for someone to join',
-  yourTurn: 'Your move',
-  theirTurn: 'Their move',
-  timeLeft: (clock: string) => `${clock} left`,
   opponentLeft: (name: string) => `${name} left the room`,
   opponentLeftUnnamed: 'The other player left the room',
   unnamed: 'No name yet',
@@ -243,32 +239,18 @@ describe('OnlinePanel — in a room', () => {
     expect(screen.getByText(copy.unnamed)).toBeTruthy()
   })
 
-  it('says whose move it is while a game is running, and who is waited on before one', () => {
-    show(connectedRoom({ status: RoomStatus.active, isMyTurn: true }))
-    expect(screen.getByText(copy.yourTurn)).toBeTruthy()
-
-    cleanup()
-    show(connectedRoom({ status: RoomStatus.active, isMyTurn: false }))
-    expect(screen.getByText(copy.theirTurn)).toBeTruthy()
-
-    cleanup()
+  it('says who the room is waiting on until they arrive', () => {
     show(connectedRoom({ opponentPresent: false, seats: [seat(Seat.first, 'Ada')] }))
     expect(screen.getByText(copy.waiting)).toBeTruthy()
+
+    cleanup()
+    show(connectedRoom({ status: RoomStatus.active }))
+    expect(screen.queryByText(copy.waiting)).toBeNull()
   })
 
-  /** Both players in, nobody has started: neither is "on turn", so the turn line stays quiet. */
-  it('claims no turn before the first game has started', () => {
-    show(connectedRoom({ status: RoomStatus.waiting, isMyTurn: false }))
-    expect(screen.queryByText(copy.theirTurn)).toBeNull()
-    expect(screen.queryByText(copy.yourTurn)).toBeNull()
-  })
-
-  it('says nothing about turns once the game is over', () => {
-    show(connectedRoom({ status: RoomStatus.finished }))
-
-    for (const line of [copy.yourTurn, copy.theirTurn, copy.waiting]) {
-      expect(screen.queryByText(line)).toBeNull()
-    }
+  it('stops waiting once the game is over', () => {
+    show(connectedRoom({ status: RoomStatus.finished, opponentPresent: false }))
+    expect(screen.queryByText(copy.waiting)).toBeNull()
   })
 
   it('reports an opponent who walked out', () => {

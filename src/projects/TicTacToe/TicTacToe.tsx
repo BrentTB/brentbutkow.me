@@ -1,4 +1,4 @@
-import { PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { PointerEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PageLayout } from '../../components/PageFormatting/PageLayout'
 import { PageHeader } from '../../components/PageFormatting/PageHeader'
 import { useFunMode } from '../../contexts/useFunMode'
@@ -6,7 +6,6 @@ import { useElementSize } from '../../components/utils/useElementSize'
 import { useMediaQuery } from '../../components/utils/useMediaQuery'
 import { useViewportHeight } from '../../components/utils/useViewportHeight'
 import { useScrollToOnChange } from '../../components/utils/useScrollToOnChange'
-import { useRovingRadio } from '../../components/utils/useRovingRadio'
 import {
   Difficulty,
   GameMode,
@@ -19,9 +18,14 @@ import {
 import { cssVars } from '../../utils/css-vars'
 import {
   DEFAULT_PLAYERS,
+  DIFFICULTY_BLURBS,
+  DIFFICULTY_LABELS,
   MAX_NAME_LENGTH,
+  MODE_LABELS,
+  MOVE_COMMIT_LABELS,
   PLAYER_COLOURS,
   PLAYER_SLOTS,
+  STARTER_LABELS,
   VIEW_LABELS,
   gameCopy,
 } from './data'
@@ -41,9 +45,16 @@ import {
   playerForSeat,
   yieldsColour,
 } from './online'
-import { GameSetup } from './components/GameSetup/GameSetup'
 import { OnlinePanel } from '../../multiplayer/OnlinePanel/OnlinePanel'
-import { BoardClock } from '../../multiplayer/BoardClock'
+import { SeatClock } from '../../multiplayer/SeatClock'
+import { roomStartAction } from '../../multiplayer/room-start'
+import { GameStage } from '../../components/gameStage/GameStage'
+import { Seat, SeatSide } from '../../components/gameStage/Seat'
+import { StageActions } from '../../components/gameStage/StageActions'
+import { FitNote } from '../../components/gameStage/FitNote'
+import { Pills } from '../../components/gameStage/Pills'
+import { Field, SettingsSheet, SheetSection } from '../../components/gameStage/SettingsSheet'
+import { stageCopy } from '../../components/gameStage/stage-copy'
 import { applyMove, isBoardFull, opponentOf } from './engine/board'
 import { deckHeight, spacingFor } from './engine/geometry'
 import { findWinningLine, lineShape } from './engine/lines'
@@ -53,8 +64,6 @@ import { useWinCamera } from './useWinCamera'
 import { Board } from './components/Board/Board'
 import { LayerRail } from './components/LayerRail/LayerRail'
 import { PlayerSetup } from './components/PlayerSetup/PlayerSetup'
-import { HistoryDirection, HistoryIcon } from './components/HistoryIcon/HistoryIcon'
-import { NewGameIcon } from './components/NewGameIcon/NewGameIcon'
 import styles from './TicTacToe.module.scss'
 
 /** Below this there is no hover, so the zoom hint has to name the gesture that exists. */
@@ -66,6 +75,9 @@ const RAIL_GUTTER = 14
 /** How long typing settles before your name goes to the room, so a rename is one write and not ten. */
 const PROFILE_DEBOUNCE_MS = 400
 
+/** What the board leaves of the window's height: the navbar, the sticky bar and some room around them. */
+const STAGE_CHROME = 210
+
 /** Share of the window each view may take, and a ceiling so it stops growing on a big monitor. */
 const DECK_LIMITS: Record<ViewMode, { share: number; max: number }> = {
   [ViewMode.orbit]: { share: 0.88, max: 1120 },
@@ -73,6 +85,10 @@ const DECK_LIMITS: Record<ViewMode, { share: number; max: number }> = {
 }
 
 const VIEW_MODES = Object.values(ViewMode)
+const MODES = Object.values(GameMode)
+const DIFFICULTIES = Object.values(Difficulty)
+const STARTERS = Object.values(Starter)
+const COMMITS = Object.values(MoveCommit)
 
 /**
  * Which seat the computer holds. Whoever starts takes player one, so choosing "computer" hands it the
@@ -83,7 +99,7 @@ function computerSeat(mode: GameMode, starter: Starter): Player | null {
   return starter === Starter.computer ? Player.one : Player.two
 }
 
-/** An emptied name field falls back to its default rather than leaving the turn line blank. */
+/** An emptied name field falls back to its default rather than leaving the seat blank. */
 function displayName(profile: PlayerProfile, slot: Player): string {
   return profile.name.trim() || DEFAULT_PLAYERS[slot].name
 }
@@ -132,6 +148,7 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
   /* A move aimed but not sent, when this player has asked to confirm their moves. Local to this screen:
      the room hears nothing about it until it is committed. */
   const [pending, setPending] = useState<number | null>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const { commit, choose: chooseCommit } = useMoveCommit()
 
   const computer = computerSeat(gameMode, starter)
@@ -180,7 +197,11 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   useEffect(() => {
     const code = parseRoomInvite(new URLSearchParams(window.location.search))
-    if (code !== null) setInviteCode(code)
+    // An invite opens the sheet on the room, where the code is waiting in the join field.
+    if (code !== null) {
+      setInviteCode(code)
+      setSheetOpen(true)
+    }
     if (code !== null || loadRoomSession(TIC_TAC_TOE_GAME_ID) !== null) {
       setGameMode(GameMode.online)
     }
@@ -223,7 +244,7 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
     })
   }, [leftRoom])
 
-  const statusRef = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<HTMLDivElement>(null)
   /* One generator for the whole session, so the computer does not replay the same game every time. Seeded
      lazily: passing the seed straight to `useRef` would draw a fresh one on every render and discard it. */
   const computerRng = useRef<Rng>()
@@ -246,7 +267,7 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
   const spacing = spacingFor(
     mode,
     Math.max(0, stage.width - reserved),
-    Math.min(viewportHeight * limits.share, limits.max)
+    Math.min(viewportHeight * limits.share, viewportHeight - STAGE_CHROME, limits.max)
   )
   const boardHeight = deckHeight(mode, spacing)
 
@@ -268,9 +289,9 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
   useWinCamera(win, camera.faceLine)
 
   /* The two views differ a lot in height, so the scroll position that framed one frames the other
-     badly: switching left you below a short cube or above the deck's bottom layer. Anchoring on the
-     status rather than the board keeps the line saying whose turn it is on screen. */
-  useScrollToOnChange(statusRef, mode)
+     badly: switching left you below a short cube or above the deck's bottom layer. The board comes back
+     to just under the sticky bar, which keeps whose turn it is in view on its own. */
+  useScrollToOnChange(anchorRef, mode)
 
   const toPointer = (event: PointerEvent<HTMLDivElement>) => ({
     pointerId: event.pointerId,
@@ -553,10 +574,7 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
     return next
   }, [isOnline, namedPlayers, room.seats])
 
-  const viewKeys = useRovingRadio(VIEW_MODES, mode, setMode)
-
-  /* Whether there is a game to disturb. Changing who starts hands the seats over, so once pieces are down
-     the control says what it will do rather than doing it silently. */
+  /* Whether there is a game to disturb. */
   const started = board.some((cell) => cell !== null)
 
   /* The room decides who opens, and it can be changed while the board is still empty. `onReset` only
@@ -568,40 +586,77 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
   }, [isOnline, started, room.firstSeat, newGame])
 
   /* An online game can end with nothing on the board to point at: the clock decides one, and walking
-     out decides another. Those verdicts come from the room, so the name is looked up by winning seat —
+     out decides another. Those verdicts come from the room, so the winner is looked up by winning seat —
      and with no winning seat there is nothing to say, since the player on turn is the one who just lost. */
-  const winnerName =
-    room.winnerSeat === null ? null : boardPlayers[playerForSeat(room.winnerSeat)].name
+  const winnerSlot = room.winnerSeat === null ? null : playerForSeat(room.winnerSeat)
   const decidedOffBoard =
     isOnline &&
-    winnerName !== null &&
+    winnerSlot !== null &&
     (room.outcome === Outcome.timeout || room.outcome === Outcome.forfeit)
+  const shownWinner = win ? win.player : decidedOffBoard ? winnerSlot : null
+  const gameFinished = win !== null || isDraw || decidedOffBoard
 
   const shown = boardPlayers[win ? win.player : currentPlayer]
   const shownName = shown.name
   const mySlot = room.mySeat === null ? Player.one : playerForSeat(room.mySeat)
-  const opponentName = boardPlayers[opponentOf(mySlot)].name
+  const opponentSlot = opponentOf(mySlot)
+  const opponentName = boardPlayers[opponentSlot].name
   const onlineWaiting =
     isOnline &&
     room.connection === Connection.connected &&
     !room.opponentPresent &&
     room.status !== RoomStatus.finished
-  const status = decidedOffBoard
-    ? room.outcome === Outcome.timeout
-      ? gameCopy.online.wonOnTime(winnerName)
-      : gameCopy.online.wonByDefault(winnerName)
-    : win
-      ? gameCopy.wins(shownName)
-      : isDraw
-        ? gameCopy.draw
-        : onlineWaiting
-          ? // An empty seat somebody walked out of is not a seat still waiting for its first player.
-            room.opponentLeft
-            ? gameCopy.online.opponentLeft(opponentName)
-            : gameCopy.online.waiting
-          : isThinking
-            ? gameCopy.thinking(shownName)
-            : gameCopy.turn(shownName)
+  // Online, nobody is on turn until the room's game is running.
+  const turnRunning = !isOnline || room.status === RoomStatus.active
+  const winShape = win ? gameCopy.lineShape(lineShape(win.cells)) : null
+
+  const status =
+    decidedOffBoard && winnerSlot !== null
+      ? room.outcome === Outcome.timeout
+        ? gameCopy.online.wonOnTime(boardPlayers[winnerSlot].name)
+        : gameCopy.online.wonByDefault(boardPlayers[winnerSlot].name)
+      : win
+        ? `${gameCopy.wins(shownName)}, ${winShape}`
+        : isDraw
+          ? gameCopy.draw
+          : onlineWaiting
+            ? // An empty seat somebody walked out of is not a seat still waiting for its first player.
+              room.opponentLeft
+              ? gameCopy.online.opponentLeft(opponentName)
+              : gameCopy.online.waiting
+            : isThinking
+              ? gameCopy.thinking(shownName)
+              : gameCopy.turn(shownName)
+
+  /** The line under a seat's name: its result, its clock, or that it is on turn. */
+  const seatNote = (player: Player): ReactNode => {
+    if (decidedOffBoard) {
+      if (player !== winnerSlot) return null
+      const full = room.outcome === Outcome.timeout ? stageCopy.wonOnTime : stageCopy.wonByDefault
+      return <FitNote full={full} short={stageCopy.wins} />
+    }
+    // The win names its line, since four beads in a cube do not read as one at a glance.
+    if (win) {
+      if (player !== win.player || winShape === null) return null
+      return <FitNote full={gameCopy.winNote(winShape)} short={stageCopy.wins} />
+    }
+    if (isDraw) return stageCopy.draw
+    if (onlineWaiting && player === opponentSlot) {
+      return room.opponentLeft ? stageCopy.leftRoom : stageCopy.waitingToJoin
+    }
+    if (!turnRunning) return null
+    if (isOnline && room.moveLimitSeconds !== null) {
+      return (
+        <SeatClock
+          turnEndsAt={room.turnEndsAt}
+          limitSeconds={room.moveLimitSeconds}
+          active={player === currentPlayer}
+        />
+      )
+    }
+    if (player !== currentPlayer) return null
+    return isThinking ? stageCopy.thinking : stageCopy.toPlay
+  }
 
   const hint = orbitable
     ? isTouch
@@ -615,181 +670,174 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
         {isFunMode ? gameCopy.taglineFun : gameCopy.tagline}
       </PageHeader>
 
-      {/* One live region over the whole line, so the shape of a win is announced with it rather than
-          silently appearing next to it. */}
-      <div
-        className={styles.status}
-        ref={statusRef}
-        style={cssVars({ '--bead-rgb': shown.rgb })}
-        aria-live="polite"
-      >
-        <span className={styles.swatch} aria-hidden="true" />
-        <span className={styles.statusText}>{status}</span>
-        {win && <span className={styles.shape}>{gameCopy.lineShape(lineShape(win.cells))}</span>}
-      </div>
-
-      <div className={styles.play}>
-        <div className={styles.boardArea} style={{ height: `${boardHeight}px` }}>
-          <Board
-            board={board}
-            win={win}
-            locked={locked}
-            focusedLayer={focusedLayer}
-            lastMove={lastMove}
-            pendingCell={pending}
-            players={boardPlayers}
-            mode={mode}
-            camera={camera.camera}
-            spacing={spacing}
-            shift={reserved / 2}
-            turnRgb={shown.rgb}
-            isDragging={camera.isDragging}
-            stageRef={stageRef}
-            onPlay={handlePlay}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerEnd={handlePointerEnd}
-          >
-            <LayerRail
-              focusedLayer={focusedLayer}
-              mode={mode}
-              camera={camera.camera}
-              spacing={spacing}
-              stageHeight={boardHeight}
-              railRef={railRef}
-              selectable={canFocusLayer}
-              onFocusLayer={handleFocusLayer}
-            />
-          </Board>
-        </div>
-
-        {/* On a phone the room panel sits well below the board, so the clock comes up here, directly
-            under it. On a wide layout the panel is beside the board and keeps its own — see the CSS. */}
-        {isOnline && (
-          <BoardClock
-            turnEndsAt={room.turnEndsAt}
-            label={gameCopy.online.timeLeft}
-            finished={room.status === RoomStatus.finished}
-            className={styles.boardClock}
+      <GameStage
+        status={status}
+        seats={PLAYER_SLOTS.map((player, index) => (
+          <Seat
+            key={player}
+            side={index === 0 ? SeatSide.left : SeatSide.right}
+            disc={
+              <span
+                className={styles.bead}
+                style={cssVars({ '--bead-rgb': boardPlayers[player].rgb })}
+                aria-hidden="true"
+              />
+            }
+            name={boardPlayers[player].name}
+            tag={isOnline && connected && player === mySlot ? stageCopy.youTag : undefined}
+            active={!gameFinished && turnRunning && player === currentPlayer}
+            won={player === shownWinner}
+            note={seatNote(player)}
+            rgb={boardPlayers[player].rgb}
           />
-        )}
-
-        <div className={styles.controls}>
-          <div className={styles.group}>
-            <span className={styles.groupLabel} id="view-label">
-              {gameCopy.viewLabel}
-            </span>
+        ))}
+        actions={
+          <StageActions
+            // No take-backs online: a committed move belongs to both players, so undo, redo and a
+            // unilateral new game all step out. The room's own start button starts the next game.
+            local={
+              isOnline
+                ? undefined
+                : {
+                    canUndo,
+                    canRedo,
+                    onUndo: undo,
+                    onRedo: redo,
+                    undoTitle: gameCopy.undoTitle(computer !== null),
+                    redoTitle: gameCopy.redoTitle(computer !== null),
+                    onNewGame: handleNewGame,
+                    finished: gameFinished,
+                  }
+            }
+            room={
+              isOnline
+                ? { code: room.code, start: roomStartAction(room, gameCopy.online) }
+                : undefined
+            }
+            summary={gameCopy.summary(gameMode, difficulty)}
+            onSettings={() => setSheetOpen(true)}
+          />
+        }
+      >
+        <div className={styles.boardWrap}>
+          {/* The view dock lives outside the clipped board box, or it would be cut off with the scene. */}
+          <div className={styles.area} ref={anchorRef}>
             <div
-              className={styles.segmented}
-              role="radiogroup"
-              aria-label={gameCopy.viewLabel}
-              aria-labelledby="view-label"
+              className={styles.boardArea}
+              style={cssVars({ height: `${boardHeight}px`, '--bead-rgb': shown.rgb })}
             >
-              {VIEW_MODES.map((option, index) => (
-                <button
-                  key={option}
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === option}
-                  onClick={() => setMode(option)}
-                  {...viewKeys(index)}
-                >
-                  {VIEW_LABELS[option]}
-                </button>
-              ))}
+              <Board
+                board={board}
+                win={win}
+                locked={locked}
+                focusedLayer={focusedLayer}
+                lastMove={lastMove}
+                pendingCell={pending}
+                players={boardPlayers}
+                mode={mode}
+                camera={camera.camera}
+                spacing={spacing}
+                shift={reserved / 2}
+                turnRgb={shown.rgb}
+                isDragging={camera.isDragging}
+                stageRef={stageRef}
+                onPlay={handlePlay}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerEnd={handlePointerEnd}
+              >
+                <LayerRail
+                  focusedLayer={focusedLayer}
+                  mode={mode}
+                  camera={camera.camera}
+                  spacing={spacing}
+                  stageHeight={boardHeight}
+                  railRef={railRef}
+                  selectable={canFocusLayer}
+                  onFocusLayer={handleFocusLayer}
+                />
+              </Board>
+            </div>
+
+            {/* The view is a board control, so it sits on the board rather than in the settings. */}
+            <div className={styles.viewDock}>
+              <Pills
+                label={gameCopy.viewLabel}
+                options={VIEW_MODES}
+                value={mode}
+                labels={VIEW_LABELS}
+                onChange={setMode}
+              />
+              <span className={styles.hint}>{hint}</span>
+
+              {/* The other half of confirming: a button for anyone who would rather press one than tap
+                  the same cell twice. Waits for a room: with no game to aim at, it could only be grey. */}
+              {confirming && connected && (
+                <span className={styles.confirm}>
+                  <button
+                    type="button"
+                    className={styles.button}
+                    onClick={() => pending !== null && void sendMove(pending)}
+                    disabled={pending === null || locked}
+                  >
+                    {gameCopy.online.confirmMove}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.button}
+                    onClick={() => setPending(null)}
+                    disabled={pending === null}
+                  >
+                    {gameCopy.online.clearMove}
+                  </button>
+                </span>
+              )}
             </div>
           </div>
-
-          {/* No take-backs online: a committed move belongs to both players, so undo, redo, and a
-              unilateral new game all step out. Leaving the room is how you start over. */}
-          {!isOnline && (
-            <div className={styles.group}>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={() => undo()}
-                disabled={!canUndo}
-                title={gameCopy.undoTitle(computer !== null)}
-                aria-label={gameCopy.undo}
-              >
-                <HistoryIcon direction={HistoryDirection.back} />
-                <span className={styles.buttonWord}>{gameCopy.undo}</span>
-              </button>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={() => redo()}
-                disabled={!canRedo}
-                title={gameCopy.redoTitle(computer !== null)}
-                aria-label={gameCopy.redo}
-              >
-                <HistoryIcon direction={HistoryDirection.forward} />
-                <span className={styles.buttonWord}>{gameCopy.redo}</span>
-              </button>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={handleNewGame}
-                aria-label={gameCopy.newGame}
-              >
-                <NewGameIcon />
-                <span className={styles.buttonWord}>{gameCopy.newGame}</span>
-              </button>
-            </div>
-          )}
-
-          {/* The other half of confirming: a button for anyone who would rather press one than tap the
-              same cell twice, and the clock's warning where a room is running one. Both wait for a room:
-              with no game to aim a move at, the pair could only ever render greyed out. */}
-          {confirming && connected && (
-            <div className={styles.group}>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={() => pending !== null && void sendMove(pending)}
-                disabled={pending === null || locked}
-              >
-                <span className={styles.buttonWord}>{gameCopy.online.confirmMove}</span>
-              </button>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={() => setPending(null)}
-                disabled={pending === null}
-              >
-                <span className={styles.buttonWord}>{gameCopy.online.clearMove}</span>
-              </button>
-            </div>
-          )}
-
-          <p className={styles.hint}>{hint}</p>
         </div>
+      </GameStage>
 
-        <aside className={styles.sidebar}>
-          <GameSetup
-            mode={gameMode}
-            started={started}
-            modeLocked={modeLocked}
-            modeLockedReason={gameCopy.online.modeLocked}
-            difficulty={difficulty}
-            starter={starter}
-            commit={commit}
-            onCommitChange={chooseCommit}
-            onModeChange={changeGameMode}
-            onDifficultyChange={setDifficulty}
-            onStarterChange={changeStarter}
-          />
-          {isOnline && (
-            <OnlinePanel
-              room={room}
-              profile={myProfile}
-              initialCode={inviteCode ?? undefined}
-              copy={gameCopy.online}
-              maxNameLength={MAX_NAME_LENGTH}
-              seatSwatchRgb={(entry) => entry.colour}
-              hideClockOnMobile
+      <SettingsSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
+        <SheetSection title={stageCopy.matchTitle}>
+          <Field
+            label={stageCopy.opponentLabel}
+            hint={modeLocked ? gameCopy.online.modeLocked : undefined}
+          >
+            <Pills
+              label={stageCopy.opponentLabel}
+              options={MODES}
+              value={gameMode}
+              labels={MODE_LABELS}
+              onChange={changeGameMode}
+              isDisabled={(option) => modeLocked && option !== gameMode}
+              disabledTitle={gameCopy.online.modeLocked}
             />
+          </Field>
+          {gameMode === GameMode.onePlayer && (
+            <>
+              <Field label={stageCopy.difficultyLabel} hint={DIFFICULTY_BLURBS[difficulty]}>
+                <Pills
+                  label={stageCopy.difficultyLabel}
+                  options={DIFFICULTIES}
+                  value={difficulty}
+                  labels={DIFFICULTY_LABELS}
+                  onChange={setDifficulty}
+                />
+              </Field>
+              <Field label={gameCopy.starterLabel}>
+                <Pills
+                  label={gameCopy.starterLabel}
+                  options={STARTERS}
+                  value={starter}
+                  labels={STARTER_LABELS}
+                  onChange={changeStarter}
+                />
+              </Field>
+            </>
           )}
+        </SheetSection>
+
+        <SheetSection title={isOnline ? stageCopy.roomTitle : stageCopy.playersTitle}>
           <PlayerSetup
             players={players}
             displayNames={displayNames}
@@ -800,8 +848,36 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
             onRename={rename}
             onRecolour={recolour}
           />
-        </aside>
-      </div>
+          {isOnline && (
+            <>
+              <Field
+                label={gameCopy.online.commitLabel}
+                hint={
+                  commit === MoveCommit.confirm
+                    ? gameCopy.online.commitHint
+                    : gameCopy.online.commitHintInstant
+                }
+              >
+                <Pills
+                  label={gameCopy.online.commitLabel}
+                  options={COMMITS}
+                  value={commit}
+                  labels={MOVE_COMMIT_LABELS}
+                  onChange={chooseCommit}
+                />
+              </Field>
+              <OnlinePanel
+                room={room}
+                profile={myProfile}
+                initialCode={inviteCode ?? undefined}
+                copy={gameCopy.online}
+                maxNameLength={MAX_NAME_LENGTH}
+                seatSwatchRgb={(entry) => entry.colour}
+              />
+            </>
+          )}
+        </SheetSection>
+      </SettingsSheet>
     </PageLayout>
   )
 }

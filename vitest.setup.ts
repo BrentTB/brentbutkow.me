@@ -37,3 +37,16 @@ for (const name of ['localStorage', 'sessionStorage'] as const) {
     writable: true,
   })
 }
+
+// jsdom has <dialog> but not its modal methods. A minimal stand-in: open and close toggle the `open`
+// attribute, and close fires the `close` event the way a browser does.
+if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    if (!this.hasAttribute('open')) return
+    this.removeAttribute('open')
+    this.dispatchEvent(new Event('close'))
+  }
+}

@@ -1,0 +1,139 @@
+@use '../../styles/shared' as *;
+@use 'stage' as *;
+
+/* Lit = their turn. The glow is the seat's own colour, so the turn and the piece read as one thing. */
+.seat {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  width: 270px;
+  padding: 8px 14px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease;
+
+  &[data-active] {
+    border-color: rgba(var(--seat-rgb), 0.5);
+    background: rgba(var(--seat-rgb), 0.07);
+    box-shadow: inset 0 -2px 0 rgba(var(--seat-rgb), 0.85);
+
+    .note {
+      color: rgb(var(--seat-rgb));
+    }
+  }
+
+  &[data-won] {
+    border-color: rgba(var(--accent-rgb), 0.7);
+    background: rgba(var(--accent-rgb), 0.13);
+    box-shadow: 0 0 24px -6px rgba(var(--accent-rgb), 0.55);
+    animation: seat-win 380ms $ease-shoot;
+
+    .note {
+      color: var(--accent-strong);
+      font-weight: 600;
+    }
+  }
+}
+
+@keyframes seat-win {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* flex: 1, so a FitNote inside measures the space the seat has, not the width of the name. */
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+
+.nameText {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tag {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 500;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.76rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.score {
+  padding-left: 8px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@include stage-compact {
+  .seat {
+    flex: 1;
+    width: auto;
+    gap: 8px;
+    padding: 7px 10px;
+  }
+
+  .seat[data-side='right'] {
+    flex-direction: row-reverse;
+    text-align: right;
+
+    .name {
+      flex-direction: row-reverse;
+    }
+
+    .score {
+      padding-left: 0;
+      padding-right: 6px;
+    }
+  }
+
+  .score {
+    font-size: 1.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat {
+    transition-duration: 1ms;
+  }
+
+  .seat[data-won] {
+    animation: none;
+  }
+}

@@ -1,0 +1,11 @@
+.fitNote {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+}

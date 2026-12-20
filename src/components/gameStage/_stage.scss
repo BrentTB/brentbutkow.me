@@ -1,0 +1,8 @@
+/* Below this the two seats and the full action row no longer share one line, so the actions dock to
+   the bottom of the screen. Wider than the site's 640px phone cut: at ~650px the full bar squashed the
+   names to a few letters. */
+@mixin stage-compact {
+  @media (max-width: 860px), (orientation: landscape) and (max-height: 600px) {
+    @content;
+  }
+}

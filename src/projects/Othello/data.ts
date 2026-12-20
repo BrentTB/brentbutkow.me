@@ -22,9 +22,10 @@ export const DEFAULT_PLAYERS: Record<Player, PlayerProfile> = {
   [Player.light]: { name: 'Light' },
 }
 
+/** Who you play against, as the settings sheet offers it. */
 export const MODE_LABELS: Record<GameMode, string> = {
-  [GameMode.onePlayer]: '1 player',
-  [GameMode.twoPlayer]: '2 players',
+  [GameMode.onePlayer]: 'Computer',
+  [GameMode.twoPlayer]: 'Pass and play',
   [GameMode.online]: 'Online',
 }
 
@@ -41,9 +42,10 @@ export const DIFFICULTY_BLURBS: Record<Difficulty, string> = {
   [Difficulty.hard]: 'Don’t be shocked if you end up with nothing.',
 }
 
-export const STARTER_LABELS: Record<Starter, string> = {
-  [Starter.you]: 'You',
-  [Starter.computer]: 'Computer',
+/** Your colour against the computer. Dark always opens, so this is also who moves first. */
+export const YOU_PLAY_LABELS: Record<Starter, string> = {
+  [Starter.you]: 'Dark, moves first',
+  [Starter.computer]: 'Light',
 }
 
 export const BOARD_SIZE_LABELS: Record<BoardSize, string> = {
@@ -58,13 +60,6 @@ export const BOARD_SIZES: readonly BoardSize[] = [
   BoardSize.standard,
   BoardSize.large,
 ]
-
-/** What each size is like to play, so the choice means something. */
-export const BOARD_SIZE_BLURBS: Record<BoardSize, string> = {
-  [BoardSize.small]: 'A quicker game on a smaller board.',
-  [BoardSize.standard]: 'The real game.',
-  [BoardSize.large]: 'A longer game, with more room to turn things around.',
-}
 
 /** How a tap behaves online, named by what happens rather than by the setting's mechanics. */
 export const MOVE_COMMIT_LABELS: Record<MoveCommit, string> = {
@@ -87,9 +82,6 @@ export const gameCopy = {
   boardSizeLabel: 'Board',
   flipSpeedLabel: 'Flip speed',
 
-  newGame: 'New game',
-  undo: 'Undo',
-  redo: 'Redo',
   /** What Undo takes back: on your own it is the pair, since one step would just hand the turn back. */
   undoTitle: (pair: boolean) =>
     pair ? 'Take back your and the computer’s last moves' : 'Take back the last move',
@@ -102,17 +94,24 @@ export const gameCopy = {
   /** When a side has no legal move and forfeits its turn. */
   passed: (name: string) => `${name} has no move and passes`,
 
-  gameTitle: 'Game',
-  opponentLabel: 'Opponent',
-  difficultyLabel: 'Difficulty',
-  starterLabel: 'First move',
-  /** Shown once there are discs on the board, where switching hands your colour to the computer. */
-  starterSwapNote: 'Switch now to trade colours with the computer.',
+  /** The seat note of a side with no legal move. */
+  passNote: 'no move, passes',
+  starterLabel: 'You play',
   thinking: (name: string) => `${name} is thinking`,
   computerName: 'Computer',
 
-  /** The live tally beside the board. */
-  scoreLabel: (name: string, count: number) => `${name}: ${count}`,
+  /** What the settings button says on a wide screen. */
+  summary: (mode: GameMode, difficulty: Difficulty, size: BoardSize) =>
+    [
+      mode === GameMode.onePlayer
+        ? `vs computer, ${DIFFICULTY_LABELS[difficulty].toLowerCase()}`
+        : mode === GameMode.twoPlayer
+          ? '2 players'
+          : 'Online',
+      BOARD_SIZE_LABELS[size],
+    ].join(', '),
+  /** The sheet's footnote, once a game is under way. */
+  restartNote: 'Changing the board or opponent starts a new game.',
 
   online: {
     // The room flow, seats, and clock read the same for every game — see DEFAULT_ONLINE_COPY.
@@ -137,8 +136,7 @@ export const gameCopy = {
     wonByDefault: (name: string) => `${name} wins, the other player left`,
   },
 
-  playersTitle: 'Players',
-  nameLabel: (slot: number) => `Player ${slot} name`,
+  nameLabel: (player: string) => `${player} player name`,
 
   boardLabel: (size: number) => `Othello board, ${size} by ${size}`,
   cellLabel: (row: number, column: number) => `Row ${row}, column ${column}`,

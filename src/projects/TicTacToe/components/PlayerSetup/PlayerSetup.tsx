@@ -36,11 +36,7 @@ export function PlayerSetup({
   const shown = ownSlot === null ? PLAYER_SLOTS : [ownSlot]
 
   return (
-    <section className={styles.setup} aria-labelledby="players-heading">
-      <h2 id="players-heading" className={styles.heading}>
-        {gameCopy.playersTitle}
-      </h2>
-
+    <div className={styles.setup}>
       {shown.map((slot) => {
         const index = PLAYER_SLOTS.indexOf(slot)
         return (
@@ -60,7 +56,7 @@ export function PlayerSetup({
           />
         )
       })}
-    </section>
+    </div>
   )
 }
 
@@ -76,7 +72,7 @@ type PlayerRowProps = {
   onRecolour: (player: Player, rgb: string) => void
 }
 
-/** One seat: what it is called, and which colour it plays in. */
+/** One seat: its bead and name, and the colours it can play in underneath. */
 function PlayerRow({
   slot,
   profile,
@@ -91,20 +87,21 @@ function PlayerRow({
 
   return (
     <div className={styles.row}>
-      <label className={styles.field} htmlFor={`${slot}-name`}>
-        <span className={styles.label}>
-          {nameLabel}
-          {isComputer && <span className={styles.tag}>{gameCopy.computerTag}</span>}
-        </span>
+      <label className={styles.field}>
+        <span
+          className={styles.bead}
+          style={cssVars({ '--bead-rgb': profile.rgb })}
+          aria-hidden="true"
+        />
         <input
-          id={`${slot}-name`}
           type="text"
           value={profile.name}
           maxLength={MAX_NAME_LENGTH}
           onChange={(event) => onRename(slot, event.target.value)}
           className={styles.input}
-          style={cssVars({ '--bead-rgb': profile.rgb })}
+          aria-label={nameLabel}
         />
+        {isComputer && <span className={styles.tag}>{gameCopy.computerTag}</span>}
       </label>
 
       <div
