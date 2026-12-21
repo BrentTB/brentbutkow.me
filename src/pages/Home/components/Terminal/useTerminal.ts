@@ -5,7 +5,7 @@ import { isJokeAllowed, jokes } from '../../../../data/jokes'
 import { queueEyebrowText } from '../../eyebrow-queue'
 import { Joke } from '../../../../data/jokes.types'
 import { createShuffledCycle, ShuffledCycle } from '../../../../utils/shuffled-cycle'
-import { cvHref } from '../../data'
+import { CV_DOWNLOAD_NAME, cvHref } from '../../../../data/cv'
 import { TRAIN_DURATION_MS } from './ascii'
 import { completions, execute, TerminalActionType } from './terminal-engine'
 import { unlock, VisitorAchievement } from '../../../../achievements/visitor-achievements'
@@ -155,7 +155,7 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
           if (cvHref) {
             const anchor = document.createElement('a')
             anchor.href = cvHref
-            anchor.download = ''
+            anchor.download = CV_DOWNLOAD_NAME
             anchor.click()
             unlock(VisitorAchievement.downloadedCv)
           }

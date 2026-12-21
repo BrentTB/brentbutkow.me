@@ -1,3 +1,4 @@
+import { SeatPair } from '../../components/gameStage/swap-seats'
 import {
   Difficulty,
   GameMode,
@@ -30,7 +31,7 @@ type PlayerColour = {
 }
 
 /** The two seats, in the order they are shown and played. */
-export const PLAYER_SLOTS: readonly Player[] = [Player.one, Player.two]
+export const PLAYER_SLOTS: SeatPair<Player> = [Player.one, Player.two]
 
 export const DEFAULT_PLAYERS: Record<Player, PlayerProfile> = {
   [Player.one]: { name: 'Player 1', rgb: PLAYER_COLOURS[0].rgb },

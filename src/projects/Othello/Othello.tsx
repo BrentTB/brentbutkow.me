@@ -54,6 +54,7 @@ import { SeatClock } from '../../multiplayer/SeatClock'
 import { roomStartAction } from '../../multiplayer/room-start'
 import { GameStage } from '../../components/gameStage/GameStage'
 import { Seat, SeatSide } from '../../components/gameStage/Seat'
+import { mapSeats, swapSeats } from '../../components/gameStage/swap-seats'
 import { StageActions } from '../../components/gameStage/StageActions'
 import { FitNote } from '../../components/gameStage/FitNote'
 import { ComputerTag } from '../../components/gameStage/ComputerTag'
@@ -123,6 +124,21 @@ function retitle(
     }
   }
   return next
+}
+
+/**
+ * Trades the names between the colours. Dark always opens, so this is how the first player becomes the
+ * second. A colour's default name stays with its colour.
+ */
+function swapNames(
+  players: Record<Player, PlayerProfile>,
+  computer: Player | null
+): Record<Player, PlayerProfile> {
+  const swapped = swapSeats(players, PLAYER_SLOTS)
+  for (const slot of PLAYER_SLOTS) {
+    if (isColourName(swapped[slot].name)) swapped[slot] = DEFAULT_PLAYERS[slot]
+  }
+  return retitle(swapped, computer)
 }
 
 interface OthelloProps {
@@ -347,6 +363,15 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
     [gameMode]
   )
 
+  /* A new order is a new game. Against the computer the opening move changes hands with the names. */
+  const swapSides = useCallback(() => {
+    const nextStarter = starter === Starter.you ? Starter.computer : Starter.you
+    if (gameMode === GameMode.onePlayer) setStarter(nextStarter)
+    setPlayers((current) => swapNames(current, computerColour(gameMode, nextStarter)))
+    setPending(null)
+    newGame(openingColour(), boardSize)
+  }, [starter, gameMode, newGame, boardSize])
+
   const changeBoardSize = useCallback(
     (next: BoardSize) => {
       if (modeLocked || next === boardSize) return
@@ -523,7 +548,8 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
 
       <GameStage
         status={status}
-        seats={PLAYER_SLOTS.map((player, index) => (
+        onSwap={isOnline ? undefined : swapSides}
+        seats={mapSeats(PLAYER_SLOTS, (player, index) => (
           <Seat
             key={player}
             side={index === 0 ? SeatSide.left : SeatSide.right}

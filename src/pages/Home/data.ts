@@ -1,14 +1,5 @@
 import { HeroActionVariant, HeroContent } from '../../data/data.types'
 
-// Path is relative to /public, so drop the file at: public/brent-butkow-cv.pdf
-const cvPath = '/brent-butkow-cv.pdf'
-
-// Feature flag — set to `true` once the CV PDF is in place at public/brent-butkow-cv.pdf.
-const cvDownloadEnabled = true
-
-/** CV download link shown under the About section, or null while the PDF isn't published. */
-export const cvHref: string | null = cvDownloadEnabled ? cvPath : null
-
 export const heroContent: HeroContent = {
   eyebrow: 'Full-stack engineer',
   eyebrowAlternates: [

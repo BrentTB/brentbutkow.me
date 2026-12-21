@@ -292,6 +292,46 @@ describe('TicTacToe — two players', () => {
   })
 })
 
+describe('TicTacToe — swapping seats', () => {
+  const seats = () => [...document.querySelectorAll('[data-side]')] as HTMLElement[]
+  const beadRgb = (seat: HTMLElement) =>
+    (seat.querySelector('[style]') as HTMLElement).style.getPropertyValue('--bead-rgb')
+
+  it('sends the first player second, keeping their name and colour, on a fresh board', () => {
+    renderGame()
+    openSettings()
+    fireEvent.change(screen.getByLabelText(gameCopy.nameLabel(1)), { target: { value: 'Ada' } })
+    fireEvent.click(cell(0, 0, 0), { detail: 1 })
+
+    fireEvent.click(button(stageCopy.swapSeats))
+
+    const [first, second] = seats()
+    expect(first.textContent).toContain(DEFAULT_PLAYERS[Player.one].name)
+    expect(second.textContent).toContain('Ada')
+    expect(beadRgb(second)).toBe(DEFAULT_PLAYERS[Player.one].rgb)
+    expect(beadRgb(first)).toBe(DEFAULT_PLAYERS[Player.two].rgb)
+    expect(screen.queryAllByRole('button', { name: /taken by/ })).toHaveLength(0)
+  })
+
+  it('hands the computer the opening move', () => {
+    vi.useFakeTimers()
+    renderGame()
+    fireEvent.click(option(MODE_LABELS[GameMode.onePlayer]))
+
+    fireEvent.click(button(stageCopy.swapSeats))
+    letTheComputerMove()
+
+    expect(seats()[0].textContent).toContain(gameCopy.computerName)
+    expect(played()).toHaveLength(1)
+  })
+
+  it('is not offered in a room', () => {
+    renderGame()
+    fireEvent.click(option(MODE_LABELS[GameMode.online]))
+    expect(screen.queryByRole('button', { name: stageCopy.swapSeats })).toBeNull()
+  })
+})
+
 describe('TicTacToe — the result', () => {
   it('lights the winner’s seat, names the line, and offers Play again', () => {
     renderGame()

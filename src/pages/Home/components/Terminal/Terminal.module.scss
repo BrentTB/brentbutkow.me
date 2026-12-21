@@ -27,10 +27,6 @@ $prompt-gap: 10px;
     border-color: rgba(var(--accent-rgb), 0.5);
     box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.15);
   }
-
-  :global(html.fun-mode) &:focus-within {
-    animation: rainbow-shadow 6s linear infinite;
-  }
 }
 
 /* `fullscreen` / `cmatrix` — grow the terminal in place: wider, and a fixed-tall log. */
@@ -366,10 +362,6 @@ $prompt-gap: 10px;
   .terminal {
     animation: none;
     opacity: 1;
-  }
-
-  :global(html.fun-mode) .frame:focus-within {
-    animation: none;
   }
 }
 

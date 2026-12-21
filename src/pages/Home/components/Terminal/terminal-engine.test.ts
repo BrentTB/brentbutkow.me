@@ -100,16 +100,14 @@ describe('execute — navigation commands', () => {
   it('cd into the hidden folder (.404) walks to the 404 page immediately', () => {
     const result = execute('cd .404', ctx)
     expect(result.action.type).toBe(TerminalActionType.navigate)
-    expect(result.action.path).toBe(execute('404', ctx).action.path)
+    expect(result.action.path).toBe('/404')
     expect(result.output).toEqual([]) // empty output → no navigate delay
   })
 
-  it('the dotless 404 is only the command — not a cd target', () => {
+  it('the dotless 404 is not a cd target', () => {
     const cd = execute('cd 404', ctx)
     expect(cd.action.type).toBe(TerminalActionType.none)
     expect(cd.output[0]).toMatch(/no such page/)
-    // the bare command still navigates
-    expect(execute('404', ctx).action.type).toBe(TerminalActionType.navigate)
   })
 })
 
@@ -255,6 +253,22 @@ describe('execute — easter eggs and misc', () => {
     expect(execute('sudo reboot', ctx).output[0]).toMatch(/not in the sudoers file/)
   })
 
+  it("I'm [x] gets the dad joke, whatever the apostrophe", () => {
+    expect(execute("I'm hungry", ctx).output[0]).toBe("Hi Hungry, I'm Brent.")
+    expect(execute('im hungry', ctx).output[0]).toBe("Hi Hungry, I'm Brent.")
+    expect(execute('I’m tired.', ctx).output[0]).toBe("Hi Tired, I'm Brent.")
+    expect(execute('i am  a teapot!', ctx).output[0]).toBe("Hi A teapot, I'm Brent.")
+    expect(execute("I'm hungry", funCtx).output[0]).toBe("Hi Hungry, I'm the terminal!")
+  })
+
+  it("I'm Brent gets corrected", () => {
+    expect(execute("I'm brent", ctx).output[0]).toBe("No you're not. I'm Brent.")
+  })
+
+  it('a bare "im" is not an introduction', () => {
+    expect(execute('im', ctx).output[0]).toContain('command not found')
+  })
+
   it('make-me-a-sandwich without sudo gets the xkcd setup line', () => {
     expect(execute('make-me-a-sandwich', ctx).output[0]).toBe('What? Make it yourself.')
     expect(execute('make me a sandwich', ctx).output[0]).toBe('What? Make it yourself.')
@@ -308,12 +322,10 @@ describe('execute — easter eggs and misc', () => {
     }
   })
 
-  it('the 404 command navigates immediately, with no output to delay it', () => {
+  it('a bare 404 is not a command', () => {
     const result = execute('404', ctx)
-    expect(result.action.type).toBe(TerminalActionType.navigate)
-    expect(result.action.path).toBeTruthy()
-    // Empty output → run() navigates right away, unlike rm's fake-delete line.
-    expect(result.output).toEqual([])
+    expect(result.action.type).toBe(TerminalActionType.none)
+    expect(result.output[0]).toMatch(/command not found/)
   })
 
   it('rm without the recursive flag is refused even on /', () => {

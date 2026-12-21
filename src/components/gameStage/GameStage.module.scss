@@ -1,3 +1,4 @@
+@use '../../styles/shared' as *;
 @use 'stage' as *;
 
 .stage {
@@ -33,8 +34,36 @@
 
 .seats {
   display: flex;
+  align-items: center;
   gap: 8px;
   min-width: 0;
+}
+
+/* Sits in the gap between the seats, small enough not to read as a third player. */
+.swap {
+  @include quiet-pill(0.8rem, 0);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 -2px;
+  transition: transform 260ms ease;
+
+  &:hover {
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
 }
 
 /* Hangs centred off the bar's bottom edge, so it rides along while the bar sticks. It never takes a
