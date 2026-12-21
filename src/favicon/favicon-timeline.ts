@@ -226,13 +226,14 @@ export function returnSteps(path: string): Step[] {
  * The away-from-tab loop: each z enters at the top, goes down, up and down again, then leaves as the
  * next z enters, so every slot always holds a z. Each slot runs one frame behind the slot to its left.
  * Height levels run 0 (top) to `levels - 1`. Returned as one string per frame, a digit per slot.
+ * The loop starts on the even diagonal (`210`), with the right z just entering at the top.
  */
 export function zzzWave(levels: number): string[] {
   const down = Array.from({ length: levels }, (_, i) => i)
   const path = [...down, ...down.slice(0, -1).reverse(), ...down.slice(1)]
   return path.map((_, f) =>
     Array.from({ length: TAB_ICON_SLOTS }, (_, slot) =>
-      String(path[(f - slot + path.length) % path.length])
+      String(path[(f + TAB_ICON_SLOTS - 1 - slot) % path.length])
     ).join('')
   )
 }

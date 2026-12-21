@@ -118,13 +118,11 @@ describe('compile', () => {
 
 describe('zzz', () => {
   it('with three heights, wraps the 9-frame wave it was designed from into a 7-frame loop', () => {
-    expect(zzzWave(3)).toEqual(['021', '102', '210', '121', '012', '101', '210'])
+    expect(zzzWave(3)).toEqual(['210', '121', '012', '101', '210', '021', '102'])
   })
 
   it('with four heights, is the approved 10-frame loop, a new z entering as the last one leaves', () => {
     expect(zzzWave(4)).toEqual([
-      '032',
-      '103',
       '210',
       '321',
       '232',
@@ -133,6 +131,8 @@ describe('zzz', () => {
       '101',
       '210',
       '321',
+      '032',
+      '103',
     ])
   })
 
@@ -142,8 +142,8 @@ describe('zzz', () => {
     for (let f = 0; f < loop; f++) {
       expect(zzzFrame(f * ZZZ_FRAME_MS).text).toBe('z'.repeat(TAB_ICON_SLOTS))
     }
-    // Frame 4 is '321': the left z at the bottom, the right z near the top.
-    const [left, , right] = zzzFrame(3 * ZZZ_FRAME_MS).yoffs ?? []
+    // Frame 2 is '321': the left z at the bottom, the right z near the top.
+    const [left, , right] = zzzFrame(ZZZ_FRAME_MS).yoffs ?? []
     expect(left).toBeGreaterThan(right)
   })
 })
