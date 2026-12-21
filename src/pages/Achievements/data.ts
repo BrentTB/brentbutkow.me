@@ -4,7 +4,7 @@ export const achievements: Achievement[] = [
   {
     year: 2026,
     title: 'Broke an actual production system for the first time',
-    description: "It was pretty bad, but at least it's a right of passage... right?",
+    description: "Not my finest hour, but apparently it's a rite of passage... right?",
     onlyShowInFunMode: true,
   },
   {

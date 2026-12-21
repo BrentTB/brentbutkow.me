@@ -14,8 +14,7 @@ export const games: FunItem[] = [
     description:
       'A space defense game where you control the fabric of space itself: launch meteors, create black holes, and warp reality to protect your ship',
     link: gamesSubRoutes.nullSpace,
-    funNote:
-      'Not to be confused with "Zero Space", which is how I feel in cars, planes, or busses, because of my long legs.',
+    funNote: 'Not to be confused with "zero space", which is how much legroom I get on planes.',
   },
   {
     title: 'Pixel World Simulator',
@@ -31,7 +30,7 @@ export const games: FunItem[] = [
     description:
       'A game my dad taught me, also known as Qubic: four in a row on a 4×4 board, except the board is a cube four layers deep. Play a friend in person or online, or take on the computer',
     link: gamesSubRoutes.ticTacToe,
-    funNote: 'Tic Tac Toe is a kids game, so this one must be easy too, right? ...Right?',
+    funNote: "Tic-tac-toe is a kids' game, so this one must be easy too, right? ...Right?",
   },
   {
     title: 'Othello',

@@ -44,7 +44,8 @@ export const experience: Experience[] = [
           'Agile',
           'Coding Best Practices',
         ],
-        funNote: 'Ten weeks of building a comic book shop that will never sell a single comic.', //TBD
+        funNote:
+          '10 weeks of hard work building a comic book site, only to be thwarted by forgetting to add a way to track orders. Comic books are hard.',
       },
       {
         company: 'Working/Consulting for Reinsurance Group of America (RGA)',
@@ -57,7 +58,7 @@ export const experience: Experience[] = [
         ],
         skills: ['AWS', 'Terraform', 'Jenkins', 'React', 'TypeScript', 'Node.js', 'IaC', 'Groovy'],
         funNote:
-          'Cut some cloud bills in half, which is the one time finance was happy to hear from DevOps.', //TBD
+          "I mean some of those cloud cost cuts were just turning off things that weren't being used, but hey, no one ever has to know. Unless they read this, I guess.",
       },
       {
         company: 'Entelect Tech Accelerator',
@@ -68,7 +69,7 @@ export const experience: Experience[] = [
         ],
         skills: ['ECS', 'TypeScript', 'WebGL', 'Firebase', 'Rive'],
         funNote:
-          'Built a game engine and then a game in it - a very long way of saying I got paid to make a game.', //TBD
+          "We got to build this on company time, so technically I'm a paid game developer now!",
       },
     ],
   },
@@ -108,6 +109,6 @@ export const experience: Experience[] = [
       'Used NLP to answer common employee questions from internal databases, and answer employee-specific queries',
     ],
     skills: ['Microsoft Azure', 'Python', 'Microsoft Bot Framework', 'Microsoft LUIS'],
-    funNote: 'Built a chatbot in 2021, which means chatGPT basically copied me...',
+    funNote: 'Built a chatbot in 2021, which means ChatGPT basically copied me...',
   },
 ]
