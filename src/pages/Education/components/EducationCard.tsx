@@ -1,5 +1,6 @@
 import { Education } from '../../../data/data.types'
 import { DetailCard } from '../../../components/cards/DetailCard'
+import { PillKind } from '../../../components/cards/pill-kind'
 
 const PILLS_TO_SHOW = 2
 export function EducationCard({
@@ -19,6 +20,7 @@ export function EducationCard({
       descriptions={description}
       pills={achievements}
       pillsLimit={PILLS_TO_SHOW}
+      pillKind={PillKind.achievement}
     />
   )
 }

@@ -5,6 +5,7 @@ import { getLinkArrow } from '../utils/link-arrow'
 import { useFunMode } from '../../contexts/useFunMode'
 import { useSeenOnce } from '../utils/useSeenOnce'
 import { lootTierFor, lootTierLabel } from './loot-tiers'
+import { PillKind } from './pill-kind'
 
 type DetailCardProps = {
   title: string
@@ -15,6 +16,8 @@ type DetailCardProps = {
   pills?: string[]
   /** How many pills to show before collapsing; if undefined, all pills are shown. */
   pillsLimit?: number
+  /** Skills drop in as loot in Fun mode; achievements unlock with a trophy. Defaults to skills. */
+  pillKind?: PillKind
   className?: string
   /** Renders as a sub-item (no top divider, tighter spacing) — used for nested projects. */
   nested?: boolean
@@ -29,13 +32,14 @@ export function DetailCard({
   descriptions,
   pills,
   pillsLimit,
+  pillKind = PillKind.skill,
   className = '',
   nested = false,
   children,
 }: DetailCardProps) {
   const [expanded, setExpanded] = useState(false)
   const { isFunMode } = useFunMode()
-  // In Fun mode the pills wait off-screen, then drop in like loot once the row scrolls into view.
+  // In Fun mode the pills wait hidden, then drop in (as loot or unlocks) once the row scrolls into view.
   const pillsRef = useRef<HTMLUListElement | null>(null)
   const dropped = useSeenOnce(pillsRef, isFunMode)
 
@@ -49,6 +53,13 @@ export function DetailCard({
   // already on screen.
   const dropOrder = (index: number) =>
     expanded && pillsLimit !== undefined && index >= pillsLimit ? index - pillsLimit : index
+
+  const funPill = (pill: string): { className: string; title?: string } | null => {
+    if (!isFunMode) return null
+    if (pillKind === PillKind.achievement) return { className: styles.achievement }
+    const tier = lootTierFor(pill)
+    return { className: styles[tier], title: lootTierLabel(tier) }
+  }
 
   const cardClass = [styles.card, nested ? styles.nested : '', className].filter(Boolean).join(' ')
 
@@ -91,14 +102,15 @@ export function DetailCard({
             }
           >
             {visiblePills.map((pill, index) => {
-              const tier = isFunMode ? lootTierFor(pill) : null
+              const fun = funPill(pill)
               return (
                 <li
                   key={pill}
-                  className={tier ? `${styles.pill} ${styles[tier]}` : styles.pill}
-                  title={tier ? lootTierLabel(tier) : undefined}
-                  style={tier ? ({ '--drop': dropOrder(index) } as CSSProperties) : undefined}
+                  className={fun ? `${styles.pill} ${fun.className}` : styles.pill}
+                  title={fun?.title}
+                  style={fun ? ({ '--drop': dropOrder(index) } as CSSProperties) : undefined}
                 >
+                  {fun && pillKind === PillKind.achievement && <TrophyIcon />}
                   {pill}
                 </li>
               )
@@ -120,5 +132,16 @@ export function DetailCard({
         {children}
       </div>
     </article>
+  )
+}
+
+function TrophyIcon() {
+  return (
+    <svg className={styles.trophy} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M4 1h8v2h2.5v1.5A3.5 3.5 0 0 1 11.6 8 4 4 0 0 1 9 10.2V12h2.5v2h-7v-2H7v-1.8A4 4 0 0 1 4.4 8 3.5 3.5 0 0 1 1.5 4.5V3H4V1Zm0 3.5H3a2 2 0 0 0 1.2 1.8A6 6 0 0 1 4 4.5Zm8 0a6 6 0 0 1-.2 1.8A2 2 0 0 0 13 4.5h-1Z"
+      />
+    </svg>
   )
 }

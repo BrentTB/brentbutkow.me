@@ -180,6 +180,65 @@ $drop-ease: cubic-bezier(0.3, 1.5, 0.5, 1);
   animation-delay: calc(var(--drop, 0) * #{$drop-step}), 1.2s;
 }
 
+// Fun mode on achievements: a gold badge with a trophy that pops in, flashing a ring as it unlocks.
+.achievement {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+.trophy {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+}
+
+.lootDrop .achievement {
+  animation: unlockPop 480ms $drop-ease both;
+  animation-delay: calc(var(--drop, 0) * #{$drop-step});
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--accent);
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    animation: unlockRing 700ms ease-out both;
+    animation-delay: calc(var(--drop, 0) * #{$drop-step} + 140ms);
+  }
+}
+
+@keyframes unlockPop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes unlockRing {
+  from {
+    opacity: 0.9;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.08, 1.6);
+  }
+}
+
 @keyframes lootDrop {
   from {
     opacity: 0;
@@ -229,12 +288,14 @@ $drop-ease: cubic-bezier(0.3, 1.5, 0.5, 1);
   }
 
   .lootDrop .pill,
+  .lootDrop .achievement,
   .lootDrop .legendary,
   .legendary {
     animation: none;
   }
 
-  .lootDrop :is(.rare, .epic, .legendary)::before {
+  .lootDrop :is(.rare, .epic, .legendary)::before,
+  .lootDrop .achievement::after {
     display: none;
   }
 }
