@@ -9,6 +9,7 @@ export function EducationCard({
   period,
   description,
   achievements,
+  funNote,
 }: Education) {
   return (
     <DetailCard
@@ -17,6 +18,7 @@ export function EducationCard({
       subtitleLink={link}
       period={period}
       descriptions={description}
+      funNote={funNote}
       pills={achievements}
       pillsLimit={PILLS_TO_SHOW}
     />

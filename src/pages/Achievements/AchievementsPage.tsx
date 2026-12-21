@@ -1,4 +1,5 @@
 import { AchievementCard } from './components/AchievementCard'
+import { VisitorTrophies } from './components/VisitorTrophies'
 import { PageLayout } from '../../components/PageFormatting/PageLayout'
 import { PageHeader } from '../../components/PageFormatting/PageHeader'
 import styles from './AchievementsPage.module.scss'
@@ -37,6 +38,7 @@ export function AchievementsPage() {
     <PageLayout>
       <PageHeader title="Achievements & Awards" />
       <div className={styles.container}>
+        {isFunMode && <VisitorTrophies />}
         {sortedYears.map((year) => (
           <section key={year} className={styles.yearGroup}>
             <h2 className={styles.yearTitle}>{year}</h2>

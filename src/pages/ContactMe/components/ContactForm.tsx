@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ContactStatus, isValidEmail, useContactForm } from '../useContactForm'
+import { useFunMode } from '../../../contexts/useFunMode'
+import { contactFormCopy, contactFormCopyFun } from '../data'
 import styles from './ContactForm.module.scss'
 
 export function ContactForm() {
   const { status, submit } = useContactForm()
+  const { isFunMode } = useFunMode()
+  const copy = isFunMode ? contactFormCopyFun : contactFormCopy
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
@@ -36,7 +40,7 @@ export function ContactForm() {
 
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
-      <h2 className={styles.heading}>Send a message</h2>
+      <h2 className={styles.heading}>{copy.heading}</h2>
 
       <div className={styles.row}>
         <label className={styles.field}>
@@ -81,6 +85,7 @@ export function ContactForm() {
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           rows={4}
+          placeholder={copy.messagePlaceholder}
           required
         />
       </label>
@@ -105,16 +110,16 @@ export function ContactForm() {
           type="submit"
           disabled={sending || !message.trim() || showEmailError}
         >
-          {sending ? 'Sending…' : 'Send message'}
+          {sending ? copy.sending : copy.send}
         </button>
         {status === ContactStatus.success && (
           <span className={styles.success} role="status">
-            Thanks, your message was sent.
+            {copy.sent}
           </span>
         )}
         {status === ContactStatus.error && (
           <span className={styles.error} role="alert">
-            Something went wrong. Please try again.
+            {copy.failed}
           </span>
         )}
       </div>

@@ -75,6 +75,7 @@ export function EncodePanel() {
               <span className={styles.fieldLabel}>Message</span>
               <textarea
                 className={styles.textarea}
+                data-glyph-shield=""
                 value={enc.message}
                 placeholder="Type the words you want to hide…"
                 rows={3}

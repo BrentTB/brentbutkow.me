@@ -351,6 +351,7 @@ export function detonate(grid: Grid, index: number, x: number, y: number): void 
 
   transformCell(grid, index, charge.into)
   grid.temperature[index] = charge.heat
+  grid.detonations++
   markHotRow(grid, index)
 
   // Full throw and full heat pulse either way. Only the draught goes.

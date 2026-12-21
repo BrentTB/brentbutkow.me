@@ -155,6 +155,7 @@ export function EncodingDemo() {
             <input
               id="demo-message"
               className={styles.message}
+              data-glyph-shield=""
               value={code}
               onKeyDown={onMessageKeyDown}
               onChange={onMessageChange}

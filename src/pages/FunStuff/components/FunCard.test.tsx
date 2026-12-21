@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
+import { FunModeProvider } from '../../../contexts/FunModeProvider'
 import { FunItem } from '../../../data/data.types'
 import { FunCard } from './FunCard'
 import { funStuff } from '../data'
@@ -18,9 +19,11 @@ const leaf: FunItem = {
 
 const renderCard = (item: FunItem) =>
   render(
-    <MemoryRouter initialEntries={['/fun-stuff']}>
-      <FunCard item={item} />
-    </MemoryRouter>
+    <FunModeProvider>
+      <MemoryRouter initialEntries={['/fun-stuff']}>
+        <FunCard item={item} />
+      </MemoryRouter>
+    </FunModeProvider>
   )
 
 describe('FunCard', () => {

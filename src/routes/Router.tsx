@@ -3,15 +3,32 @@ import { Suspense, useEffect } from 'react'
 import { routes } from './routes.config'
 import { useRouteMeta } from './useRouteMeta'
 import { recordVisit } from './navigation-history'
+import {
+  VisitorAchievement,
+  isNightOwlHour,
+  recordPageVisit,
+  unlock,
+} from '../achievements/visitor-achievements'
+import { routePaths } from './routes.paths'
 import { useAnimatedFavicon } from '../favicon/useAnimatedFavicon'
+
+// The pages a visitor must see for the "every page" trophy: home plus every navbar tab.
+const TOUR_PATHS = [
+  routePaths.home,
+  ...routes.filter((route) => !route.dontShowInNavbar).map((route) => route.path),
+]
 
 export function Router() {
   const { pathname } = useLocation()
   useRouteMeta()
   useAnimatedFavicon()
   useEffect(() => {
+    if (isNightOwlHour(new Date().getHours())) unlock(VisitorAchievement.nightOwl)
+  }, [])
+  useEffect(() => {
     window.scrollTo(0, 0)
     recordVisit(pathname)
+    recordPageVisit(pathname, TOUR_PATHS)
   }, [pathname])
 
   return (

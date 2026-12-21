@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useDecoder } from './useDecoder'
+import { getProgress, VisitorAchievement } from '../../achievements/visitor-achievements'
 import { Base } from './image-encoder.types'
 import { embedPayload, extractPayload } from './engine/codec'
 import { PayloadKind, packPayload } from './engine/payload'
@@ -218,5 +219,36 @@ describe('useDecoder', () => {
 
     expect(result.current.error).toMatch(/did not work/i)
     expect(result.current.decoded?.text).toBeNull()
+  })
+})
+
+describe('useDecoder — code breaker trophy', () => {
+  afterEach(() => localStorage.clear())
+
+  it('unlocks once a hidden message is revealed', async () => {
+    const envelope = packPayload({
+      kind: PayloadKind.text,
+      name: '',
+      bytes: new TextEncoder().encode('found me'),
+    })
+    const stego = embedPayload(makeCover(64, 64), 64, 64, envelope, {
+      base: Base.binary,
+      encrypted: false,
+      spread: false,
+      seed: 1,
+      salt: null,
+      iv: null,
+    })
+    fileToImageMock.mockResolvedValue(loaded(stego, 64, 64))
+    const { result } = renderHook(() => useDecoder())
+    await act(async () => result.current.loadImage(file))
+    expect(getProgress().unlocked).toContain(VisitorAchievement.revealedSecret)
+  })
+
+  it('stays locked for an image with nothing hidden in it', async () => {
+    fileToImageMock.mockResolvedValue(loaded(new Uint8ClampedArray(64 * 64 * 4), 64, 64))
+    const { result } = renderHook(() => useDecoder())
+    await act(async () => result.current.loadImage(file))
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.revealedSecret)
   })
 })

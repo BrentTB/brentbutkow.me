@@ -15,6 +15,7 @@ import { Preset } from './engine/presets'
 import { writeCellRgb } from './engine/palette'
 import { PixelWorldSim, usePixelWorld } from './usePixelWorld'
 import { skipSoaks } from './test-env'
+import { getProgress, VisitorAchievement } from '../../achievements/visitor-achievements'
 
 const MS_PER_TICK = 1000 / TICK_RATE
 
@@ -697,5 +698,47 @@ describe('usePixelWorld', () => {
     expect(result.current.census).not.toBe(first)
     expect(first?.[MaterialId.stone]).toBe(0)
     expect(result.current.census?.[MaterialId.stone]).toBe(1)
+  })
+})
+
+describe('usePixelWorld — trophies', () => {
+  afterEach(() => {
+    cleanup()
+    localStorage.clear()
+  })
+
+  it('unlocks the preset trophy when a world is loaded', () => {
+    const { result } = mountSim()
+    act(() => result.current.load(Preset.aquarium))
+    expect(getProgress().unlocked).toContain(VisitorAchievement.loadedPreset)
+  })
+
+  it('unlocks the explosion trophy with the blast tool', () => {
+    const { result } = mountSim()
+    act(() => result.current.applyForce(Tool.blast, { x: 50, y: 50 }, 4))
+    expect(getProgress().unlocked).toContain(VisitorAchievement.blewSomethingUp)
+  })
+
+  it('unlocks the explosion trophy when a charge goes off', () => {
+    const { result } = mountSim()
+    const cell = { x: 60, y: 60 }
+    act(() => result.current.paintStroke(cell, cell, MaterialId.tnt, 1))
+    frame(0)
+    for (let i = 0; i < 40 && !getProgress().unlocked.length; i++) {
+      act(() => result.current.applyForce(Tool.heat, cell, 4))
+      frame(MS_PER_TICK)
+    }
+    expect(getProgress().unlocked).toContain(VisitorAchievement.blewSomethingUp)
+  })
+
+  it('leaves the explosion trophy locked for heat that sets nothing off', () => {
+    const { result } = mountSim()
+    const cell = { x: 60, y: 60 }
+    act(() => result.current.paintStroke(cell, cell, MaterialId.sand, 1))
+    for (let i = 0; i < 10; i++) {
+      act(() => result.current.applyForce(Tool.heat, cell, 4))
+      frame(MS_PER_TICK)
+    }
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.blewSomethingUp)
   })
 })

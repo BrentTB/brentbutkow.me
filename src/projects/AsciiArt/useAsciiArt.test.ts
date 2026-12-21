@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { renderHook, act, cleanup } from '@testing-library/react'
 import { useAsciiArt } from './useAsciiArt'
+import { getProgress, VisitorAchievement } from '../../achievements/visitor-achievements'
 import { BackgroundMode, ColorMode } from './ascii-art.types'
 import { Charset, DEFAULT_CHARSET, DEFAULT_ROWS } from './data'
 
@@ -437,5 +438,36 @@ describe('useAsciiArt', () => {
     act(() => result.current.toggleRecording())
     expect(result.current.isRecording).toBe(false)
     expect(clickSpy).toHaveBeenCalled() // downloaded on stop
+  })
+})
+
+describe('useAsciiArt — Picasso trophy', () => {
+  afterEach(() => localStorage.clear())
+
+  it('unlocks when a frame is saved', () => {
+    HTMLCanvasElement.prototype.toBlob = vi.fn((cb: BlobCallback) =>
+      cb(new Blob(['x'], { type: 'image/png' }))
+    )
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const { result } = renderHook(() => useAsciiArt(canvasRef))
+    act(() => result.current.saveImage())
+    expect(getProgress().unlocked).toContain(VisitorAchievement.exportedAscii)
+  })
+
+  it('unlocks when the text is downloaded', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const result = await renderOneVideoFrame()
+    act(() => result.current.downloadText())
+    expect(getProgress().unlocked).toContain(VisitorAchievement.exportedAscii)
+  })
+
+  it('stays locked when the clipboard refuses the copy', async () => {
+    const writeText = vi.fn(() => Promise.reject(new Error('denied')))
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const result = await renderOneVideoFrame()
+    await act(async () => {
+      await result.current.copyText()
+    })
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.exportedAscii)
   })
 })

@@ -2,15 +2,23 @@ import { Achievement } from '../../data/data.types'
 
 export const achievements: Achievement[] = [
   {
+    year: 2026,
+    title: 'Broke an actual production system for the first time',
+    description: "Not my finest hour, but apparently it's a rite of passage... right?",
+    onlyShowInFunMode: true,
+  },
+  {
     year: 2025,
     title: 'Entelect Company Cup Winner',
     description: '1st place in the Entelect Company Cup Hackathon',
   },
-  // {
-  //   year: 2025,
-  //   title: 'Broke a (pre) production system for the first time',
-  //   description: 'A broken pipeline caused a deployment to fail, luckily fixed before it was noticed',
-  // },
+  {
+    year: 2025,
+    title: 'Broke a (pre) production system for the first time',
+    description:
+      'A broken pipeline caused a deployment to fail, luckily fixed before my boss noticed',
+    onlyShowInFunMode: true,
+  },
   {
     year: 2024,
     title: 'Graduated with Distinction',
@@ -49,13 +57,13 @@ export const achievements: Achievement[] = [
     title: 'Syft Hackathon',
     description: 'Top 30 in the Syft Analytics Hackathon',
   },
-  // {
-  //   year: 2024,
-  //   title: 'First full all-nighter',
-  //   description:
-  //     'I had my first full all-nighter, finishing a measurements, and MECN project, and almost crashed driving to Wits',
-  //   onlyShowInFunMode: true,
-  // },
+  {
+    year: 2024,
+    title: 'First full all-nighter',
+    description:
+      'I had my first full all-nighter, finishing a measurements, and MECN project, and almost crashed driving to Wits',
+    onlyShowInFunMode: true,
+  },
   {
     year: 2023,
     title: 'Entelect University Challenge',
@@ -103,5 +111,11 @@ export const achievements: Achievement[] = [
     title: 'Wits Maths Competition',
     description: '3rd in Gauteng in the Wits Maths Competition',
     link: 'https://wmc.ms.wits.ac.za/2020-gauteng-winners',
+  },
+  {
+    year: 2020,
+    title: 'Aced matric without going to any in-person classes',
+    description: "Granted Covid forced me to stay at home, so it wasn't exactly my choice",
+    onlyShowInFunMode: true,
   },
 ]

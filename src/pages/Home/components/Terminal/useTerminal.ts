@@ -8,6 +8,7 @@ import { createShuffledCycle, ShuffledCycle } from '../../../../utils/shuffled-c
 import { cvHref } from '../../data'
 import { TRAIN_DURATION_MS } from './ascii'
 import { completions, execute, TerminalActionType } from './terminal-engine'
+import { unlock, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
 export const TerminalLineKind = {
   command: 'command',
@@ -91,6 +92,7 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
       setHistoryIndex(null)
       cancelAnimation() // a new command stops any train still chugging
 
+      unlock(VisitorAchievement.usedTerminal)
       const result = execute(raw, { isFunMode, cvHref, pickJoke })
       const echoed: TerminalLine[] = [
         { kind: TerminalLineKind.command, text: raw },
@@ -155,6 +157,7 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
             anchor.href = cvHref
             anchor.download = ''
             anchor.click()
+            unlock(VisitorAchievement.downloadedCv)
           }
           break
         }

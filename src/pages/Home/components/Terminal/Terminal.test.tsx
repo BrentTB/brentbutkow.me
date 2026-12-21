@@ -1,15 +1,20 @@
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
-import { render, fireEvent, act } from '@testing-library/react'
+import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from 'vitest'
+import { render, fireEvent, act, cleanup } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { FunModeProvider } from '../../../../contexts/FunModeProvider'
 import { Terminal } from './Terminal'
+import { SHIELD_ATTRIBUTE } from '../../../../components/effects/GlyphField/read-shield-boxes'
 
 // jsdom doesn't implement scrollIntoView; the fullscreen effect calls it.
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn()
 })
+
+// Unmount each terminal so its cleanup clears pending timers (the autocomplete cascade) before jsdom
+// is torn down; a timer firing after teardown is an unhandled error that fails the run.
+afterEach(cleanup)
 
 function renderTerminal() {
   return render(
@@ -307,5 +312,13 @@ describe('Terminal — input typed before hydration', () => {
     expect(container.querySelector('[role="log"] pre')?.textContent).toContain('< hi >')
     act(() => root.unmount())
     container.remove()
+  })
+})
+
+describe('Terminal — glyph shield', () => {
+  it('marks the input, whose text and placeholder are not text nodes, for the glyph field', () => {
+    const { container } = renderTerminal()
+    const input = container.querySelector('input[aria-label="Type a command"]')
+    expect(input?.hasAttribute(SHIELD_ATTRIBUTE)).toBe(true)
   })
 })

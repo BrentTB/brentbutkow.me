@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { PageLayout } from '../../components/PageFormatting/PageLayout'
 import { PageHeader } from '../../components/PageFormatting/PageHeader'
@@ -23,6 +24,7 @@ import { useEvents } from './useEvents'
 import { useRecallDetail } from './useRecallDetail'
 import { useTopics } from './useTopics'
 import styles from './RecallDetail.module.scss'
+import { VisitorAchievement, unlock } from '../../achievements/visitor-achievements'
 
 // Dedicated page for one recall (/recall-radar/:source/:recallNumber). Lets you land on, share, and
 // drill into a recall — its theme and outbreak link back to the dashboard with that filter applied,
@@ -64,6 +66,9 @@ function RecallDetailView({
 // Rendered only once the recall has loaded, so the per-country theme/outbreak lookups always have a
 // country to scope to.
 function RecallDetailBody({ recall }: { recall: Recall }) {
+  useEffect(() => {
+    unlock(VisitorAchievement.openedRecall)
+  }, [])
   const topics = useTopics(recall.country)
   const events = useEvents(recall.country)
   const theme =

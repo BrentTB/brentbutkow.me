@@ -23,6 +23,7 @@ export function PasswordInput({
       <input
         type={visible ? 'text' : 'password'}
         className={styles.input}
+        data-glyph-shield=""
         value={value}
         placeholder={placeholder}
         autoComplete="off"

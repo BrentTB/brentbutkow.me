@@ -2,6 +2,7 @@ import { useState } from 'react'
 import styles from './GulagSortVisualizer.module.scss'
 import { GulagBlock, generateRandomNumbers, parseInput } from './gulag-sort'
 import { useGulagSort } from './useGulagSort'
+import { useFunMode } from '../../../../contexts/useFunMode'
 
 // Used as the input placeholder and as the fallback values when Start is pressed
 // with no valid input. Change here to update both.
@@ -29,7 +30,8 @@ export function GulagSortVisualizer() {
   const [animationSpeedMultiplier, setAnimationSpeedMultiplier] = useState<number>(
     ANIMATION_SPEED.MEDIUM
   )
-  const { gulags, isAnimating, start, reset } = useGulagSort()
+  const { gulags, isAnimating, sentToGulag, start, reset } = useGulagSort()
+  const { isFunMode } = useFunMode()
 
   const setSpeedSlow = () => {
     setAnimationSpeedMultiplier(ANIMATION_SPEED.SLOW)
@@ -125,6 +127,7 @@ export function GulagSortVisualizer() {
           <div className={styles.placeholder}>Enter numbers and click "Start" to begin</div>
         ) : (
           <div className={styles.display}>
+            {isFunMode && <p className={styles.sentCount}>{sentToGulag} sent to the gulag</p>}
             <div className={styles.animationContainer}>
               {gulags.map((gulag, gulagIdx) => (
                 <div key={gulagIdx} className={styles.gulagRow}>

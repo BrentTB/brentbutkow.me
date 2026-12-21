@@ -19,6 +19,7 @@ import {
   zzzFrame,
   zzzWave,
   type Frame,
+  toggleSteps,
 } from './favicon-timeline'
 
 const texts = (frames: { frame: Frame }[]) => frames.map(({ frame }) => frame.text)
@@ -152,5 +153,27 @@ describe('static icon files', () => {
   it('are generated from the home page path', () => {
     const script = readFileSync('scripts/generate-favicons.mjs', 'utf8')
     expect(script).toContain(`const FRAME = { text: '${HOME_TAB_ICON}' }`)
+  })
+})
+
+describe('toggleSteps — the mode-flip switch', () => {
+  const knobs = (on: boolean) =>
+    compile(toggleSteps(on, HOME_TAB_ICON), HOME_TAB_ICON)
+      .keyframes.map(({ frame }) => frame.toggle?.knob)
+      .filter((knob) => knob !== undefined)
+
+  it('slides the knob right when turning on and left when turning off', () => {
+    const on = knobs(true)
+    expect(on[0]).toBe(0)
+    expect(on[on.length - 1]).toBe(1)
+    expect([...on].sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual(on)
+    const off = knobs(false)
+    expect(off[0]).toBe(1)
+    expect(off[off.length - 1]).toBe(0)
+    expect([...off].sort((a, b) => (b ?? 0) - (a ?? 0))).toEqual(off)
+  })
+
+  it('ends back on the path', () => {
+    expect(compile(toggleSteps(true, HOME_TAB_ICON), HOME_TAB_ICON).end).toBe(HOME_TAB_ICON)
   })
 })

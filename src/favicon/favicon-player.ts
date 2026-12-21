@@ -10,6 +10,7 @@ import {
   idleWeight,
   navigateSteps,
   returnSteps,
+  toggleSteps,
   zzzFrame,
   ZZZ_FRAME_MS,
   type Frame,
@@ -64,6 +65,12 @@ export class FaviconPlayer {
       return
     }
     this.play(compile(navigateSteps(path), this.shown, this.minFrameMs), now)
+  }
+
+  /** Plays the mode switch flipping on or off, then returns to the path. */
+  flip(on: boolean, now: number) {
+    if (!this.motion || this.awaySince !== null) return
+    this.play(compile(toggleSteps(on, this.path), this.shown, this.minFrameMs), now)
   }
 
   hide(now: number) {

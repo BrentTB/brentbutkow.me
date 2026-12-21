@@ -54,3 +54,123 @@
     margin-bottom: 2px;
   }
 }
+
+// Fun mode: the title types itself out behind a gold prompt. The caret rides on whichever character
+// was typed last, then stays blinking after the final one.
+$type-step: 55ms;
+$type-start: 180ms;
+
+@mixin caret {
+  content: '';
+  position: absolute;
+  top: 0.22em;
+  left: calc(100% + 0.08em);
+  width: 0.45em;
+  height: 0.82em;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.typed {
+  white-space: pre-wrap;
+}
+
+.prompt {
+  position: relative;
+  margin-right: 0.35em;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.7em;
+  font-weight: 500;
+  vertical-align: 0.12em;
+
+  // Holds the caret until the first character lands.
+  &::after {
+    @include caret;
+    top: 0.08em;
+    left: calc(100% + 0.5em);
+    width: 0.64em;
+    height: 1.17em;
+    opacity: 1;
+    animation: caretOff 1ms linear forwards;
+    animation-delay: $type-start;
+  }
+}
+
+.char {
+  position: relative;
+  animation: typeIn 1ms linear both;
+  animation-delay: calc(var(--i) * #{$type-step} + #{$type-start});
+
+  // On when this character lands, off when the next one does.
+  &::after {
+    @include caret;
+    animation:
+      caretOn 1ms linear both,
+      caretOff 1ms linear forwards;
+    animation-delay:
+      calc(var(--i) * #{$type-step} + #{$type-start}),
+      calc((var(--i) + 1) * #{$type-step} + #{$type-start});
+  }
+}
+
+.lastChar::after {
+  animation: caretBlink 1.1s steps(1) infinite;
+  animation-delay: calc(var(--i) * #{$type-step} + #{$type-start});
+}
+
+@keyframes typeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes caretOn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes caretOff {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes caretBlink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char,
+  .prompt::after {
+    animation: none;
+  }
+
+  .prompt::after {
+    opacity: 0;
+  }
+
+  .char::after {
+    animation: none;
+  }
+
+  .lastChar::after {
+    opacity: 1;
+    animation: none;
+  }
+}

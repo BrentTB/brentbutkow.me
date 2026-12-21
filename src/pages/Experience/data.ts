@@ -11,6 +11,8 @@ export const experience: Experience[] = [
       'Combine technical delivery with customer-facing responsibilities, including sales meetings, product demonstrations, requirements gathering, and solution design',
     ],
     skills: ['Supabase', 'React', 'TypeScript', 'CI/CD', 'Security', 'Vercel'],
+    funNote:
+      'I write the code, then sit in the sales meetings complimenting our amazing and awe-inspiring developers.',
   },
   {
     role: 'Software Engineer',
@@ -21,6 +23,7 @@ export const experience: Experience[] = [
       'Joined Entelect as a Software Engineer through their Graduate Program, starting out on AWS cloud infrastructure and DevOps before shifting into full-stack web development later on',
     ],
     skills: ['AWS', 'Terraform', 'Jenkins', 'React', 'TypeScript', 'IaC'],
+    funNote: 'Went from writing infrastructure to writing websites, so now I can break both.',
 
     experienceProjects: [
       {
@@ -41,6 +44,8 @@ export const experience: Experience[] = [
           'Agile',
           'Coding Best Practices',
         ],
+        funNote:
+          '10 weeks of hard work building a comic book site, only to forget to add a way to track orders. Comic books are hard.',
       },
       {
         company: 'Working/Consulting for Reinsurance Group of America (RGA)',
@@ -52,6 +57,8 @@ export const experience: Experience[] = [
           'Worked on developing a website used by insurance agencies to request reinsurance quotes from RGA, in React, TS and Node.js',
         ],
         skills: ['AWS', 'Terraform', 'Jenkins', 'React', 'TypeScript', 'Node.js', 'IaC', 'Groovy'],
+        funNote:
+          'Admittedly, some of those cost cuts were just turning off things nobody was using. But no one ever has to know. Unless they read this, I guess.',
       },
       {
         company: 'Entelect Tech Accelerator',
@@ -61,6 +68,8 @@ export const experience: Experience[] = [
           'Worked on creating StarWright, a browser-based roguelike game, played as a spaceship',
         ],
         skills: ['ECS', 'TypeScript', 'WebGL', 'Firebase', 'Rive'],
+        funNote:
+          "We got to build this on company time, so technically I'm a paid game developer now!",
       },
     ],
   },
@@ -75,6 +84,7 @@ export const experience: Experience[] = [
       'Added an in-office calendar so teammates can see who plans to be onsite on specific days',
     ],
     skills: ['JavaScript', 'WebSocket', 'Express.js', 'Azure AD', 'Prisma', 'Railway'],
+    funNote: 'Built a doorbell. A virtual one, but still, a doorbell.',
   },
   {
     role: 'Data Engineering Intern',
@@ -86,6 +96,8 @@ export const experience: Experience[] = [
       'Delivered dashboards and reporting for strategic and operational decision-making',
     ],
     skills: ['DBT', 'AWS DMS', 'AWS Lambda', 'Amazon Redshift', 'Amazon QuickSight'],
+    funNote:
+      'I got my graphs put on an office TV, which is a very big deal in the world of data engineering, apparently.',
   },
   {
     role: 'Software Engineering Intern',
@@ -97,5 +109,6 @@ export const experience: Experience[] = [
       'Used NLP to answer common employee questions from internal databases, and answer employee-specific queries',
     ],
     skills: ['Microsoft Azure', 'Python', 'Microsoft Bot Framework', 'Microsoft LUIS'],
+    funNote: 'Built a chatbot in 2021, which means ChatGPT basically copied me...',
   },
 ]

@@ -24,6 +24,7 @@ import { estimateAsciiPdf, Estimate, PDF_MAX_FRAMES } from './export/pdf-estimat
 import { renderGrid } from './renderer/render-grid'
 import { drawSampleScene } from './sample-image'
 import { downloadBlob } from '../../components/utils/download'
+import { VisitorAchievement, unlock } from '../../achievements/visitor-achievements'
 
 type SourceElement = HTMLImageElement | HTMLVideoElement
 
@@ -443,7 +444,9 @@ export function useAsciiArt(
     const display = canvasRef.current
     if (!display) return
     display.toBlob((blob) => {
-      if (blob) downloadBlob(blob, 'ascii-art.png')
+      if (!blob) return
+      downloadBlob(blob, 'ascii-art.png')
+      unlock(VisitorAchievement.exportedAscii)
     }, 'image/png')
   }, [canvasRef])
 
@@ -453,6 +456,7 @@ export function useAsciiArt(
     if (!grid || !navigator.clipboard?.writeText) return false
     try {
       await navigator.clipboard.writeText(gridToText(grid))
+      unlock(VisitorAchievement.exportedAscii)
       return true
     } catch {
       return false
@@ -464,6 +468,7 @@ export function useAsciiArt(
     const grid = lastGridRef.current
     if (!grid) return
     downloadBlob(new Blob([gridToText(grid)], { type: 'text/plain' }), 'ascii-art.txt')
+    unlock(VisitorAchievement.exportedAscii)
   }, [])
 
   // Renders the whole video to a self-playing ASCII PDF. Seeks through the clip
@@ -520,6 +525,7 @@ export function useAsciiArt(
           fps: extracted.fps,
         })
         downloadBlob(pdf, 'ascii-art.pdf')
+        unlock(VisitorAchievement.exportedAscii)
       }
 
       // Export scrubbed the clip; restore the viewer's position and playback.
@@ -588,6 +594,7 @@ export function useAsciiArt(
         new Blob(chunks, { type: recorder.mimeType || 'video/webm' }),
         'ascii-video.webm'
       )
+      unlock(VisitorAchievement.exportedAscii)
       setIsRecording(false)
     }
     recorderRef.current = recorder

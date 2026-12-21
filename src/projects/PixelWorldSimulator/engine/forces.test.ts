@@ -224,12 +224,25 @@ describe('detonate', () => {
     expect(grid.temperature[second]).toBeGreaterThanOrEqual(explodes?.at ?? Infinity)
   })
 
+  it('counts each charge that goes off, for the page to notice', () => {
+    const grid = createGrid(41, 41)
+    const charge = cellIndex(grid, 20, 20)
+    placeMaterial(grid, charge, MaterialId.tnt)
+    expect(grid.detonations).toBe(0)
+
+    detonate(grid, charge, 20, 20)
+
+    expect(grid.detonations).toBe(1)
+  })
+
   it('ignores a cell with no charge in it', () => {
     const grid = createGrid(21, 21)
     const cell = cellIndex(grid, 10, 10)
     placeMaterial(grid, cell, MaterialId.stone)
 
     detonate(grid, cell, 10, 10)
+
+    expect(grid.detonations).toBe(0)
 
     expect(grid.material[cell]).toBe(MaterialId.stone)
     expect(grid.velocity.size).toBe(0)

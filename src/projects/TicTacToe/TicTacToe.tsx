@@ -66,6 +66,7 @@ import { Board } from './components/Board/Board'
 import { LayerRail } from './components/LayerRail/LayerRail'
 import { PlayerSetup } from './components/PlayerSetup/PlayerSetup'
 import styles from './TicTacToe.module.scss'
+import { useBeatComputerTrophy } from '../../achievements/useBeatComputerTrophy'
 
 /** Below this there is no hover, so the zoom hint has to name the gesture that exists. */
 const TOUCH_QUERY = '(hover: none)'
@@ -176,6 +177,7 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
     canUndo,
     canRedo,
   } = useGame(computer)
+  useBeatComputerTrophy(computer, win?.player ?? null)
   const camera = useCamera(mode)
 
   const isOnline = gameMode === GameMode.online

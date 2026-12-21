@@ -1,5 +1,6 @@
-import { ReactNode, useState, useEffect } from 'react'
+import { ReactNode, useState, useEffect, useRef } from 'react'
 import { FunModeContext } from './useFunMode'
+import { VisitorAchievement, recordToggle, unlock } from '../achievements/visitor-achievements'
 import { disableFunMode, enableFunMode, isFunModeEnabled } from '../modes/fun-mode'
 
 type FunModeProviderProps = {
@@ -8,12 +9,19 @@ type FunModeProviderProps = {
 
 export function FunModeProvider({ children }: FunModeProviderProps) {
   const [isFunMode, setIsFunMode] = useState(() => isFunModeEnabled())
+  const firstMode = useRef(isFunMode)
 
   useEffect(() => {
     if (isFunMode) {
       enableFunMode()
+      unlock(VisitorAchievement.journeyBegins)
     } else {
       disableFunMode()
+    }
+    // Every change after mount is a flip; StrictMode's double effect run is not.
+    if (isFunMode !== firstMode.current) {
+      firstMode.current = isFunMode
+      recordToggle()
     }
   }, [isFunMode])
 

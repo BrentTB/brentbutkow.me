@@ -13,8 +13,11 @@ import {
   IDLE_ANIMATIONS,
   IDLE_REST_MS,
   idleSteps,
+  toggleSteps,
 } from './favicon-timeline'
 import { useAnimatedFavicon } from './useAnimatedFavicon'
+import { FunModeProvider } from '../contexts/FunModeProvider'
+import { useFunMode } from '../contexts/useFunMode'
 import type { Frame } from './favicon-timeline'
 
 // jsdom has no canvas: the renderer records the frame, and toDataURL hands it back as the "image".
@@ -52,13 +55,18 @@ function setReducedMotion(reduce: boolean) {
   })) as unknown as typeof window.matchMedia
 }
 
+let setFunMode: (on: boolean) => void = () => {}
+
 function renderFavicon(path: string = routePaths.home) {
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
+      <FunModeProvider>{children}</FunModeProvider>
+    </MemoryRouter>
   )
   return renderHook(
     () => {
       useAnimatedFavicon()
+      setFunMode = useFunMode().setIsFunMode
       return useNavigate()
     },
     { wrapper }
@@ -104,6 +112,30 @@ describe('useAnimatedFavicon', () => {
     vi.useRealTimers()
     vi.restoreAllMocks()
     document.head.querySelectorAll('link[rel="icon"]').forEach((link) => link.remove())
+  })
+
+  it('plays the switch flipping on, then types the path back, when Fun mode turns on', () => {
+    renderFavicon()
+    expect(lastDrawn).toBeNull()
+    const { keyframes } = compile(toggleSteps(true, HOME_TAB_ICON), HOME_TAB_ICON)
+    const lastSwitch = keyframes.map(({ frame }) => Boolean(frame.toggle)).lastIndexOf(true)
+    const untilLastSwitch = keyframes.slice(0, lastSwitch).reduce((sum, { ms }) => sum + ms, 0)
+    const total = keyframes.reduce((sum, { ms }) => sum + ms, 0)
+
+    act(() => setFunMode(true))
+    advance(untilLastSwitch)
+    expect(lastDrawn?.toggle?.knob).toBe(1)
+    advance(total - untilLastSwitch)
+    expect(lastDrawn?.toggle).toBeUndefined()
+    expect(hrefs()).toEqual(STATIC_HREFS)
+  })
+
+  it('plays nothing for a mode flip under reduced motion', () => {
+    setReducedMotion(true)
+    renderFavicon()
+    act(() => setFunMode(true))
+    advance(1000)
+    expect(lastDrawn).toBeNull()
   })
 
   it('keeps the static icon files on the home page at rest', () => {

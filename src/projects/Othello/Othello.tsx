@@ -64,6 +64,7 @@ import { stageCopy } from '../../components/gameStage/stage-copy'
 import { Board } from './components/Board/Board'
 import { ScoreMeter } from './components/ScoreMeter/ScoreMeter'
 import styles from './Othello.module.scss'
+import { useBeatComputerTrophy } from '../../achievements/useBeatComputerTrophy'
 
 /** The board sizes the room-settings dialog offers, each as its cell count and label. */
 const BOARD_SIZE_OPTIONS = BOARD_SIZES.map((size) => ({
@@ -180,6 +181,7 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
     canUndo,
     canRedo,
   } = useGame(boardSize, computer, Player.dark)
+  useBeatComputerTrophy(computer, outcome?.winner ?? null)
 
   const isOnline = gameMode === GameMode.online
 

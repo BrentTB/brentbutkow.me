@@ -9,6 +9,7 @@ interface SafeLinkProps {
   internal?: boolean
   /** Download the target (with this filename) instead of navigating — same-origin files only. */
   download?: string
+  onClick?: () => void
   children?: ReactNode
 }
 
@@ -19,11 +20,12 @@ export const SafeLink = ({
   href,
   internal,
   download,
+  onClick,
   children,
 }: SafeLinkProps) => {
   if (internal) {
     return (
-      <Link to={href || ''} className={className}>
+      <Link to={href || ''} className={className} onClick={onClick}>
         {children}
       </Link>
     )
@@ -33,6 +35,7 @@ export const SafeLink = ({
       className={className}
       href={href}
       download={download}
+      onClick={onClick}
       // A download shouldn't also spawn a blank tab; navigation links keep the new-tab default.
       target={target || (download ? undefined : '_blank')}
       rel={rel || 'noopener noreferrer'}

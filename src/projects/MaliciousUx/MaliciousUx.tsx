@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { PageHeader } from '../../components/PageFormatting/PageHeader'
 import { PageLayout } from '../../components/PageFormatting/PageLayout'
 import { useFunMode } from '../../contexts/useFunMode'
@@ -6,6 +7,8 @@ import { pageCopy, wingCopy } from './data'
 import { exhibits, exhibitsInWing } from './exhibits/registry'
 import { Wing } from './malicious-ux.types'
 import styles from './MaliciousUx.module.scss'
+import { useSeenOnce } from '../../components/utils/useSeenOnce'
+import { VisitorAchievement, unlock } from '../../achievements/visitor-achievements'
 
 // The one place wing order is written down; the floor plan and the sections both walk this.
 const wings = Object.values(Wing)
@@ -14,6 +17,12 @@ const wingAnchor = (wing: Wing) => `wing-${wing}`
 
 export function MaliciousUx() {
   const { isFunMode } = useFunMode()
+  // Scrolling all the way to the closing note counts as making it out.
+  const closingRef = useRef<HTMLElement>(null)
+  const escaped = useSeenOnce(closingRef, true)
+  useEffect(() => {
+    if (escaped) unlock(VisitorAchievement.escapedMaliciousUx)
+  }, [escaped])
 
   return (
     <PageLayout>
@@ -70,7 +79,7 @@ export function MaliciousUx() {
         </section>
       ))}
 
-      <section className={styles.closing}>
+      <section className={styles.closing} ref={closingRef}>
         <h2 className={styles.closingTitle}>{pageCopy.closingTitle}</h2>
         <p className={styles.closingBody}>{pageCopy.closing}</p>
       </section>

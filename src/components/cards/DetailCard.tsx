@@ -1,7 +1,13 @@
-import { useState, ReactNode } from 'react'
+import { CSSProperties, useRef, useState, ReactNode } from 'react'
 import styles from './DetailCard.module.scss'
 import { SafeLink } from '../utils/SafeLink'
 import { getLinkArrow } from '../utils/link-arrow'
+import { useFunMode } from '../../contexts/useFunMode'
+import { useSeenOnce } from '../utils/useSeenOnce'
+import { lootTierFor, lootTierLabel } from './loot-tiers'
+import { FunNote } from './FunNote'
+import type { Award } from '../../data/data.types'
+import { TrophyIcon } from '../icons/TrophyIcon'
 
 type DetailCardProps = {
   title: string
@@ -9,7 +15,10 @@ type DetailCardProps = {
   subtitleLink?: string
   period: string
   descriptions: string[]
-  pills?: string[]
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
+  /** Skills (plain strings) drop in as loot in Fun mode; awards unlock as their medal. */
+  pills?: (string | Award)[]
   /** How many pills to show before collapsing; if undefined, all pills are shown. */
   pillsLimit?: number
   className?: string
@@ -24,6 +33,7 @@ export function DetailCard({
   subtitleLink,
   period,
   descriptions,
+  funNote,
   pills,
   pillsLimit,
   className = '',
@@ -31,12 +41,29 @@ export function DetailCard({
   children,
 }: DetailCardProps) {
   const [expanded, setExpanded] = useState(false)
+  const { isFunMode } = useFunMode()
+  // In Fun mode the pills wait hidden, then drop in (as loot or unlocks) once the row scrolls into view.
+  const pillsRef = useRef<HTMLUListElement | null>(null)
+  const dropped = useSeenOnce(pillsRef, isFunMode)
 
   const isCollapsible = !!pills && pillsLimit !== undefined && pills.length > pillsLimit + 1
   const visiblePills =
     pills && isCollapsible && !expanded ? pills.slice(0, pillsLimit) : (pills ?? [])
 
   const toggle = () => setExpanded((prev) => !prev)
+
+  // Pills revealed by "+N" start their own drop sequence instead of queueing behind the ones
+  // already on screen.
+  const dropOrder = (index: number) =>
+    expanded && pillsLimit !== undefined && index >= pillsLimit ? index - pillsLimit : index
+
+  const funPill = (pill: string | Award): { className: string; title?: string } | null => {
+    if (!isFunMode) return null
+    if (typeof pill !== 'string')
+      return { className: `${styles.achievement} ${styles[pill.medal]}` }
+    const tier = lootTierFor(pill)
+    return { className: styles[tier], title: lootTierLabel(tier) }
+  }
 
   const cardClass = [styles.card, nested ? styles.nested : '', className].filter(Boolean).join(' ')
 
@@ -69,13 +96,32 @@ export function DetailCard({
             </p>
           ))}
 
+        <FunNote note={funNote} />
+
         {pills && pills.length > 0 && (
-          <ul className={styles.pills}>
-            {visiblePills.map((pill) => (
-              <li key={pill} className={styles.pill}>
-                {pill}
-              </li>
-            ))}
+          <ul
+            ref={pillsRef}
+            className={
+              isFunMode
+                ? `${styles.pills} ${dropped ? styles.lootDrop : styles.lootWaiting}`
+                : styles.pills
+            }
+          >
+            {visiblePills.map((pill, index) => {
+              const label = typeof pill === 'string' ? pill : pill.label
+              const fun = funPill(pill)
+              return (
+                <li
+                  key={label}
+                  className={fun ? `${styles.pill} ${fun.className}` : styles.pill}
+                  title={fun?.title}
+                  style={fun ? ({ '--drop': dropOrder(index) } as CSSProperties) : undefined}
+                >
+                  {fun && typeof pill !== 'string' && <TrophyIcon className={styles.trophy} />}
+                  {label}
+                </li>
+              )
+            })}
             {isCollapsible && (
               <li>
                 <button

@@ -5,6 +5,7 @@ import { FunModeProvider } from '../../contexts/FunModeProvider'
 import { RecallRadar } from './RecallRadar'
 import { countryTabLabels } from './data'
 import { emptyFacets } from './test-fixtures'
+import { getProgress, VisitorAchievement } from '../../achievements/visitor-achievements'
 
 const stats = {
   total: 42,
@@ -357,5 +358,37 @@ describe('RecallRadar page', () => {
     scrollSpy.mockClear() // ignore any scroll from the tab switch; assert only the pager's
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
     expect(scrollSpy).toHaveBeenCalled()
+  })
+})
+
+describe('RecallRadar page — name and shame trophy', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+
+  const renderAt = (path: string) =>
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <FunModeProvider>
+          <RecallRadar />
+        </FunModeProvider>
+      </MemoryRouter>
+    )
+
+  it('unlocks when recalls are filtered by company', async () => {
+    stubApi()
+    renderAt('/?view=recalls&company=Globex%20Foods')
+    await waitFor(() =>
+      expect(getProgress().unlocked).toContain(VisitorAchievement.searchedCompany)
+    )
+  })
+
+  it('stays locked without a company filter', async () => {
+    stubApi()
+    renderAt('/?view=recalls')
+    await screen.findAllByText(/Acme Foods/)
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.searchedCompany)
   })
 })

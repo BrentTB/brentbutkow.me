@@ -28,6 +28,8 @@ type ExperienceProject = {
   period: string
   description: string[]
   skills: string[]
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
 }
 
 export type Experience = {
@@ -38,6 +40,8 @@ export type Experience = {
   description?: string[]
   skills?: string[]
   experienceProjects?: ExperienceProject[]
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
 }
 
 export type ContactPlatform = {
@@ -47,13 +51,24 @@ export type ContactPlatform = {
   logoPath: string
 }
 
+/** How an achievement shows up in Fun mode: the medal it unlocks as. */
+export const Medal = { gold: 'gold', silver: 'silver' } as const
+export type Medal = (typeof Medal)[keyof typeof Medal]
+
+export type Award = {
+  label: string
+  medal: Medal
+}
+
 export type Education = {
   institution: string
   degree: string
   period: string
   description: string[]
   link?: string
-  achievements?: string[]
+  achievements?: Award[]
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
 }
 
 export type FunItem = {
@@ -65,6 +80,8 @@ export type FunItem = {
   hub?: string
   link?: string
   image?: string
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
 }
 
 export type Achievement = {

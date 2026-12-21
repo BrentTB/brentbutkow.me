@@ -1,4 +1,4 @@
-const FUN_MODE_CLASS = 'fun-mode'
+export const FUN_MODE_CLASS = 'fun-mode'
 
 export const isFunModeEnabled = () => {
   // Prerender runs in Node, whose own localStorage global warns on access — check for a browser first.

@@ -18,6 +18,7 @@ export function FunCard({ item }: FunCardProps) {
       label={item.label}
       title={item.title}
       description={item.description}
+      funNote={item.funNote}
       href={item.link ? `${prefix}${item.link}` : undefined}
       internal={!external}
       hub={item.hub}

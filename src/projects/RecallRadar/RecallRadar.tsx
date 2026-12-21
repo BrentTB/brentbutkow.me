@@ -76,6 +76,7 @@ import { useFacets } from './useFacets'
 import { useStickyHeader } from '../../components/navbar/useStickyHeader'
 import { useMediaQuery } from '../../components/utils/useMediaQuery'
 import styles from './RecallRadar.module.scss'
+import { VisitorAchievement, unlock } from '../../achievements/visitor-achievements'
 
 const EMPTY_FILTERS: RecallFilterValues = {
   category: '',
@@ -201,6 +202,10 @@ export function RecallRadar() {
     until: isIsoDate(values.until) ? values.until : '',
   }
   const debouncedSearch = useDebouncedValue(filters.search, 500)
+
+  useEffect(() => {
+    if (filters.company) unlock(VisitorAchievement.searchedCompany)
+  }, [filters.company])
   // Any non-default filter narrows the set — the cue to offer a jump to the scoped recall list.
   const hasActiveFilters = Object.values(filters).some(Boolean)
 

@@ -13,6 +13,7 @@ export function ExperienceCard({
   description,
   skills,
   experienceProjects,
+  funNote,
 }: Experience) {
   const [showProjects, setShowProjects] = useState(false)
   const hasProjects = experienceProjects && experienceProjects.length > 0
@@ -25,6 +26,7 @@ export function ExperienceCard({
         subtitleLink={companyLink}
         period={period}
         descriptions={description ?? []}
+        funNote={funNote}
         pills={skills}
         pillsLimit={PILLS_TO_SHOW}
       >
@@ -52,6 +54,7 @@ export function ExperienceCard({
                 subtitle=""
                 period={project.period}
                 descriptions={project.description}
+                funNote={project.funNote}
                 pills={project.skills}
                 pillsLimit={PILLS_TO_SHOW}
                 nested

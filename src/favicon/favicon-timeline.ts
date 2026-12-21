@@ -27,6 +27,9 @@ export const IDLE_REST_MS = 8000
 /** Pause before the path types back in after the visitor returns to the tab. */
 const RETURN_PAUSE_MS = 250
 
+/** A toggle switch drawn in place of text: `knob` runs 0 (off, left) to 1 (on, right). */
+type Toggle = { knob: number }
+
 /** The RGB-split glitch at one moment: `t` runs 0→1 over the glitch, `amp` fades it out near the end. */
 type Glitch = { t: number; seed: number; amp: number }
 
@@ -40,6 +43,7 @@ export type Frame = {
   cursor?: boolean
   yoffs?: readonly number[]
   glitch?: Glitch
+  toggle?: Toggle
 }
 
 export type Keyframe = { frame: Frame; ms: number }
@@ -59,6 +63,11 @@ const show = (text: string, ms: number, yoffs?: readonly number[]): Step => ({
 })
 const shows = (texts: readonly string[], ms: number): Step[] => texts.map((text) => show(text, ms))
 const glitch = (): Step => ({ kind: StepKind.glitch })
+const toggle = (knob: number, ms: number): Step => ({
+  kind: StepKind.show,
+  frame: { text: '', toggle: { knob } },
+  ms,
+})
 const times = (steps: Step[], n: number): Step[] => Array.from({ length: n }, () => steps).flat()
 
 /**
@@ -216,6 +225,25 @@ export function idleSteps(animation: IdleAnimation, path: string): Step[] {
 
 export function navigateSteps(path: string): Step[] {
   return [typeTo(path)]
+}
+
+/** Knob positions between the two ends as the switch slides. */
+const TOGGLE_SLIDE = [0.35, 0.7]
+
+/**
+ * The Professional/Fun flip: the path clears, a switch appears in its old position and slides to the
+ * new one, then the path types back in.
+ */
+export function toggleSteps(on: boolean, path: string): Step[] {
+  const at = (knob: number) => (on ? knob : 1 - knob)
+  return [
+    typeTo(''),
+    toggle(at(0), 300),
+    ...TOGGLE_SLIDE.map((knob) => toggle(at(knob), 120)),
+    toggle(at(1), 900),
+    show('', 150),
+    typeTo(path),
+  ]
 }
 
 export function returnSteps(path: string): Step[] {
