@@ -1,22 +1,25 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
+import { FunModeProvider } from '../../contexts/FunModeProvider'
 import { LabelledRow } from './LabelledRow'
 
 afterEach(cleanup)
 
 const renderRow = (props: Partial<Parameters<typeof LabelledRow>[0]> = {}) =>
   render(
-    <MemoryRouter>
-      <LabelledRow
-        label="Dashboard"
-        title="Recall Radar"
-        description="A live food-recall dashboard"
-        href="/projects/recall-radar"
-        internal
-        {...props}
-      />
-    </MemoryRouter>
+    <FunModeProvider>
+      <MemoryRouter>
+        <LabelledRow
+          label="Dashboard"
+          title="Recall Radar"
+          description="A live food-recall dashboard"
+          href="/projects/recall-radar"
+          internal
+          {...props}
+        />
+      </MemoryRouter>
+    </FunModeProvider>
   )
 
 describe('LabelledRow', () => {

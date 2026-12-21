@@ -5,6 +5,7 @@ import { getLinkArrow } from '../utils/link-arrow'
 import { useFunMode } from '../../contexts/useFunMode'
 import { useSeenOnce } from '../utils/useSeenOnce'
 import { lootTierFor, lootTierLabel } from './loot-tiers'
+import { FunNote } from './FunNote'
 import type { Award } from '../../data/data.types'
 
 type DetailCardProps = {
@@ -13,6 +14,8 @@ type DetailCardProps = {
   subtitleLink?: string
   period: string
   descriptions: string[]
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
   /** Skills (plain strings) drop in as loot in Fun mode; awards unlock as their medal. */
   pills?: (string | Award)[]
   /** How many pills to show before collapsing; if undefined, all pills are shown. */
@@ -29,6 +32,7 @@ export function DetailCard({
   subtitleLink,
   period,
   descriptions,
+  funNote,
   pills,
   pillsLimit,
   className = '',
@@ -90,6 +94,8 @@ export function DetailCard({
               {description}
             </p>
           ))}
+
+        <FunNote note={funNote} />
 
         {pills && pills.length > 0 && (
           <ul

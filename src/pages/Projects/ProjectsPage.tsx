@@ -15,6 +15,7 @@ export function ProjectsPage() {
             label={project.label}
             title={project.name}
             description={project.blurb}
+            funNote={project.funNote}
             href={project.href}
             internal={!project.external}
           />

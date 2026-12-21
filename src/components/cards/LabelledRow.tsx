@@ -1,4 +1,5 @@
 import { ArticleOrLinkCard } from './ArticleOrLinkCard'
+import { FunNote } from './FunNote'
 import styles from './LabelledRow.module.scss'
 
 type LabelledRowProps = {
@@ -6,13 +7,23 @@ type LabelledRowProps = {
   label: string
   title: string
   description: string
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
   href?: string
   internal?: boolean
   /** A count for a row that opens onto its own list, e.g. `4 games`. Renders the row emphasised. */
   hub?: string
 }
 
-export function LabelledRow({ label, title, description, href, internal, hub }: LabelledRowProps) {
+export function LabelledRow({
+  label,
+  title,
+  description,
+  funNote,
+  href,
+  internal,
+  hub,
+}: LabelledRowProps) {
   return (
     <ArticleOrLinkCard href={href} internal={internal}>
       <div className={hub ? `${styles.row} ${styles.hubRow}` : styles.row}>
@@ -23,6 +34,7 @@ export function LabelledRow({ label, title, description, href, internal, hub }: 
             {hub && <span className={styles.hubCount}>{hub}</span>}
           </h3>
           <p className={styles.description}>{description}</p>
+          <FunNote note={funNote} />
         </div>
       </div>
     </ArticleOrLinkCard>

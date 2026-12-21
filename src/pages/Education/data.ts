@@ -17,6 +17,7 @@ export const education: Education[] = [
     degree: 'Bachelor of Science in Information Engineering - BSc (Eng)',
     period: '2021 - 2024',
     link: 'https://www.wits.ac.za/course-finder/undergraduate/ebe/information-engineering/',
+    funNote: "Four years, many nightmares, and more all-nighters than I'd like to admit.",
     description: [
       'Bachelor and Honours in Information Engineering with a focus on Computer Science',
       'Includes modules on Data Structures and Algorithms, Machine Learning, Software Engineering, Cybersecurity, Signals and Systems, and more',
@@ -37,6 +38,8 @@ export const education: Education[] = [
     degree: 'IEB National Senior Certificate (NSC)',
     period: '2016 - 2020',
     link: 'https://kingdavid.org.za/high-school-victory-park/',
+    funNote:
+      'Took AP Maths as an extra subject for fun, which says a lot about what I think fun is.',
     description: [
       'Completed high school, taking AP Mathematics as an additional subject, and Information Technology (IT), Geography, and Afrikaans as electives',
       'Achieved distinctions in all of my subjects',

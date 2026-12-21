@@ -1,0 +1,15 @@
+// Styled like a code comment in an editor: grey italic mono, so it stays apart from the gold chips.
+// `pretty` wrapping keeps a lone word from dropping onto its own line.
+.note {
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.slashes {
+  opacity: 0.6;
+}

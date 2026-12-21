@@ -28,6 +28,8 @@ type ExperienceProject = {
   period: string
   description: string[]
   skills: string[]
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
 }
 
 export type Experience = {
@@ -38,6 +40,8 @@ export type Experience = {
   description?: string[]
   skills?: string[]
   experienceProjects?: ExperienceProject[]
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
 }
 
 export type ContactPlatform = {
@@ -63,6 +67,8 @@ export type Education = {
   description: string[]
   link?: string
   achievements?: Award[]
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
 }
 
 export type FunItem = {
@@ -74,6 +80,8 @@ export type FunItem = {
   hub?: string
   link?: string
   image?: string
+  /** A Fun-mode aside shown under the real copy. */
+  funNote?: string
 }
 
 export type Achievement = {
