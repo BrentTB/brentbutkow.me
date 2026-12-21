@@ -3,21 +3,24 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { FunModeProvider } from '../../contexts/FunModeProvider'
 import { FUN_MODE_CLASS } from '../../modes/fun-mode'
 import { DetailCard } from './DetailCard'
-import { PillKind } from './pill-kind'
+import { Medal, type Award } from '../../data/data.types'
 
 const PILLS = ['TypeScript', 'React', 'AWS', 'Terraform', 'Python', 'SQL']
 const LIMIT = 3
+const AWARDS: Award[] = [
+  { label: 'Top of the class', medal: Medal.gold },
+  { label: 'Runner-up prize', medal: Medal.silver },
+]
 
-const renderCard = (pillKind?: PillKind) =>
+const renderCard = (pills: (string | Award)[] = PILLS) =>
   render(
     <FunModeProvider>
       <DetailCard
-        pillKind={pillKind}
         title="Role"
         subtitle="Company"
         period="2025"
         descriptions={[]}
-        pills={PILLS}
+        pills={pills}
         pillsLimit={LIMIT}
       />
     </FunModeProvider>
@@ -50,16 +53,21 @@ describe('DetailCard loot pills', () => {
     expect(pill.querySelector('svg')).toBeNull()
   })
 
-  it('shows achievements as trophy unlocks with no loot tier', () => {
-    renderCard(PillKind.achievement)
-    const pill = screen.getByText('TypeScript')
-    expect(pill.title).toBe('')
-    expect(pill.querySelector('svg')).not.toBeNull()
+  it('unlocks each award as the medal its data declares, with a trophy and no loot tier', () => {
+    renderCard(AWARDS)
+    for (const { label, medal } of AWARDS) {
+      const pill = screen.getByText(label)
+      expect(pill.className).toContain(medal)
+      expect(pill.title).toBe('')
+      expect(pill.querySelector('svg')).not.toBeNull()
+    }
   })
 
-  it('keeps achievements plain in Professional mode', () => {
+  it('keeps awards plain in Professional mode', () => {
     localStorage.clear()
-    renderCard(PillKind.achievement)
-    expect(screen.getByText('TypeScript').querySelector('svg')).toBeNull()
+    renderCard(AWARDS)
+    const pill = screen.getByText(AWARDS[0].label)
+    expect(pill.querySelector('svg')).toBeNull()
+    expect(pill.className).not.toContain(AWARDS[0].medal)
   })
 })

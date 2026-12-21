@@ -47,13 +47,22 @@ export type ContactPlatform = {
   logoPath: string
 }
 
+/** How an achievement shows up in Fun mode: the medal it unlocks as. */
+export const Medal = { gold: 'gold', silver: 'silver' } as const
+export type Medal = (typeof Medal)[keyof typeof Medal]
+
+export type Award = {
+  label: string
+  medal: Medal
+}
+
 export type Education = {
   institution: string
   degree: string
   period: string
   description: string[]
   link?: string
-  achievements?: string[]
+  achievements?: Award[]
 }
 
 export type FunItem = {

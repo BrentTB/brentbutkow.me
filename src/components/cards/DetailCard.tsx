@@ -5,7 +5,7 @@ import { getLinkArrow } from '../utils/link-arrow'
 import { useFunMode } from '../../contexts/useFunMode'
 import { useSeenOnce } from '../utils/useSeenOnce'
 import { lootTierFor, lootTierLabel } from './loot-tiers'
-import { PillKind } from './pill-kind'
+import type { Award } from '../../data/data.types'
 
 type DetailCardProps = {
   title: string
@@ -13,11 +13,10 @@ type DetailCardProps = {
   subtitleLink?: string
   period: string
   descriptions: string[]
-  pills?: string[]
+  /** Skills (plain strings) drop in as loot in Fun mode; awards unlock as their medal. */
+  pills?: (string | Award)[]
   /** How many pills to show before collapsing; if undefined, all pills are shown. */
   pillsLimit?: number
-  /** Skills drop in as loot in Fun mode; achievements unlock with a trophy. Defaults to skills. */
-  pillKind?: PillKind
   className?: string
   /** Renders as a sub-item (no top divider, tighter spacing) — used for nested projects. */
   nested?: boolean
@@ -32,7 +31,6 @@ export function DetailCard({
   descriptions,
   pills,
   pillsLimit,
-  pillKind = PillKind.skill,
   className = '',
   nested = false,
   children,
@@ -54,9 +52,10 @@ export function DetailCard({
   const dropOrder = (index: number) =>
     expanded && pillsLimit !== undefined && index >= pillsLimit ? index - pillsLimit : index
 
-  const funPill = (pill: string): { className: string; title?: string } | null => {
+  const funPill = (pill: string | Award): { className: string; title?: string } | null => {
     if (!isFunMode) return null
-    if (pillKind === PillKind.achievement) return { className: styles.achievement }
+    if (typeof pill !== 'string')
+      return { className: `${styles.achievement} ${styles[pill.medal]}` }
     const tier = lootTierFor(pill)
     return { className: styles[tier], title: lootTierLabel(tier) }
   }
@@ -102,16 +101,17 @@ export function DetailCard({
             }
           >
             {visiblePills.map((pill, index) => {
+              const label = typeof pill === 'string' ? pill : pill.label
               const fun = funPill(pill)
               return (
                 <li
-                  key={pill}
+                  key={label}
                   className={fun ? `${styles.pill} ${fun.className}` : styles.pill}
                   title={fun?.title}
                   style={fun ? ({ '--drop': dropOrder(index) } as CSSProperties) : undefined}
                 >
-                  {fun && pillKind === PillKind.achievement && <TrophyIcon />}
-                  {pill}
+                  {fun && typeof pill !== 'string' && <TrophyIcon />}
+                  {label}
                 </li>
               )
             })}

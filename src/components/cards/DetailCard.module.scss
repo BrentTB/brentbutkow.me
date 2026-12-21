@@ -180,14 +180,25 @@ $drop-ease: cubic-bezier(0.3, 1.5, 0.5, 1);
   animation-delay: calc(var(--drop, 0) * #{$drop-step}), 1.2s;
 }
 
-// Fun mode on achievements: a gold badge with a trophy that pops in, flashing a ring as it unlocks.
+// Fun mode on achievements: a badge in its medal's metal, with a trophy, that pops in and flashes a
+// ring as it unlocks.
 .achievement {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent);
-  border-color: rgba(var(--accent-rgb), 0.45);
-  background: rgba(var(--accent-rgb), 0.06);
+  color: var(--medal);
+  border-color: rgba(var(--medal-rgb), 0.45);
+  background: rgba(var(--medal-rgb), 0.06);
+}
+
+.gold {
+  --medal: var(--accent);
+  --medal-rgb: var(--accent-rgb);
+}
+
+.silver {
+  --medal: #cfd6e0; // silver medal, cooler and brighter than any site grey
+  --medal-rgb: 207, 214, 224;
 }
 
 .trophy {
@@ -204,7 +215,7 @@ $drop-ease: cubic-bezier(0.3, 1.5, 0.5, 1);
     content: '';
     position: absolute;
     inset: -1px;
-    border: 2px solid var(--accent);
+    border: 2px solid var(--medal);
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
