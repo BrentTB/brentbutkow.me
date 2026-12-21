@@ -124,6 +124,8 @@ export function Board({
   return (
     <div
       className={styles.stage}
+      // Fun mode's glyph field dims behind the board so the pieces stay easy to read.
+      data-glyph-shield=""
       ref={stageRef}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

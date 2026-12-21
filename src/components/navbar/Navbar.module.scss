@@ -49,8 +49,8 @@
   }
 }
 
-// Fun mode: lighter, blue-tinted bar so it sits in the water rather than reading
-// as a near-black slab against the light-blue background.
+// Fun mode: translucent glass bar, so the glyph field blurs through it rather than it
+// reading as a solid slab over the animated background.
 :global(html.fun-mode) .navbar::before {
   background: var(--fun-surface);
 }

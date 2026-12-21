@@ -393,7 +393,7 @@
   color: var(--chan);
 }
 
-// Fun mode: the ink surfaces read as stark black over the water — swap to glass.
+// Fun mode: the ink surfaces read as solid slabs over the glyph field — swap to glass.
 :global(html.fun-mode) .pixel,
 :global(html.fun-mode) .message,
 :global(html.fun-mode) .originalTag {

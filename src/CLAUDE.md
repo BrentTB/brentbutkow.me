@@ -7,10 +7,10 @@ Architecture, routing, folder conventions, and the Fun toggle. See [root CLAUDE.
 Entry: [main.tsx](main.tsx) → [App.tsx](App.tsx). `App` wires the shell:
 
 ```
-BrowserRouter → FunModeProvider → [shell: WaterRippleLayer + Navbar + Router] + Footer + analytics
+BrowserRouter → FunModeProvider → [shell: FunBackground + Navbar + Router] + Footer + analytics
 ```
 
-Footer sits outside the `.shell` div (so it isn't painted over by the fixed water canvas) but inside
+Footer sits outside the `.shell` div (so it isn't painted over by the fixed background canvas) but inside
 both providers — it reads `useFunMode` and `useLocation` for its fun-mode page-swap sign-off.
 
 - **Routing is centralized + data-driven.** [routes.config.tsx](routes/routes.config.tsx) exports
@@ -71,7 +71,7 @@ The site's personality — treat it as first-class.
 When adding anything, ask "how should this behave in each mode?" Three patterns:
 
 1. **Conditional render** — gate playful content with `isFunMode` (jokes in [HomePage.tsx](pages/home/HomePage.tsx),
-   WaterRipple background, the `onlyShowInFunMode` flag).
+   GlyphField background, the `onlyShowInFunMode` flag).
 2. **Swapped copy** — formal vs fun string picked by mode (`subtitle` vs `subtitleFun` in [home/data.ts](pages/home/data.ts)).
 3. **CSS reactions** — `:global(html.fun-mode) & { ... }` inside a module for Fun-only animation/glow.
 
