@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { routePaths } from '../../routes/routes.paths'
 import { useFunMode } from '../../contexts/useFunMode'
 import { useVisitorAchievements } from '../../achievements/useVisitorAchievements'
 import { markAnnounced, VisitorAchievement } from '../../achievements/visitor-achievements'
@@ -11,7 +13,8 @@ export const TOAST_EXIT_MS = 300
 
 /**
  * Fun mode's "achievement unlocked" toast. Shows each unannounced unlock in turn, including ones
- * earned in Professional mode, and marks it announced once it has left the screen.
+ * earned in Professional mode, and marks it announced once it has left the screen. Clicking it opens
+ * the Achievements page and dismisses it.
  */
 export function AchievementToast() {
   const { isFunMode } = useFunMode()
@@ -35,7 +38,12 @@ export function AchievementToast() {
   return (
     <div className={styles.region} role="status">
       {current && (
-        <div key={current} className={`${styles.toast} ${leaving ? styles.leaving : ''}`}>
+        <Link
+          key={current}
+          to={routePaths.achievements}
+          className={`${styles.toast} ${leaving ? styles.leaving : ''}`}
+          onClick={() => markAnnounced(current)}
+        >
           <span className={styles.badge}>
             <TrophyIcon className={styles.icon} />
           </span>
@@ -43,7 +51,7 @@ export function AchievementToast() {
             <span className={styles.kicker}>Achievement unlocked</span>
             <span className={styles.title}>{visitorAchievementCopy[current].title}</span>
           </span>
-        </div>
+        </Link>
       )}
     </div>
   )

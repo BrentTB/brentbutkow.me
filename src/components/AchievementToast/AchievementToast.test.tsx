@@ -1,4 +1,6 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
+import { routePaths } from '../../routes/routes.paths'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FunModeProvider } from '../../contexts/FunModeProvider'
 import { FUN_MODE_CLASS } from '../../modes/fun-mode'
@@ -7,11 +9,18 @@ import { getProgress, unlock, VisitorAchievement } from '../../achievements/visi
 import { AchievementToast, TOAST_EXIT_MS, TOAST_VISIBLE_MS } from './AchievementToast'
 import styles from './AchievementToast.module.scss'
 
+function LocationProbe() {
+  return <span data-testid="path">{useLocation().pathname}</span>
+}
+
 const renderToast = () =>
   render(
-    <FunModeProvider>
-      <AchievementToast />
-    </FunModeProvider>
+    <MemoryRouter initialEntries={[routePaths.home]}>
+      <FunModeProvider>
+        <AchievementToast />
+        <LocationProbe />
+      </FunModeProvider>
+    </MemoryRouter>
   )
 
 describe('AchievementToast', () => {
@@ -39,6 +48,16 @@ describe('AchievementToast', () => {
     expect(screen.getByRole('status').firstElementChild?.className).not.toContain(styles.leaving)
 
     act(() => vi.advanceTimersByTime(TOAST_VISIBLE_MS + TOAST_EXIT_MS))
+    expect(getProgress().unannounced).toEqual([])
+    expect(screen.getByRole('status').textContent).toBe('')
+  })
+
+  it('opens the Achievements page and dismisses itself when clicked', () => {
+    localStorage.setItem(FUN_MODE_CLASS, 'true')
+    unlock(VisitorAchievement.usedTerminal)
+    renderToast()
+    fireEvent.click(screen.getByRole('link'))
+    expect(screen.getByTestId('path').textContent).toBe(routePaths.achievements)
     expect(getProgress().unannounced).toEqual([])
     expect(screen.getByRole('status').textContent).toBe('')
   })

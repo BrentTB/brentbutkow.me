@@ -95,6 +95,9 @@
 
 .link {
   position: relative;
+  // inline-block in both modes: Fun mode's dock magnify needs it for transforms, and an inline link
+  // sits on a different baseline, which would nudge the labels when the mode flips.
+  display: inline-block;
   padding: 8px 0;
   font-family: var(--font-mono);
   font-size: 0.82rem;
@@ -114,10 +117,8 @@
 
 /* Fun-mode dock magnify: useDockMagnify sets --dock-scale per link from the pointer's distance.
    The transition eases every change, so an item grows and shrinks gradually with no instant snap.
-   inline-block is load-bearing: transforms are ignored on non-replaced inline elements, and the
-   NavLink anchor is inline by default. */
+   It relies on .link being inline-block: transforms are ignored on non-replaced inline elements. */
 :global(html.fun-mode) .link {
-  display: inline-block;
   transform: scale(var(--dock-scale, 1));
   transform-origin: bottom center;
   transition:
@@ -378,6 +379,12 @@
     padding: 12px 0;
   }
 
+  /* Stacked links can't push each other sideways, so the hidden label gives up its width and the
+     visible one centres like the rest. */
+  .labelSwap > [aria-hidden='true'] {
+    display: none;
+  }
+
   /* Dock magnify is a horizontal-nav, fine-pointer feature — off in the mobile menu. */
   :global(html.fun-mode) .link {
     transform: none;
@@ -397,9 +404,10 @@
   }
 }
 
+// Left-aligned so the selection marker stays right against whichever label shows.
 .labelSwap {
   display: inline-grid;
-  justify-items: center;
+  justify-items: start;
 
   > * {
     grid-area: 1 / 1;
