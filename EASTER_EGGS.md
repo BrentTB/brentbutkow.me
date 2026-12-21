@@ -20,7 +20,6 @@ completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/term
 | `sudo make-me-a-sandwich`                  | "Okay." Any other `sudo` gets the sudoers warning                                                     |
 | `fun`                                      | Flips the Professional/Fun toggle                                                                     |
 | `rm -rf /` (also `.`, `*`, `~`, `./*` …)   | Fake delete, then lands on the 404 page at `/dev/null`                                                |
-| `404`                                      | Straight to the 404 page                                                                              |
 | `ls -a` / `tree -a`                        | Shows the hidden `.404/` folder and the dotfiles below                                                |
 | `cd .404`                                  | Walks into the 404 page                                                                               |
 | `cat .the-game`                            | "You just lost the game."                                                                             |

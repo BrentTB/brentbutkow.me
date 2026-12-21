@@ -27,7 +27,6 @@ import { STEAM_LOCOMOTIVE, cowsay } from './ascii'
 //   sudo make-me-a-sandwich       "Okay." — the punchline; any other sudo gets the sudoers warning
 //   fun                           flips the Fun-mode toggle
 //   rm -rf / (or . ./* * ~ …)     fake delete, then lands on the 404 page
-//   404                           jumps straight to the 404 page (no delete theatrics, no delay)
 //   ls -a / tree -a               reveal the hidden entries: the dotfiles below + the '.404/' folder
 //   cd .404                       enter the hidden folder (its real dotted name) — trips to the 404 page
 //   cat .the-game                 "You just lost the game."
@@ -132,7 +131,6 @@ const TerminalCommand = {
   fullscreen: 'fullscreen',
   cmatrix: 'cmatrix',
   matrix: 'matrix',
-  notFound: '404',
 } as const
 type TerminalCommand = (typeof TerminalCommand)[keyof typeof TerminalCommand]
 
@@ -214,18 +212,18 @@ const EYEBROW_FILE = '.eyebrow'
 const hiddenFiles = [EYEBROW_FILE, RICKROLL_FILE, HIDDEN_FILE]
 
 // The hidden folder: unlike the dotfiles you `cat`, this is a place you can enter — `cd .404` walks
-// through it to the not-found page (the same page the bare `404` command jumps to).
+// through it to the not-found page.
 const HIDDEN_DIR = '.404'
 
 // `rm -rf /` lands on the 404 page — any unknown path hits the catch-all route. The path is where
 // everything you deleted went, so the 404's `cd dev/null` line reads as the punchline.
 const RM_CRASH_PATH = '/dev/null'
 
-// The `404` command jumps straight to the not-found page (no fake-delete theatrics, no delay).
+// `cd .404` jumps straight to the not-found page (no fake-delete theatrics, no delay).
 const NOT_FOUND_PATH = '/404'
 
-// Path commands (ls/cd/cat/tree) reach the hidden folder only by its real, dotted name. Dotless
-// '404' is just the standalone command, not a folder any path arg can point at.
+// Path commands (ls/cd/cat/tree) reach the hidden folder only by its real, dotted name; a dotless
+// '404' points at nothing.
 const isNotFoundDir = (pathArg: string): boolean => pathArg === HIDDEN_DIR
 
 const HELP_LINES = [
@@ -356,7 +354,7 @@ function changePage(pathArg: string | undefined): TerminalResult {
   if (pathArg === '-') {
     return { output: [], action: { type: TerminalActionType.back } }
   }
-  // Entering the hidden folder walks you to the 404 page, same as the bare `404` command.
+  // Entering the hidden folder walks you to the 404 page.
   if (isNotFoundDir(pathArg)) {
     return { output: [], action: { type: TerminalActionType.navigate, path: NOT_FOUND_PATH } }
   }
@@ -545,9 +543,6 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
     case TerminalCommand.cmatrix:
     case TerminalCommand.matrix:
       return { output: [], action: { type: TerminalActionType.matrix } }
-    case TerminalCommand.notFound:
-      // Straight to the 404 page — empty output so run() navigates immediately, no delay.
-      return { output: [], action: { type: TerminalActionType.navigate, path: NOT_FOUND_PATH } }
     case TerminalCommand.try:
       // Pays off the input placeholder — typing `try 'help'` literally instead of `help`.
       if (args.join(' ').replace(/['"]/g, '') === 'help') {
