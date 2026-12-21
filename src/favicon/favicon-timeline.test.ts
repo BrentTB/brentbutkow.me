@@ -55,6 +55,20 @@ describe('compile', () => {
     expect(end).toBe('~gs')
   })
 
+  it('shows the cursor on every typed frame except a full row, where it would be clipped', () => {
+    const { keyframes } = compile(navigateSteps('~gs'), '~bb')
+    expect(keyframes.map(({ frame }) => frame.cursor)).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+    ])
+    const short = compile(navigateSteps(':('), '')
+    expect(short.keyframes.at(-1)?.frame.cursor).toBe(true)
+  })
+
   it('holds each typed frame long enough for Firefox to show it', () => {
     const { keyframes } = compile(navigateSteps('~gs'), '~bb')
     for (const { ms } of keyframes) expect(ms).toBeGreaterThan(FIREFOX_ICON_DELAY_MS)
@@ -103,14 +117,14 @@ describe('compile', () => {
 })
 
 describe('zzz', () => {
-  it('with three heights, reproduces the 9-frame wave it was designed from', () => {
-    expect(zzzWave(3)).toEqual(['0--', '10-', '210', '121', '012', '101', '210', '-21', '--2'])
+  it('with three heights, wraps the 9-frame wave it was designed from into a 7-frame loop', () => {
+    expect(zzzWave(3)).toEqual(['021', '102', '210', '121', '012', '101', '210'])
   })
 
-  it('with four heights, is the approved 12-frame loop', () => {
+  it('with four heights, is the approved 10-frame loop, a new z entering as the last one leaves', () => {
     expect(zzzWave(4)).toEqual([
-      '0--',
-      '10-',
+      '032',
+      '103',
       '210',
       '321',
       '232',
@@ -119,16 +133,15 @@ describe('zzz', () => {
       '101',
       '210',
       '321',
-      '-32',
-      '--3',
     ])
   })
 
-  it('shows one frame per second, looping, with a z only in occupied slots', () => {
+  it('shows one frame per second, looping, with three z’s in every frame', () => {
     const loop = zzzWave(4).length
     expect(zzzFrame(0)).toEqual(zzzFrame(loop * ZZZ_FRAME_MS))
-    expect(zzzFrame(0).text.trim()).toBe('z')
-    expect(zzzFrame(2 * ZZZ_FRAME_MS).text).toBe('zzz')
+    for (let f = 0; f < loop; f++) {
+      expect(zzzFrame(f * ZZZ_FRAME_MS).text).toBe('z'.repeat(TAB_ICON_SLOTS))
+    }
     // Frame 4 is '321': the left z at the bottom, the right z near the top.
     const [left, , right] = zzzFrame(3 * ZZZ_FRAME_MS).yoffs ?? []
     expect(left).toBeGreaterThan(right)

@@ -79,7 +79,9 @@ export function compile(
         keyframes.push({ frame: { text: current.slice(0, n), cursor: true }, ms: charMs })
       }
       for (let n = 1; n <= step.to.length; n++) {
-        keyframes.push({ frame: { text: step.to.slice(0, n), cursor: true }, ms: charMs })
+        // A full row leaves no slot for the cursor, which would only show as a clipped dot.
+        const cursor = n < TAB_ICON_SLOTS
+        keyframes.push({ frame: { text: step.to.slice(0, n), cursor }, ms: charMs })
       }
       current = step.to
     } else if (step.kind === StepKind.show) {
@@ -221,18 +223,17 @@ export function returnSteps(path: string): Step[] {
 }
 
 /**
- * The away-from-tab loop: each z enters at the top, goes down, up and down again, then leaves, and each
- * slot starts one frame after the slot to its left. Height levels run 0 (top) to `levels - 1`.
- * Returned as one string per frame, a digit per slot or `-` for an empty slot.
+ * The away-from-tab loop: each z enters at the top, goes down, up and down again, then leaves as the
+ * next z enters, so every slot always holds a z. Each slot runs one frame behind the slot to its left.
+ * Height levels run 0 (top) to `levels - 1`. Returned as one string per frame, a digit per slot.
  */
 export function zzzWave(levels: number): string[] {
   const down = Array.from({ length: levels }, (_, i) => i)
   const path = [...down, ...down.slice(0, -1).reverse(), ...down.slice(1)]
-  return Array.from({ length: path.length + TAB_ICON_SLOTS - 1 }, (_, f) =>
-    Array.from({ length: TAB_ICON_SLOTS }, (_, slot) => {
-      const i = f - slot
-      return i >= 0 && i < path.length ? String(path[i]) : '-'
-    }).join('')
+  return path.map((_, f) =>
+    Array.from({ length: TAB_ICON_SLOTS }, (_, slot) =>
+      String(path[(f - slot + path.length) % path.length])
+    ).join('')
   )
 }
 
@@ -245,10 +246,9 @@ const ZZZ_SPREAD = 0.66
 /** The away frame for a tab that has been hidden for `awayMs`. */
 export function zzzFrame(awayMs: number): Frame {
   const code = ZZZ_FRAMES[Math.floor(awayMs / ZZZ_FRAME_MS) % ZZZ_FRAMES.length]
-  const slots = [...code]
   return {
-    text: slots.map((s) => (s === '-' ? ' ' : 'z')).join(''),
-    yoffs: slots.map((s) => (s === '-' ? 0 : (Number(s) / (ZZZ_LEVELS - 1) - 0.5) * ZZZ_SPREAD)),
+    text: 'z'.repeat(TAB_ICON_SLOTS),
+    yoffs: [...code].map((s) => (Number(s) / (ZZZ_LEVELS - 1) - 0.5) * ZZZ_SPREAD),
   }
 }
 
