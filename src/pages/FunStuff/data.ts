@@ -44,7 +44,7 @@ export const funStuff: FunItem[] = [
     description:
       'A collection of deliberately hostile interface design, with buttons that run away from your cursor, a setting that switches itself back on when you look away, and a form that quietly eats what you typed',
     link: funStuffSubRoutes.maliciousUx,
-    funNote: "I love showing these things, just please don't use this as design inspiration...",
+    funNote: "I love collecting these, just please don't use this as design inspiration...",
   },
   {
     title: 'Gulag Sort',

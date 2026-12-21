@@ -45,7 +45,7 @@ export const experience: Experience[] = [
           'Coding Best Practices',
         ],
         funNote:
-          '10 weeks of hard work building a comic book site, only to be thwarted by forgetting to add a way to track orders. Comic books are hard.',
+          '10 weeks of hard work building a comic book site, only to forget to add a way to track orders. Comic books are hard.',
       },
       {
         company: 'Working/Consulting for Reinsurance Group of America (RGA)',
@@ -58,7 +58,7 @@ export const experience: Experience[] = [
         ],
         skills: ['AWS', 'Terraform', 'Jenkins', 'React', 'TypeScript', 'Node.js', 'IaC', 'Groovy'],
         funNote:
-          "I mean some of those cloud cost cuts were just turning off things that weren't being used, but hey, no one ever has to know. Unless they read this, I guess.",
+          'Admittedly, some of those cost cuts were just turning off things nobody was using. But no one ever has to know. Unless they read this, I guess.',
       },
       {
         company: 'Entelect Tech Accelerator',
