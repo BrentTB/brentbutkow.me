@@ -1,7 +1,10 @@
-import { useState, ReactNode } from 'react'
+import { CSSProperties, useRef, useState, ReactNode } from 'react'
 import styles from './DetailCard.module.scss'
 import { SafeLink } from '../utils/SafeLink'
 import { getLinkArrow } from '../utils/link-arrow'
+import { useFunMode } from '../../contexts/useFunMode'
+import { useSeenOnce } from '../utils/useSeenOnce'
+import { lootTierFor, lootTierLabel } from './loot-tiers'
 
 type DetailCardProps = {
   title: string
@@ -31,12 +34,21 @@ export function DetailCard({
   children,
 }: DetailCardProps) {
   const [expanded, setExpanded] = useState(false)
+  const { isFunMode } = useFunMode()
+  // In Fun mode the pills wait off-screen, then drop in like loot once the row scrolls into view.
+  const pillsRef = useRef<HTMLUListElement | null>(null)
+  const dropped = useSeenOnce(pillsRef, isFunMode)
 
   const isCollapsible = !!pills && pillsLimit !== undefined && pills.length > pillsLimit + 1
   const visiblePills =
     pills && isCollapsible && !expanded ? pills.slice(0, pillsLimit) : (pills ?? [])
 
   const toggle = () => setExpanded((prev) => !prev)
+
+  // Pills revealed by "+N" start their own drop sequence instead of queueing behind the ones
+  // already on screen.
+  const dropOrder = (index: number) =>
+    expanded && pillsLimit !== undefined && index >= pillsLimit ? index - pillsLimit : index
 
   const cardClass = [styles.card, nested ? styles.nested : '', className].filter(Boolean).join(' ')
 
@@ -70,12 +82,27 @@ export function DetailCard({
           ))}
 
         {pills && pills.length > 0 && (
-          <ul className={styles.pills}>
-            {visiblePills.map((pill) => (
-              <li key={pill} className={styles.pill}>
-                {pill}
-              </li>
-            ))}
+          <ul
+            ref={pillsRef}
+            className={
+              isFunMode
+                ? `${styles.pills} ${dropped ? styles.lootDrop : styles.lootWaiting}`
+                : styles.pills
+            }
+          >
+            {visiblePills.map((pill, index) => {
+              const tier = isFunMode ? lootTierFor(pill) : null
+              return (
+                <li
+                  key={pill}
+                  className={tier ? `${styles.pill} ${styles[tier]}` : styles.pill}
+                  title={tier ? lootTierLabel(tier) : undefined}
+                  style={tier ? ({ '--drop': dropOrder(index) } as CSSProperties) : undefined}
+                >
+                  {pill}
+                </li>
+              )
+            })}
             {isCollapsible && (
               <li>
                 <button

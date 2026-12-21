@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { FunModeProvider } from '../../contexts/FunModeProvider'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { RecallDetail } from './RecallDetail'
 import type { Recall } from './recall.types'
@@ -52,11 +53,13 @@ const mockRes = (body: unknown) => ({ ok: true, status: 200, json: async () => b
 
 const renderAt = (path: string) =>
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/projects/recall-radar/:source/:recallNumber" element={<RecallDetail />} />
-      </Routes>
-    </MemoryRouter>
+    <FunModeProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/projects/recall-radar/:source/:recallNumber" element={<RecallDetail />} />
+        </Routes>
+      </MemoryRouter>
+    </FunModeProvider>
   )
 
 describe('RecallDetail page', () => {
