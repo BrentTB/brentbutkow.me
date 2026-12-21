@@ -8,6 +8,7 @@ import { saveRoomSession } from '../../multiplayer/room-session'
 import { Othello } from './Othello'
 import {
   BOARD_SIZE_LABELS,
+  DEFAULT_PLAYERS,
   DIFFICULTY_BLURBS,
   MODE_LABELS,
   YOU_PLAY_LABELS,
@@ -15,7 +16,7 @@ import {
 } from './data'
 import { stageCopy } from '../../components/gameStage/stage-copy'
 import { OTHELLO_GAME_ID } from './online'
-import { BoardSize, Difficulty, FlipSpeed, GameMode, Starter } from './othello.types'
+import { BoardSize, Difficulty, FlipSpeed, GameMode, Player, Starter } from './othello.types'
 import { FLIP_TIMING } from './components/Board/flip-timing'
 
 /** Longer than any one capture's cascade at either speed on an 8×8 board. */
@@ -272,6 +273,42 @@ describe('Othello — local play', () => {
 
     act(() => vi.advanceTimersByTime(flipCascadeMsCap))
     expect(playable()).toHaveLength(legal().length)
+  })
+})
+
+describe('Othello — swapping seats', () => {
+  const seats = () => [...document.querySelectorAll('[data-side]')] as HTMLElement[]
+
+  it('moves your name to the other colour, so you go second, on a fresh board', () => {
+    renderGame()
+    openSettings()
+    fireEvent.change(screen.getByLabelText(gameCopy.nameLabel('Dark')), {
+      target: { value: 'Ada' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: gameCopy.cellLegalLabel(3, 4, 'Ada') }))
+
+    fireEvent.click(screen.getByRole('button', { name: stageCopy.swapSeats }))
+
+    const [dark, light] = seats()
+    expect(dark.textContent).toContain(DEFAULT_PLAYERS[Player.dark].name)
+    expect(light.textContent).toContain('Ada')
+    expect(screen.getByText(gameCopy.turn(DEFAULT_PLAYERS[Player.dark].name))).toBeTruthy()
+  })
+
+  it('hands the computer the opening move and dark', () => {
+    renderGame()
+    openSettings()
+    fireEvent.click(screen.getByRole('radio', { name: MODE_LABELS[GameMode.onePlayer] }))
+
+    fireEvent.click(screen.getByRole('button', { name: stageCopy.swapSeats }))
+
+    expect(seats()[0].textContent).toContain(gameCopy.computerName)
+    expect(seats()[1].textContent).toContain(DEFAULT_PLAYERS[Player.light].name)
+    expect(
+      screen
+        .getByRole('radio', { name: YOU_PLAY_LABELS[Starter.computer] })
+        .getAttribute('aria-checked')
+    ).toBe('true')
   })
 })
 

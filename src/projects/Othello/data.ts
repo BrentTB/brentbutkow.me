@@ -1,3 +1,4 @@
+import { SeatPair } from '../../components/gameStage/swap-seats'
 import {
   BoardSize,
   Difficulty,
@@ -15,7 +16,7 @@ import { DEFAULT_ONLINE_COPY } from '../../multiplayer/online-copy'
 export const MAX_NAME_LENGTH = 14
 
 /** The two seats, in the order they are shown and played. Dark opens, by convention. */
-export const PLAYER_SLOTS: readonly Player[] = [Player.dark, Player.light]
+export const PLAYER_SLOTS: SeatPair<Player> = [Player.dark, Player.light]
 
 export const DEFAULT_PLAYERS: Record<Player, PlayerProfile> = {
   [Player.dark]: { name: 'Dark' },

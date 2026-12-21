@@ -1,0 +1,95 @@
+# Easter eggs
+
+Private reference: every hidden thing on the site, how to trigger it, and where it lives. Not linked
+from the site. Add a row when you add an egg.
+
+Leaves out the Fun-mode extras you can't miss (glyph field, toggle burst, typed page titles, nav
+magnify).
+
+## Homepage terminal
+
+Open the terminal on the home page (`/` or `~` focuses it). None of these appear in `help` or Tab
+completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/terminal-engine.ts)
+(full index in its header comment).
+
+| Type                                       | What happens                                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `I'm hungry` / `im hungry` / `i am hungry` | "Hi Hungry, I'm Brent." In Fun mode: "Hi Hungry, I'm the terminal!" `I'm Brent` gets "No you're not." |
+| `whoami`                                   | "full-stack engineer", or "full-snack engineer" in Fun mode                                           |
+| `make-me-a-sandwich`                       | "What? Make it yourself." (xkcd 149)                                                                  |
+| `sudo make-me-a-sandwich`                  | "Okay." Any other `sudo` gets the sudoers warning                                                     |
+| `fun`                                      | Flips the Professional/Fun toggle                                                                     |
+| `rm -rf /` (also `.`, `*`, `~`, `./*` …)   | Fake delete, then lands on the 404 page at `/dev/null`                                                |
+| `404`                                      | Straight to the 404 page                                                                              |
+| `ls -a` / `tree -a`                        | Shows the hidden `.404/` folder and the dotfiles below                                                |
+| `cd .404`                                  | Walks into the 404 page                                                                               |
+| `cat .the-game`                            | "You just lost the game."                                                                             |
+| `cat .homework`                            | Rickroll in a new tab                                                                                 |
+| `cat .eyebrow`                             | Explains the line below                                                                               |
+| `echo hello > .eyebrow`                    | The hero eyebrow types "hello" next (once)                                                            |
+| `try 'help'`                               | "real funny." (typing the placeholder literally)                                                      |
+| `sl`                                       | Steam locomotive chugs across the log                                                                 |
+| `cowsay moo`                               | ASCII cow says it                                                                                     |
+| `fullscreen`                               | Terminal grows to fill the screen; Esc shrinks it                                                     |
+| `cmatrix` / `matrix`                       | Fullscreen green glyph rain; any key or click exits                                                   |
+| `cat cv.pdf`                               | Downloads the CV (listed in Tab completion, but not in `help`)                                        |
+| `cd projects/nimble-toolbox.url`           | Projects on their own domain are `.url` link files: `cat` reads, `cd` opens                           |
+
+## Trophies
+
+Earned anywhere, toasts show in Fun mode only, listed on the Achievements page in Fun mode.
+Copy: [achievements/data.ts](src/achievements/data.ts). Ids: [visitor-achievements.ts](src/achievements/visitor-achievements.ts).
+
+| Trophy                  | How                                                      |
+| ----------------------- | -------------------------------------------------------- |
+| The journey begins      | Turn Fun mode on                                         |
+| Tourist                 | Visit every page in the navbar, plus home                |
+| I'm in                  | Run any terminal command                                 |
+| Like the number 404?    | Land on the 404 page                                     |
+| Make up your mind       | Flip the mode toggle 10 times                            |
+| Night owl               | Visit between midnight and 4am local time                |
+| Hire me?                | Download the CV (home, Experience page, or `cat cv.pdf`) |
+| You've got mail         | Send a message from the contact form                     |
+| Smarter than a computer | Beat the computer at Othello or Tic Tac Toe              |
+| Hidden in plain sight   | Hide something in an image (Image Encoder)               |
+| Code breaker            | Decode a secret from an image (Image Encoder)            |
+| Picasso                 | Export from ASCII Art                                    |
+| Someone else's mess     | Load a preset world in Pixel World                       |
+| Kaboom                  | Blow something up in Pixel World                         |
+| Food inspector          | Open a recall in Recall Radar                            |
+| Name and shame          | Search a company in Recall Radar                         |
+| Witness                 | Watch a Gulag Sort run to the end                        |
+| Escape artist           | Scroll to the closing note of Malicious UX               |
+| Completionist           | Every other trophy                                       |
+
+## Favicon
+
+The tab icon is a terminal path. Source: [src/favicon/](src/favicon/).
+
+- **Per-page paths.** Each page has its own (`~bb` home, `~ex` Experience, `~gs` Gulag Sort, `~ot`
+  Othello, `404` on the 404 page…), set by `tabIcon` in [routes.meta.ts](src/routes/routes.meta.ts).
+  It types itself over when you navigate.
+- **Idle animations.** After 8s on a page, a random one plays, then the path types back:
+  glitch (twice as likely), `:( → :)`, `:| → :O`, blinking `o_o`, "Brent Butkow" scrolling past,
+  `>>>` chevrons, a `[|]` spinner ending in `[✓]`, a chomper eating dots, an explosion, a bouncing
+  ball.
+- **zzz.** Switch to another tab and the icon becomes a wave of z's. Come back and the path types
+  back in.
+- **Mode flip.** Flipping Professional/Fun clears the path and slides a little switch across.
+
+## Less obvious Fun-mode extras
+
+- **404 physics sliders.** The 404 page always has particle presets (Normal, Fly away, Bounce
+  forever). In Fun mode it also gets raw Spring and Damping sliders. Easy to miss if you hit a 404
+  in Professional mode. [NotFoundPage.tsx](src/pages/NotFound/NotFoundPage.tsx)
+- **Malicious UX turns hostile.** Same exhibits, harder settings: the fleeing No runs from further
+  away and hops further, dismissed banners come back after 8s instead of 15s, the slow Reject button
+  waits 8s instead of 5s, and the "still there?" nag asks every 9s instead of 20s. `hostilityFor()`
+  in [MaliciousUx/data.ts](src/projects/MaliciousUx/data.ts)
+- **Footer loading line.** Every page change flashes "loading easter eggs…" (or memes, vibes, dad
+  jokes, side quests…) before settling on `[process completed - exit code 0]`.
+  [Footer.tsx](src/components/footer/Footer.tsx)
+- **Fun notes.** Experience, Education, Projects and Fun Stuff rows get a `// comment` aside under the real copy.
+  [FunNote.tsx](src/components/cards/FunNote.tsx)
+- **Extra hero eyebrows.** The home eyebrow cycles through more identities in Fun mode
+  (`eyebrowAlternatesFun` in [Home/data.ts](src/pages/Home/data.ts)).

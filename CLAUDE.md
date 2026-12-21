@@ -9,6 +9,7 @@ playful.
 Before grepping or spawning Explore for "where is X" — check this first:
 
 - [CONCEPTS.md](CONCEPTS.md) — hand-curated concept → entry-point map (Fun toggle, routing, editorial layout, Null Space, etc.).
+- [EASTER_EGGS.md](EASTER_EGGS.md) — private catalogue of every easter egg (terminal, trophies, favicon, hidden Fun extras). Add a row when you add an egg.
 
 Scoped instructions live in nested `CLAUDE.md` files — load on demand when you touch those areas:
 

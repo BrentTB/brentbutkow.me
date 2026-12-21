@@ -10,6 +10,8 @@ export const stageCopy = {
   done: 'Done',
   room: 'Room',
   roomLabel: (code: string | null) => (code === null ? 'Room' : `Room ${code}`),
+  swapSeats: 'Swap seats',
+  swapSeatsHint: 'Swap who goes first. Starts a new game.',
   youTag: 'You',
   computerTag: 'computer',
 

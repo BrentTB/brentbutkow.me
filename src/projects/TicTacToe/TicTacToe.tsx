@@ -50,6 +50,7 @@ import { SeatClock } from '../../multiplayer/SeatClock'
 import { roomStartAction } from '../../multiplayer/room-start'
 import { GameStage } from '../../components/gameStage/GameStage'
 import { Seat, SeatSide } from '../../components/gameStage/Seat'
+import { mapSeats, swapSeats } from '../../components/gameStage/swap-seats'
 import { StageActions } from '../../components/gameStage/StageActions'
 import { FitNote } from '../../components/gameStage/FitNote'
 import { Pills } from '../../components/gameStage/Pills'
@@ -126,6 +127,24 @@ function retitle(
     }
   }
   return next
+}
+
+/**
+ * Trades the profiles between the seats, so the first player goes second in their own name and colour.
+ * A seat's default name ("Player 1") stays with the seat.
+ */
+function swapProfiles(
+  players: Record<Player, PlayerProfile>,
+  computer: Player | null
+): Record<Player, PlayerProfile> {
+  const swapped = swapSeats(players, PLAYER_SLOTS)
+  for (const slot of PLAYER_SLOTS) {
+    const isSeatName = PLAYER_SLOTS.some(
+      (seat) => swapped[slot].name === DEFAULT_PLAYERS[seat].name
+    )
+    if (isSeatName) swapped[slot] = { ...swapped[slot], name: DEFAULT_PLAYERS[slot].name }
+  }
+  return retitle(swapped, computer)
 }
 
 interface TicTacToeProps {
@@ -483,6 +502,14 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
     [gameMode]
   )
 
+  /* A new order is a new game. Against the computer the opening move changes hands with the seats. */
+  const swapSides = useCallback(() => {
+    const nextStarter = starter === Starter.you ? Starter.computer : Starter.you
+    if (gameMode === GameMode.onePlayer) setStarter(nextStarter)
+    setPlayers((current) => swapProfiles(current, computerSeat(gameMode, nextStarter)))
+    handleNewGame()
+  }, [starter, gameMode, handleNewGame])
+
   const recolour = useCallback((slot: Player, rgb: string) => {
     setPlayers((current) => ({ ...current, [slot]: { ...current[slot], rgb } }))
   }, [])
@@ -684,7 +711,8 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
 
       <GameStage
         status={status}
-        seats={PLAYER_SLOTS.map((player, index) => (
+        onSwap={isOnline ? undefined : swapSides}
+        seats={mapSeats(PLAYER_SLOTS, (player, index) => (
           <Seat
             key={player}
             side={index === 0 ? SeatSide.left : SeatSide.right}

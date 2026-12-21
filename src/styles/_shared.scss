@@ -160,45 +160,9 @@ $ease-shoot: cubic-bezier(0.34, 1.56, 0.64, 1);
   flex-direction: column;
   position: relative;
 
-  // Fun mode: animated rainbow glow shadow + gentle float
+  // Fun mode: a gentle float
   :global(html.fun-mode) & {
-    animation:
-      float 4s ease infinite,
-      glow 5s 600ms infinite alternate;
-
-    &::after {
-      content: '';
-      position: absolute;
-      border-radius: inherit;
-      z-index: -1;
-      pointer-events: none;
-      animation: rainbow-shadow 8s ease-in-out infinite;
-    }
-  }
-}
-
-@keyframes glow {
-  50% {
-    box-shadow: 0 0 20px hsl(12, 100%, 60%);
-  }
-}
-
-@keyframes rainbow-shadow {
-  0%,
-  100% {
-    box-shadow: 0 0 16px rgba(5, 3, 135, 0.8);
-  }
-  20% {
-    box-shadow: 0 0 16px rgba(0, 114, 148, 0.8);
-  }
-  40% {
-    box-shadow: 0 0 16px rgba(0, 154, 49, 0.8);
-  }
-  60% {
-    box-shadow: 0 0 16px rgba(214, 61, 0, 0.8);
-  }
-  80% {
-    box-shadow: 0 0 16px rgba(1, 1, 52, 0.8);
+    animation: float 4s ease infinite;
   }
 }
 

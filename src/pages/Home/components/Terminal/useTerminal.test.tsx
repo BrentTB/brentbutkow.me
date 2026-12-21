@@ -8,6 +8,7 @@ import { routePaths } from '../../../../routes/routes.paths'
 import { jokes } from '../../../../data/jokes'
 import { takeQueuedEyebrowText } from '../../eyebrow-queue'
 import { TerminalLineKind, TerminalMode, useTerminal } from './useTerminal'
+import { CV_DOWNLOAD_NAME } from '../../../../data/cv'
 import { getProgress, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -62,11 +63,14 @@ describe('useTerminal', () => {
     expect(getProgress().unlocked).toEqual([VisitorAchievement.usedTerminal])
   })
 
-  it('cat cv.pdf downloads the CV and unlocks the CV trophy', () => {
+  it('cat cv.pdf downloads the CV, under its file name, and unlocks the CV trophy', () => {
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     const { result } = renderTerminal()
     runCommand(result, 'cat cv.pdf')
     expect(clickSpy).toHaveBeenCalled()
+    expect((clickSpy.mock.contexts[0] as HTMLAnchorElement).getAttribute('download')).toBe(
+      CV_DOWNLOAD_NAME
+    )
     expect(getProgress().unlocked).toContain(VisitorAchievement.downloadedCv)
     clickSpy.mockRestore()
   })

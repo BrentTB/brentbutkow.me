@@ -40,6 +40,7 @@ import { STEAM_LOCOMOTIVE, cowsay } from './ascii'
 //   cowsay [text]                 an ASCII cow says [text] (defaults to "moo")
 //   fullscreen                    grows the terminal in place (toggle); Escape shrinks it back
 //   cmatrix / matrix              enters fullscreen + rains green glyphs; any key or click exits
+//   I'm [x] / im [x] / i am [x]   the dad joke: "Hi [X], I'm Brent." (fun mode: "I'm the terminal!")
 // ──────────────────────────────────────────────────────────────────────────────
 
 // The virtual filesystem is the public route tree — one node per page a visitor can browse to.
@@ -186,6 +187,17 @@ const none: TerminalAction = { type: TerminalActionType.none }
 
 // xkcd 149 — the bare request is the setup, sudo is the punchline.
 const SANDWICH_REQUEST = /^make[- ]me[- ]a[- ]sandwich$/
+
+// "I'm hungry" → "Hi Hungry, I'm Brent." Straight and curly apostrophes, or none at all.
+const DAD_INTRO = /^(?:i['’]?m|i am)\s+(.+)$/i
+const DAD_NAME = 'Brent'
+
+function dadGreeting(rawName: string, isFunMode: boolean): string {
+  const name = rawName.replace(/[.!?,]+$/, '').trim()
+  if (name.toLowerCase() === DAD_NAME.toLowerCase()) return `No you're not. I'm ${DAD_NAME}.`
+  const greeted = name.charAt(0).toUpperCase() + name.slice(1)
+  return isFunMode ? `Hi ${greeted}, I'm the terminal!` : `Hi ${greeted}, I'm ${DAD_NAME}.`
+}
 
 const hasFlag = (args: string[], letter: string): boolean =>
   args.some((arg) => /^-[a-zA-Z]+$/.test(arg) && arg.includes(letter))
@@ -445,6 +457,9 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
   if (SANDWICH_REQUEST.test(tokens.join(' '))) {
     return { output: ['What? Make it yourself.'], action: none }
   }
+
+  const dadIntro = DAD_INTRO.exec(rawInput.trim())
+  if (dadIntro) return { output: [dadGreeting(dadIntro[1], ctx.isFunMode)], action: none }
 
   switch (command) {
     case TerminalCommand.help:

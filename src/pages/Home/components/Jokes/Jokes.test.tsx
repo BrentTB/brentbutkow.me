@@ -50,4 +50,16 @@ describe('Jokes', () => {
     expect(shown.querySelectorAll('[data-glyph]').length).toBeGreaterThan(0)
     expect(shown.textContent).toBe(jokeText())
   })
+
+  it('"Another one" slams on every press, restarting mid-slam', () => {
+    renderJokes()
+    const button = screen.getByRole('button', { name: 'Another one' })
+    expect(button.hasAttribute('data-slam')).toBe(false)
+    fireEvent.click(button)
+    const first = button.getAttribute('data-slam')
+    expect(first).not.toBeNull()
+    fireEvent.click(button)
+    expect(button.getAttribute('data-slam')).not.toBe(first)
+    expect(button.getAttribute('data-slam')).not.toBeNull()
+  })
 })

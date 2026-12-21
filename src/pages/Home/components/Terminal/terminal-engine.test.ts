@@ -255,6 +255,22 @@ describe('execute — easter eggs and misc', () => {
     expect(execute('sudo reboot', ctx).output[0]).toMatch(/not in the sudoers file/)
   })
 
+  it("I'm [x] gets the dad joke, whatever the apostrophe", () => {
+    expect(execute("I'm hungry", ctx).output[0]).toBe("Hi Hungry, I'm Brent.")
+    expect(execute('im hungry', ctx).output[0]).toBe("Hi Hungry, I'm Brent.")
+    expect(execute('I’m tired.', ctx).output[0]).toBe("Hi Tired, I'm Brent.")
+    expect(execute('i am  a teapot!', ctx).output[0]).toBe("Hi A teapot, I'm Brent.")
+    expect(execute("I'm hungry", funCtx).output[0]).toBe("Hi Hungry, I'm the terminal!")
+  })
+
+  it("I'm Brent gets corrected", () => {
+    expect(execute("I'm brent", ctx).output[0]).toBe("No you're not. I'm Brent.")
+  })
+
+  it('a bare "im" is not an introduction', () => {
+    expect(execute('im', ctx).output[0]).toContain('command not found')
+  })
+
   it('make-me-a-sandwich without sudo gets the xkcd setup line', () => {
     expect(execute('make-me-a-sandwich', ctx).output[0]).toBe('What? Make it yourself.')
     expect(execute('make me a sandwich', ctx).output[0]).toBe('What? Make it yourself.')
