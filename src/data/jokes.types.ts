@@ -13,8 +13,8 @@ export interface Joke {
 }
 
 export const jokeTypeLabels: Record<JokeTypes, string> = {
-  [JokeTypes.dad]: 'Dad jokes',
-  [JokeTypes.cheesy]: 'Cheesy jokes',
-  [JokeTypes.long]: 'Long jokes',
-  [JokeTypes.chuckNorris]: 'Chuck Norris jokes',
+  [JokeTypes.dad]: 'Dad',
+  [JokeTypes.cheesy]: 'Cheesy',
+  [JokeTypes.long]: 'Long',
+  [JokeTypes.chuckNorris]: 'Chuck Norris',
 }

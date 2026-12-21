@@ -1,10 +1,10 @@
 import { useCallback, useRef, useState } from 'react'
-import { isJokeAllowed, jokes } from '../../data/jokes'
-import { type Joke, JokeTypes } from '../../data/jokes.types'
-import { createShuffledCycle, type ShuffledCycle } from '../../utils/shuffled-cycle'
-import { useFunMode } from '../../contexts/useFunMode'
+import { isJokeAllowed, jokes } from '../../../../data/jokes'
+import { type Joke, JokeTypes } from '../../../../data/jokes.types'
+import { createShuffledCycle, type ShuffledCycle } from '../../../../utils/shuffled-cycle'
+import { useFunMode } from '../../../../contexts/useFunMode'
 
-const ALL_CATEGORY = 'all'
+export const ALL_CATEGORY = 'all'
 export type JokeCategory = JokeTypes | typeof ALL_CATEGORY
 
 const inCategory = (category: JokeCategory) => (joke: Joke) =>
@@ -30,10 +30,18 @@ export function useJokes() {
     () => cycle.current?.next(matcher(ALL_CATEGORY)) ?? null
   )
 
+  const [category, setCategory] = useState<JokeCategory>(ALL_CATEGORY)
+
   const selectCategory = useCallback(
-    (category: JokeCategory) => setCurrentJoke(cycle.current?.next(matcher(category)) ?? null),
+    (next: JokeCategory) => {
+      setCategory(next)
+      setCurrentJoke(cycle.current?.next(matcher(next)) ?? null)
+    },
     [matcher]
   )
 
-  return { currentJoke, selectCategory }
+  // Draws again from the category already selected.
+  const nextJoke = useCallback(() => selectCategory(category), [selectCategory, category])
+
+  return { currentJoke, category, selectCategory, nextJoke }
 }

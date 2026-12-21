@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { ReactNode } from 'react'
-import { jokes } from '../../data/jokes'
-import { JokeTypes } from '../../data/jokes.types'
-import { FunModeContext } from '../../contexts/useFunMode'
-import { useJokes, type JokeCategory } from './useJokes'
+import { jokes } from '../../../../data/jokes'
+import { JokeTypes } from '../../../../data/jokes.types'
+import { FunModeContext } from '../../../../contexts/useFunMode'
+import { ALL_CATEGORY, useJokes, type JokeCategory } from './useJokes'
 
 const wrapperFor =
   (isFunMode: boolean) =>
@@ -26,6 +26,23 @@ describe('useJokes', () => {
     const { result } = renderHook(() => useJokes(), { wrapper: funMode })
     act(() => result.current.selectCategory(JokeTypes.dad))
     expect(result.current.currentJoke?.jokeType).toBe(JokeTypes.dad)
+  })
+
+  it('starts on the all category and tracks the selected one', () => {
+    const { result } = renderHook(() => useJokes(), { wrapper: funMode })
+    expect(result.current.category).toBe(ALL_CATEGORY)
+    act(() => result.current.selectCategory(JokeTypes.cheesy))
+    expect(result.current.category).toBe(JokeTypes.cheesy)
+  })
+
+  it('nextJoke draws a different joke from the selected category', () => {
+    const { result } = renderHook(() => useJokes(), { wrapper: funMode })
+    act(() => result.current.selectCategory(JokeTypes.dad))
+    const first = result.current.currentJoke!.joke
+    act(() => result.current.nextJoke())
+    expect(result.current.category).toBe(JokeTypes.dad)
+    expect(result.current.currentJoke?.jokeType).toBe(JokeTypes.dad)
+    expect(result.current.currentJoke?.joke).not.toBe(first)
   })
 
   it('returns null when the category has no jokes', () => {
