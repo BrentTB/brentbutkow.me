@@ -62,11 +62,12 @@ html {
   box-sizing: border-box;
 }
 
-/* In fun mode the fixed glyph-field canvas sits behind the page — disable overscroll bounce
-   so it can't peek past the header/footer. Professional mode keeps the normal iOS feel. */
+/* In fun mode the fixed glyph-field canvas sits behind the page — disable the vertical overscroll
+   bounce so it can't peek past the header/footer. Vertical only: blocking the horizontal axis also
+   blocks the trackpad's swipe back/forward. Professional mode keeps the normal iOS feel. */
 html.fun-mode,
 html.fun-mode body {
-  overscroll-behavior: none;
+  overscroll-behavior-y: none;
 }
 
 #root {
