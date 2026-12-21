@@ -7,7 +7,7 @@ type VisitorAchievementCopy = {
 
 export const visitorAchievementCopy: Record<VisitorAchievement, VisitorAchievementCopy> = {
   [VisitorAchievement.everyPage]: {
-    title: 'Completionist',
+    title: 'Tourist',
     description: "You've seen every page. Honestly, thank you.",
   },
   [VisitorAchievement.foundTheVoid]: {
@@ -26,6 +26,11 @@ export const visitorAchievementCopy: Record<VisitorAchievement, VisitorAchieveme
     title: 'Smarter than a computer',
     description: "Beat the computer at a game. Was it on easy? I won't ask.",
   },
+  [VisitorAchievement.completionist]: {
+    title: 'Completionist',
+    description:
+      "Every trophy unlocked. You've officially seen more of this site than my family has.",
+  },
 }
 
 /** Display order on the Achievements page. */
@@ -35,4 +40,5 @@ export const VISITOR_ACHIEVEMENT_ORDER: readonly VisitorAchievement[] = [
   VisitorAchievement.foundTheVoid,
   VisitorAchievement.beatComputer,
   VisitorAchievement.indecisive,
+  VisitorAchievement.completionist,
 ]

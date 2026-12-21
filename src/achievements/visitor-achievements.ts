@@ -7,6 +7,7 @@ export const VisitorAchievement = {
   indecisive: 'indecisive',
   usedTerminal: 'usedTerminal',
   beatComputer: 'beatComputer',
+  completionist: 'completionist',
 } as const
 export type VisitorAchievement = (typeof VisitorAchievement)[keyof typeof VisitorAchievement]
 
@@ -111,13 +112,20 @@ function save(progress: VisitorProgress) {
   listeners.forEach((listener) => listener())
 }
 
+/** Every trophy but the one for unlocking all the others. */
+const EARNABLE = Object.values(VisitorAchievement).filter(
+  (id) => id !== VisitorAchievement.completionist
+)
+
 function withUnlock(progress: VisitorProgress, id: VisitorAchievement): VisitorProgress {
   if (progress.unlocked.includes(id)) return progress
-  return {
+  const next = {
     ...progress,
     unlocked: [...progress.unlocked, id],
     unannounced: [...progress.unannounced, id],
   }
+  const allEarned = EARNABLE.every((earnable) => next.unlocked.includes(earnable))
+  return allEarned ? withUnlock(next, VisitorAchievement.completionist) : next
 }
 
 export function unlock(id: VisitorAchievement) {

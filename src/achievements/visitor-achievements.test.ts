@@ -111,3 +111,18 @@ describe('recordToggle', () => {
     expect(getProgress().unlocked).toEqual([VisitorAchievement.indecisive])
   })
 })
+
+describe('completionist', () => {
+  const earnable = Object.values(VisitorAchievement).filter(
+    (id) => id !== VisitorAchievement.completionist
+  )
+
+  it('unlocks, and queues its toast last, once every other trophy is unlocked', () => {
+    earnable.slice(0, -1).forEach(unlock)
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.completionist)
+
+    unlock(earnable[earnable.length - 1])
+    expect(getProgress().unlocked).toContain(VisitorAchievement.completionist)
+    expect(getProgress().unannounced.at(-1)).toBe(VisitorAchievement.completionist)
+  })
+})

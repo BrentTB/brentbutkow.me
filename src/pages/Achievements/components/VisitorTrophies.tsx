@@ -1,13 +1,22 @@
+import { useState } from 'react'
 import { visitorAchievementCopy, VISITOR_ACHIEVEMENT_ORDER } from '../../../achievements/data'
 import { useVisitorAchievements } from '../../../achievements/useVisitorAchievements'
+import { VisitorAchievement } from '../../../achievements/visitor-achievements'
 import { TrophyIcon } from '../../../components/icons/TrophyIcon'
 import pageStyles from '../AchievementsPage.module.scss'
 import styles from './VisitorTrophies.module.scss'
 
-/** Fun mode's trophy shelf for the visitor: what they have unlocked on the site so far. */
+export const LOCKED_HINT = 'Locked'
+
+/**
+ * Fun mode's trophy shelf for the visitor: a grid of badges, compact however many there are. Hovering,
+ * focusing or tapping one shows its description under the grid.
+ */
 export function VisitorTrophies() {
   const { unlocked } = useVisitorAchievements()
+  const [selected, setSelected] = useState<VisitorAchievement | null>(null)
   const total = VISITOR_ACHIEVEMENT_ORDER.length
+  const selectedUnlocked = selected !== null && unlocked.includes(selected)
 
   return (
     <section className={pageStyles.yearGroup} aria-labelledby="visitor-trophies">
@@ -19,23 +28,38 @@ export function VisitorTrophies() {
           {unlocked.length} of {total}
         </p>
       </div>
-      <ul className={styles.list}>
-        {VISITOR_ACHIEVEMENT_ORDER.map((id) => {
-          const isUnlocked = unlocked.includes(id)
-          const copy = visitorAchievementCopy[id]
-          return (
-            <li key={id} className={`${styles.row} ${isUnlocked ? styles.unlocked : ''}`}>
-              <span className={styles.badge}>
-                <TrophyIcon className={styles.icon} />
-              </span>
-              <span>
-                <h3 className={styles.title}>{copy.title}</h3>
-                <p className={styles.description}>{isUnlocked ? copy.description : 'Locked'}</p>
-              </span>
-            </li>
-          )
-        })}
-      </ul>
+      <div>
+        <ul className={styles.grid}>
+          {VISITOR_ACHIEVEMENT_ORDER.map((id) => {
+            const isUnlocked = unlocked.includes(id)
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  className={`${styles.tile} ${isUnlocked ? styles.unlocked : ''}`}
+                  aria-pressed={selected === id}
+                  aria-describedby={selected === id ? 'visitor-trophy-detail' : undefined}
+                  onClick={() => setSelected(id)}
+                  onMouseEnter={() => setSelected(id)}
+                  onFocus={() => setSelected(id)}
+                >
+                  <span className={styles.badge}>
+                    <TrophyIcon className={styles.icon} />
+                  </span>
+                  <span className={styles.title}>{visitorAchievementCopy[id].title}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <p id="visitor-trophy-detail" className={styles.detail} aria-live="polite">
+          {selected === null
+            ? null
+            : selectedUnlocked
+              ? visitorAchievementCopy[selected].description
+              : LOCKED_HINT}
+        </p>
+      </div>
     </section>
   )
 }
