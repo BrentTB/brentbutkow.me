@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
-import { render, fireEvent, act } from '@testing-library/react'
+import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from 'vitest'
+import { render, fireEvent, act, cleanup } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
@@ -11,6 +11,10 @@ import { SHIELD_ATTRIBUTE } from '../../../../components/effects/GlyphField/read
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn()
 })
+
+// Unmount each terminal so its cleanup clears pending timers (the autocomplete cascade) before jsdom
+// is torn down; a timer firing after teardown is an unhandled error that fails the run.
+afterEach(cleanup)
 
 function renderTerminal() {
   return render(
