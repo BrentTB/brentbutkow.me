@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import styles from './NotFoundPage.module.scss'
 import { useFunMode } from '../../contexts/useFunMode'
 import { useParticleField } from './useParticleField'
+import { unlock, VisitorAchievement } from '../../achievements/visitor-achievements'
 
 const DEFAULT_SPRING = 0.1
 const DEFAULT_DAMPING = 0.9
@@ -21,6 +22,7 @@ export function NotFoundPage() {
   const [damping, setDamping] = useState(DEFAULT_DAMPING)
 
   useParticleField(canvasRef, spring, damping)
+  useEffect(() => unlock(VisitorAchievement.foundTheVoid), [])
 
   // The prompt's cwd is home (~), so the attempted page reads as a relative target: /widgets → widgets.
   const attempted = pathname.replace(/^\/+/, '')

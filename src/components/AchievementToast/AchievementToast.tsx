@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react'
+import { useFunMode } from '../../contexts/useFunMode'
+import { useVisitorAchievements } from '../../achievements/useVisitorAchievements'
+import { markAnnounced, VisitorAchievement } from '../../achievements/visitor-achievements'
+import { visitorAchievementCopy } from '../../achievements/data'
+import { TrophyIcon } from '../icons/TrophyIcon'
+import styles from './AchievementToast.module.scss'
+
+export const TOAST_VISIBLE_MS = 4000
+export const TOAST_EXIT_MS = 300
+
+/**
+ * Fun mode's "achievement unlocked" toast. Shows each unannounced unlock in turn, including ones
+ * earned in Professional mode, and marks it announced once it has left the screen.
+ */
+export function AchievementToast() {
+  const { isFunMode } = useFunMode()
+  const { unannounced } = useVisitorAchievements()
+  const current = isFunMode ? unannounced[0] : undefined
+  // Tracked per toast, so the next one in the queue never renders with the last one's exit.
+  const [leavingId, setLeavingId] = useState<VisitorAchievement | null>(null)
+  const leaving = current !== undefined && leavingId === current
+
+  useEffect(() => {
+    if (!current) return
+    const leave = setTimeout(() => setLeavingId(current), TOAST_VISIBLE_MS)
+    const done = setTimeout(() => markAnnounced(current), TOAST_VISIBLE_MS + TOAST_EXIT_MS)
+    return () => {
+      clearTimeout(leave)
+      clearTimeout(done)
+    }
+  }, [current])
+
+  // The live region stays mounted in both modes, so screen readers hear the first toast too.
+  return (
+    <div className={styles.region} role="status">
+      {current && (
+        <div key={current} className={`${styles.toast} ${leaving ? styles.leaving : ''}`}>
+          <span className={styles.badge}>
+            <TrophyIcon className={styles.icon} />
+          </span>
+          <span className={styles.text}>
+            <span className={styles.kicker}>Achievement unlocked</span>
+            <span className={styles.title}>{visitorAchievementCopy[current].title}</span>
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -4,6 +4,7 @@ import { Router } from './routes/Router'
 import styles from './App.module.scss'
 import { Navbar } from './components/navbar/Navbar'
 import { Footer } from './components/footer/Footer'
+import { AchievementToast } from './components/AchievementToast/AchievementToast'
 import { BrowserRouter } from 'react-router-dom'
 import { FunModeProvider } from './contexts/FunModeProvider'
 import { useFunMode } from './contexts/useFunMode'
@@ -37,6 +38,7 @@ export function AppShell() {
         <Router />
       </div>
       <Footer />
+      <AchievementToast />
       {enableVercelAnalytics && <Analytics />}
       {enableVercelSpeedInsights && <SpeedInsights />}
     </FunModeProvider>

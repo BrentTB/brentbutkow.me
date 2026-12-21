@@ -8,6 +8,7 @@ import { routePaths } from '../../../../routes/routes.paths'
 import { jokes } from '../../../../data/jokes'
 import { takeQueuedEyebrowText } from '../../eyebrow-queue'
 import { TerminalLineKind, TerminalMode, useTerminal } from './useTerminal'
+import { getProgress, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <MemoryRouter initialEntries={[routePaths.home]}>
@@ -51,6 +52,14 @@ describe('useTerminal', () => {
       { kind: TerminalLineKind.command, text: 'pwd' },
       { kind: TerminalLineKind.output, text: '~ - the home page' },
     ])
+  })
+
+  it('unlocks the terminal trophy on the first command, not on an empty one', () => {
+    const { result } = renderTerminal()
+    runCommand(result, '   ')
+    expect(getProgress().unlocked).toEqual([])
+    runCommand(result, 'pwd')
+    expect(getProgress().unlocked).toEqual([VisitorAchievement.usedTerminal])
   })
 
   it('cd navigates the router', () => {

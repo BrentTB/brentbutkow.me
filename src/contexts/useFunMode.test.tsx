@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useFunMode } from './useFunMode'
 import { FunModeProvider } from './FunModeProvider'
+import { getProgress } from '../achievements/visitor-achievements'
 
 describe('useFunMode', () => {
   beforeEach(() => {
@@ -30,5 +31,14 @@ describe('useFunMode', () => {
     act(() => result.current.setIsFunMode(true))
     expect(result.current.isFunMode).toBe(true)
     expect(document.documentElement.classList.contains('fun-mode')).toBe(true)
+  })
+
+  it('counts each flip toward the toggle trophy, but not the initial mount', () => {
+    const { result } = renderHook(() => useFunMode(), { wrapper: FunModeProvider })
+    expect(getProgress().toggles).toBe(0)
+
+    act(() => result.current.setIsFunMode(true))
+    act(() => result.current.setIsFunMode(false))
+    expect(getProgress().toggles).toBe(2)
   })
 })
