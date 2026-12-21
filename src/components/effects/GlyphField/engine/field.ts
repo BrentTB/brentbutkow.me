@@ -20,10 +20,16 @@ interface Blob {
   evictedAt: number | null
 }
 
-/** A screen-sized grid of glyphs plus the light (wave), gold (heat) and blobs playing over it. */
+/**
+ * A screen-sized window onto an endless page-tall grid of glyphs, plus the light (wave), gold (heat)
+ * and blobs playing over it. Field row `r` is page row `topRow + r`. Blob and cursor-trail y is page
+ * y; x is viewport x, since the field only scrolls vertically.
+ */
 export interface Field {
   cols: number
   rows: number
+  /** Page row shown in the field's first row. */
+  topRow: number
   glyphs: string[]
   /** Resting brightness per cell. */
   base: Float32Array
@@ -47,18 +53,31 @@ const randomGlyph = (rng: Rng): string => GLYPHS[Math.floor(rng() * GLYPHS.lengt
 
 const ambientGap = (rng: Rng): number => AMBIENT_BLOB.everySeconds * (0.67 + rng() * 0.66)
 
-/** Builds a field that covers a `width` × `height` px viewport. */
-export function createField(width: number, height: number, rng: Rng): Field {
+/** Page row that holds page y `y` (px). */
+export const rowAt = (y: number): number => Math.floor(y / GRID.cellHeight)
+
+/** Gives cells `from`…`to` (exclusive) a fresh glyph and resting brightness, with no light or heat. */
+const freshCells = (field: Field, from: number, to: number): void => {
+  const { glyphs, base, wave, heat, rng } = field
+  for (let i = from; i < to; i++) {
+    glyphs[i] = randomGlyph(rng)
+    base[i] = GRID.brightness * (0.6 + rng() * 0.8)
+    wave[i] = 0
+    heat[i] = 0
+  }
+}
+
+/** Builds a field that covers a `width` × `height` px canvas whose first row is page row `topRow`. */
+export function createField(width: number, height: number, rng: Rng, topRow = 0): Field {
   const cols = Math.max(1, Math.ceil(width / GRID.cellWidth))
   const rows = Math.max(1, Math.ceil(height / GRID.cellHeight))
   const count = cols * rows
-  const base = new Float32Array(count)
-  for (let i = 0; i < count; i++) base[i] = GRID.brightness * (0.6 + rng() * 0.8)
-  return {
+  const field: Field = {
     cols,
     rows,
-    glyphs: Array.from({ length: count }, () => randomGlyph(rng)),
-    base,
+    topRow,
+    glyphs: new Array<string>(count).fill(''),
+    base: new Float32Array(count),
     wave: new Float32Array(count),
     heat: new Float32Array(count),
     mask: new Float32Array(count).fill(1),
@@ -68,6 +87,35 @@ export function createField(width: number, height: number, rng: Rng): Field {
     nextAmbientAt: 0.3,
     lastClickAt: -Infinity,
     rng,
+  }
+  freshCells(field, 0, count)
+  return field
+}
+
+/**
+ * Moves the field so its first row is page row `topRow`. Rows still on screen keep their glyphs,
+ * brightness and heat, shifted by whole rows; rows scrolling in get fresh glyphs. `mask` is left
+ * alone: `shieldText` rewrites all of it for the new scroll.
+ */
+export function scrollField(field: Field, topRow: number): void {
+  const shift = topRow - field.topRow
+  if (shift === 0) return
+  field.topRow = topRow
+  const { cols, rows, glyphs, base, wave, heat } = field
+  const count = cols * rows
+  const moved = Math.min(Math.abs(shift), rows) * cols
+  if (shift > 0) {
+    glyphs.copyWithin(0, moved)
+    base.copyWithin(0, moved)
+    wave.copyWithin(0, moved)
+    heat.copyWithin(0, moved)
+    freshCells(field, count - moved, count)
+  } else {
+    glyphs.copyWithin(moved, 0, count - moved)
+    base.copyWithin(moved, 0, count - moved)
+    wave.copyWithin(moved, 0, count - moved)
+    heat.copyWithin(moved, 0, count - moved)
+    freshCells(field, 0, moved)
   }
 }
 
@@ -102,16 +150,16 @@ export function clickBlob(field: Field, x: number, y: number): boolean {
 }
 
 const warmAt = (field: Field, x: number, y: number): void => {
-  const { cols, rows, heat, glyphs, rng } = field
+  const { cols, rows, topRow, heat, glyphs, rng } = field
   const r = CURSOR_GLOW.radius
   const c0 = Math.max(0, Math.floor((x - r) / GRID.cellWidth))
   const c1 = Math.min(cols - 1, Math.floor((x + r) / GRID.cellWidth))
-  const r0 = Math.max(0, Math.floor((y - r) / GRID.cellHeight))
-  const r1 = Math.min(rows - 1, Math.floor((y + r) / GRID.cellHeight))
+  const r0 = Math.max(0, rowAt(y - r) - topRow)
+  const r1 = Math.min(rows - 1, rowAt(y + r) - topRow)
   for (let row = r0; row <= r1; row++) {
     for (let col = c0; col <= c1; col++) {
       const dx = col * GRID.cellWidth + GRID.cellWidth / 2 - x
-      const dy = row * GRID.cellHeight + GRID.cellHeight / 2 - y
+      const dy = (topRow + row) * GRID.cellHeight + GRID.cellHeight / 2 - y
       const f = 1 - Math.hypot(dx, dy) / r
       if (f <= 0) continue
       const i = row * cols + col
@@ -121,7 +169,7 @@ const warmAt = (field: Field, x: number, y: number): void => {
   }
 }
 
-/** Warms the cells along the cursor's path, so a fast move leaves an unbroken gold trail. */
+/** Warms cells along the cursor's path (page y), so a fast move leaves an unbroken gold trail. */
 export function warmTrail(field: Field, fromX: number, fromY: number, toX: number, toY: number) {
   const steps = Math.min(
     24,
@@ -141,7 +189,7 @@ const isGone = (b: Blob, time: number): boolean =>
 
 /** Adds one blob's contour light into `field.wave`. */
 const shineBlob = (field: Field, b: Blob): void => {
-  const { cols, rows, wave, time } = field
+  const { cols, rows, topRow, wave, time } = field
   const isClick = b.source === BlobSource.click
   const age = time - b.bornAt
   const radius = age * b.speed
@@ -162,14 +210,14 @@ const shineBlob = (field: Field, b: Blob): void => {
   const drift = age * ooze
   // Only the cells the ragged band can reach; off-screen parts clamp to an empty range.
   const reach = radius + ragged + outer
-  const r0 = Math.max(0, Math.floor((b.y - reach) / GRID.cellHeight))
-  const r1 = Math.min(rows - 1, Math.ceil((b.y + reach) / GRID.cellHeight))
+  const r0 = Math.max(0, Math.floor((b.y - reach) / GRID.cellHeight) - topRow)
+  const r1 = Math.min(rows - 1, Math.ceil((b.y + reach) / GRID.cellHeight) - topRow)
   const c0 = Math.max(0, Math.floor((b.x - reach) / GRID.cellWidth))
   const c1 = Math.min(cols - 1, Math.ceil((b.x + reach) / GRID.cellWidth))
   for (let row = r0; row <= r1; row++) {
     for (let col = c0; col <= c1; col++) {
       const dx = col * GRID.cellWidth - b.x
-      const dy = row * GRID.cellHeight - b.y
+      const dy = (topRow + row) * GRID.cellHeight - b.y
       const h = Math.hypot(dx, dy) - radius
       if (h > ragged + outer || h < -ragged - inner) continue
       const edge =
@@ -186,8 +234,17 @@ const shineBlob = (field: Field, b: Blob): void => {
   }
 }
 
-/** Advances the field by `dt` seconds: cools the cursor trail, flickers glyphs, and moves the blobs. */
-export function stepField(field: Field, dt: number, viewWidth: number, viewHeight: number): void {
+/**
+ * Advances the field by `dt` seconds: cools the cursor trail, flickers glyphs, and moves the blobs.
+ * New ambient blobs land inside the viewport, which starts `viewTop` px down the page.
+ */
+export function stepField(
+  field: Field,
+  dt: number,
+  viewWidth: number,
+  viewHeight: number,
+  viewTop: number
+): void {
   const { heat, wave, glyphs, rng } = field
   const count = glyphs.length
   field.time += dt
@@ -200,7 +257,7 @@ export function stepField(field: Field, dt: number, viewWidth: number, viewHeigh
   for (let k = 0; k < whole; k++) glyphs[Math.floor(rng() * count)] = randomGlyph(rng)
 
   if (field.time >= field.nextAmbientAt) {
-    dropBlob(field, rng() * viewWidth, rng() * viewHeight, BlobSource.ambient)
+    dropBlob(field, rng() * viewWidth, viewTop + rng() * viewHeight, BlobSource.ambient)
     field.nextAmbientAt = field.time + ambientGap(rng)
   }
 

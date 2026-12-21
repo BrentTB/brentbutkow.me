@@ -61,24 +61,76 @@ const setFont = (ctx: CanvasRenderingContext2D) => {
 /**
  * Paints a field across two transparent canvases. The base layer only repaints cells whose glyph or
  * colour changed since the last frame — most of the field sits still — so a frame costs a fraction
- * of a full redraw. Hot cells near the cursor go on the halo layer, which is small and fully redrawn
- * each frame, so their soft gold blur never leaves stale smudges on the base.
+ * of a full redraw. When the field scrolls by whole rows, the base layer copies itself up or down
+ * and paints just the rows that scrolled in. Hot cells near the cursor go on the halo layer, which is
+ * small and fully redrawn each frame, so their soft gold blur never leaves stale smudges on the base.
+ *
+ * `width` × `height` is the canvas size in CSS px; `pixelRatio` is the device px per CSS px it was
+ * scaled by.
  */
 export function createFieldPainter(
   base: CanvasRenderingContext2D,
   halo: CanvasRenderingContext2D,
   cellCount: number,
   width: number,
-  height: number
+  height: number,
+  pixelRatio: number
 ): FieldPainter {
   const drawnColour = new Int16Array(cellCount).fill(UNKNOWN)
   const drawnGlyph: string[] = new Array<string>(cellCount).fill('')
   const hotCells = new Int32Array(cellCount)
   let haloWasDrawn = false
+  let drawnTopRow = Number.NaN
+
+  const invalidate = () => {
+    base.clearRect(0, 0, width, height)
+    drawnColour.fill(UNKNOWN)
+  }
+
+  /** Moves what is already drawn by `shift` rows (positive = up) and blanks the rows it exposes. */
+  const scrollDrawn = (shift: number, cols: number, rows: number) => {
+    const ch = GRID.cellHeight
+    const moved = Math.abs(shift)
+    // A shift that is not a whole number of device px would resample, and blur, every glyph.
+    const devicePx = moved * ch * pixelRatio
+    const { canvas } = base
+    if (
+      moved >= rows ||
+      canvas.width === 0 ||
+      canvas.height === 0 ||
+      Math.abs(devicePx - Math.round(devicePx)) > 1e-6
+    ) {
+      invalidate()
+      return
+    }
+    const count = cols * rows
+    const cells = moved * cols
+    base.save()
+    // Device px, 1:1, so the copy is pixel-exact.
+    base.setTransform(1, 0, 0, 1, 0, 0)
+    base.globalCompositeOperation = 'copy'
+    base.drawImage(canvas, 0, -Math.sign(shift) * Math.round(devicePx))
+    base.restore()
+    if (shift > 0) {
+      drawnColour.copyWithin(0, cells, count)
+      drawnGlyph.copyWithin(0, cells, count)
+      drawnColour.fill(UNKNOWN, count - cells, count)
+      base.clearRect(0, (rows - moved) * ch, width, height)
+    } else {
+      drawnColour.copyWithin(cells, 0, count - cells)
+      drawnGlyph.copyWithin(cells, 0, count - cells)
+      drawnColour.fill(UNKNOWN, 0, cells)
+      base.clearRect(0, 0, width, moved * ch)
+    }
+  }
 
   const paint = (field: Field) => {
     const { cols, rows, glyphs, base: rest, wave, heat, mask } = field
     const { cellWidth: cw, cellHeight: ch } = GRID
+    if (field.topRow !== drawnTopRow) {
+      if (!Number.isNaN(drawnTopRow)) scrollDrawn(field.topRow - drawnTopRow, cols, rows)
+      drawnTopRow = field.topRow
+    }
     setFont(base)
 
     let hot = 0
@@ -123,11 +175,6 @@ export function createFieldPainter(
       halo.fillText(glyphs[i], (i % cols) * cw, Math.floor(i / cols) * ch + BASELINE_NUDGE)
     }
     halo.shadowBlur = 0
-  }
-
-  const invalidate = () => {
-    base.clearRect(0, 0, width, height)
-    drawnColour.fill(UNKNOWN)
   }
 
   return { paint, invalidate }

@@ -6,6 +6,8 @@ import {
   createField,
   dropBlob,
   GLYPHS,
+  rowAt,
+  scrollField,
   stepField,
   warmTrail,
   type Field,
@@ -28,8 +30,8 @@ const quietField = (): Field => {
   return field
 }
 
-const run = (field: Field, seconds: number, dt = 1 / 60) => {
-  for (let t = 0; t < seconds; t += dt) stepField(field, dt, W, H)
+const run = (field: Field, seconds: number, dt = 1 / 60, viewTop = 0) => {
+  for (let t = 0; t < seconds; t += dt) stepField(field, dt, W, H, viewTop)
 }
 
 const maxOf = (a: Float32Array) => a.reduce((m, v) => Math.max(m, v), 0)
@@ -147,5 +149,108 @@ describe('warmTrail', () => {
     const hot = field.heat[i]
     run(field, CURSOR_GLOW.coolSeconds * 3)
     expect(field.heat[i]).toBeLessThan(hot * 0.1)
+  })
+})
+
+describe('scrollField', () => {
+  const rowOf = (field: Field, row: number) =>
+    field.glyphs.slice(row * field.cols, (row + 1) * field.cols)
+
+  it('shifts rows up by whole rows when the page scrolls down, with fresh rows below', () => {
+    const field = quietField()
+    const keep = rowOf(field, 3)
+    const heat = field.heat
+    heat[3 * field.cols] = 0.8
+    scrollField(field, 2)
+    expect(field.topRow).toBe(2)
+    expect(rowOf(field, 1)).toEqual(keep)
+    expect(field.heat[field.cols]).toBeCloseTo(0.8)
+    const fresh = field.heat.subarray((field.rows - 2) * field.cols)
+    expect(fresh.every((v) => v === 0)).toBe(true)
+    expect(field.glyphs.every((g) => GLYPHS.includes(g))).toBe(true)
+  })
+
+  it('shifts rows down when the page scrolls up, with fresh rows above', () => {
+    const field = quietField()
+    const keep = rowOf(field, 0)
+    field.heat[0] = 0.8
+    scrollField(field, -3)
+    expect(rowOf(field, 3)).toEqual(keep)
+    expect(field.heat[3 * field.cols]).toBeCloseTo(0.8)
+    expect(field.heat.subarray(0, 3 * field.cols).every((v) => v === 0)).toBe(true)
+  })
+
+  it('refreshes every row after a jump past the whole field', () => {
+    const field = quietField()
+    field.heat.fill(0.5)
+    scrollField(field, field.rows * 4)
+    expect(field.heat.every((v) => v === 0)).toBe(true)
+    expect(field.glyphs.every((g) => GLYPHS.includes(g))).toBe(true)
+    const mean = field.base.reduce((s, v) => s + v, 0) / field.base.length
+    expect(mean).toBeCloseTo(GRID.brightness, 2)
+  })
+
+  it('does nothing when the top row is unchanged', () => {
+    const field = quietField()
+    const before = [...field.glyphs]
+    scrollField(field, 0)
+    expect(field.glyphs).toEqual(before)
+  })
+})
+
+describe('page coordinates', () => {
+  it('lights a blob where it sits on the page, wherever the field has scrolled to', () => {
+    const lit = (topRow: number) => {
+      const field = quietField()
+      scrollField(field, topRow)
+      dropBlob(field, W / 2, 2000, BlobSource.ambient)
+      run(field, 1)
+      return field
+    }
+    const offPage = lit(0)
+    expect(maxOf(offPage.wave)).toBe(0)
+    const onPage = lit(rowAt(2000 - H / 2))
+    expect(maxOf(onPage.wave)).toBeGreaterThan(0)
+  })
+
+  it('a blob keeps its page position as the field scrolls past it', () => {
+    const field = quietField()
+    dropBlob(field, W / 2, H / 2, BlobSource.ambient)
+    run(field, 0.5)
+    const litRows = (f: Field) => {
+      const rows: number[] = []
+      for (let r = 0; r < f.rows; r++) {
+        if (f.wave.subarray(r * f.cols, (r + 1) * f.cols).some((v) => v > 0)) rows.push(r)
+      }
+      return rows
+    }
+    const before = litRows(field)
+    scrollField(field, 5)
+    stepField(field, 0, W, H, 5 * GRID.cellHeight)
+    expect(litRows(field)).toEqual(before.map((r) => r - 5).filter((r) => r >= 0))
+  })
+
+  it('warms the trail on the page row the cursor is over', () => {
+    const field = quietField()
+    scrollField(field, 10)
+    const pageY = 10 * GRID.cellHeight + 300
+    warmTrail(field, 480, pageY, 480, pageY)
+    const i = (rowAt(pageY) - field.topRow) * field.cols + Math.floor(480 / GRID.cellWidth)
+    expect(field.heat[i]).toBeGreaterThan(CURSOR_GLOW.haloThreshold)
+  })
+
+  it('spawns ambient blobs only inside the current viewport', () => {
+    const field = createField(W, H, seeded(11))
+    const viewTop = 5000
+    for (let n = 0; n < 20; n++) {
+      field.nextAmbientAt = field.time
+      run(field, 1 / 60, 1 / 60, viewTop)
+    }
+    const ambient = field.blobs.filter((b) => b.source === BlobSource.ambient)
+    expect(ambient.length).toBeGreaterThan(10)
+    for (const b of ambient) {
+      expect(b.y).toBeGreaterThanOrEqual(viewTop)
+      expect(b.y).toBeLessThan(viewTop + H)
+    }
   })
 })

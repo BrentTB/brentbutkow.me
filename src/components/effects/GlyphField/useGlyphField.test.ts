@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHook } from '@testing-library/react'
+import { cleanup, renderHook } from '@testing-library/react'
+import { GRID } from './engine/config'
 import { useGlyphField } from './useGlyphField'
 
 // jsdom has no 2D canvas, so stub contexts record what the hook draws.
@@ -8,6 +9,11 @@ const stubCanvas = () => {
     clearRect: vi.fn(),
     fillText: vi.fn(),
     setTransform: vi.fn(),
+    drawImage: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    globalCompositeOperation: 'source-over',
+    canvas: null as HTMLCanvasElement | null,
     fillStyle: '',
     font: '',
     textBaseline: '',
@@ -15,6 +21,7 @@ const stubCanvas = () => {
     shadowBlur: 0,
   }
   const canvas = document.createElement('canvas')
+  ctx.canvas = canvas
   vi.spyOn(canvas, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
   Object.defineProperty(canvas, 'clientWidth', { value: 240 })
   Object.defineProperty(canvas, 'clientHeight', { value: 160 })
@@ -34,7 +41,15 @@ beforeEach(() => {
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb))
   vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
 })
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  // Unmount, so no hook's MutationObserver outlives the test environment.
+  cleanup()
+  vi.restoreAllMocks()
+  scrollTo(0)
+})
+
+const scrollTo = (y: number) =>
+  Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
 
 const runFrame = (ms: number) => {
   const pending = frames
@@ -92,5 +107,32 @@ describe('useGlyphField', () => {
     expect(window.cancelAnimationFrame).toHaveBeenCalled()
     const types = removed.mock.calls.map(([type]) => type)
     expect(types).toEqual(expect.arrayContaining(['resize', 'pointermove', 'pointerdown']))
+  })
+
+  it('slides both canvases up by the part of the scroll past the last whole row', () => {
+    const { base, halo, refs } = stubContext()
+    renderHook(() => useGlyphField(refs[0], refs[1], false))
+    const rest = 7
+    scrollTo(GRID.cellHeight * 3 + rest)
+    runFrame(16)
+    expect(base.canvas.style.transform).toBe(`translate3d(0, ${-rest}px, 0)`)
+    expect(halo.canvas.style.transform).toBe(base.canvas.style.transform)
+  })
+
+  it('makes the canvases one glyph row taller than the viewport', () => {
+    const { base, refs } = stubContext()
+    renderHook(() => useGlyphField(refs[0], refs[1], false))
+    expect(base.canvas.style.getPropertyValue('--glyph-spare-row')).toBe(`${GRID.cellHeight}px`)
+  })
+
+  it('follows the scroll under reduced motion with a fresh still frame', () => {
+    const { base, refs } = stubContext()
+    renderHook(() => useGlyphField(refs[0], refs[1], true))
+    base.ctx.fillText.mockClear()
+    scrollTo(GRID.cellHeight * 2 + 5)
+    window.dispatchEvent(new Event('scroll'))
+    expect(base.canvas.style.transform).toBe('translate3d(0, -5px, 0)')
+    expect(base.ctx.fillText).toHaveBeenCalled()
+    expect(frames).toHaveLength(0)
   })
 })

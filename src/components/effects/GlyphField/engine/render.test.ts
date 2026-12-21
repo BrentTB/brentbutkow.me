@@ -1,12 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
-import { CURSOR_GLOW, TEXT_SHIELD } from './config'
-import { createField, GLYPHS } from './field'
+import { CURSOR_GLOW, GRID, TEXT_SHIELD } from './config'
+import { createField, GLYPHS, scrollField } from './field'
 import { createFieldPainter } from './render'
 
-const stubCtx = () =>
+const stubCtx = (pixelRatio = 1) =>
   ({
+    canvas: { width: 120 * pixelRatio, height: 60 * pixelRatio },
     clearRect: vi.fn(),
     fillText: vi.fn(),
+    drawImage: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    setTransform: vi.fn(),
+    globalCompositeOperation: 'source-over',
     fillStyle: '',
     font: '',
     textBaseline: '',
@@ -15,14 +21,15 @@ const stubCtx = () =>
   }) as unknown as CanvasRenderingContext2D & {
     clearRect: ReturnType<typeof vi.fn>
     fillText: ReturnType<typeof vi.fn>
+    drawImage: ReturnType<typeof vi.fn>
   }
 
-const setup = () => {
+const setup = (pixelRatio = 1) => {
   let n = 0
   const field = createField(120, 60, () => (n = (n + 0.37) % 1))
-  const base = stubCtx()
-  const halo = stubCtx()
-  const painter = createFieldPainter(base, halo, field.glyphs.length, 120, 60)
+  const base = stubCtx(pixelRatio)
+  const halo = stubCtx(pixelRatio)
+  const painter = createFieldPainter(base, halo, field.glyphs.length, 120, 60, pixelRatio)
   return { field, base, halo, painter }
 }
 
@@ -80,5 +87,50 @@ describe('createFieldPainter', () => {
     painter.paint(field)
     expect(halo.fillText).not.toHaveBeenCalled()
     expect(base.fillText).toHaveBeenCalled()
+  })
+
+  it('on a whole-row scroll, copies the drawn rows and paints only the rows scrolled in', () => {
+    const { field, base, painter } = setup(2)
+    painter.paint(field)
+    base.fillText.mockClear()
+    scrollField(field, 1)
+    painter.paint(field)
+    expect(base.drawImage).toHaveBeenCalledWith(base.canvas, 0, -GRID.cellHeight * 2)
+    expect(base.fillText).toHaveBeenCalledTimes(field.cols)
+    const ys = base.fillText.mock.calls.map(([, , y]) => Math.floor(y / GRID.cellHeight))
+    expect(new Set(ys)).toEqual(new Set([field.rows - 1]))
+  })
+
+  it('on a scroll up, paints only the rows scrolled in at the top', () => {
+    const { field, base, painter } = setup()
+    painter.paint(field)
+    base.fillText.mockClear()
+    scrollField(field, -1)
+    painter.paint(field)
+    expect(base.drawImage).toHaveBeenCalledWith(base.canvas, 0, GRID.cellHeight)
+    const ys = base.fillText.mock.calls.map(([, , y]) => Math.floor(y / GRID.cellHeight))
+    expect(new Set(ys)).toEqual(new Set([0]))
+  })
+
+  it('repaints everything after a scroll past the whole field', () => {
+    const { field, base, painter } = setup()
+    painter.paint(field)
+    base.fillText.mockClear()
+    scrollField(field, field.rows + 2)
+    painter.paint(field)
+    expect(base.drawImage).not.toHaveBeenCalled()
+    expect(base.fillText).toHaveBeenCalledTimes(field.glyphs.length)
+  })
+
+  it('repaints everything when a row is not a whole number of device pixels', () => {
+    const pixelRatio = 1.33
+    const { field, base, painter } = setup(pixelRatio)
+    expect(Number.isInteger(GRID.cellHeight * pixelRatio)).toBe(false)
+    painter.paint(field)
+    base.fillText.mockClear()
+    scrollField(field, 1)
+    painter.paint(field)
+    expect(base.drawImage).not.toHaveBeenCalled()
+    expect(base.fillText).toHaveBeenCalledTimes(field.glyphs.length)
   })
 })

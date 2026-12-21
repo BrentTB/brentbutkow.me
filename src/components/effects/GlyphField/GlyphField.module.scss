@@ -5,10 +5,13 @@
   // 100% (not 100vw) so the fixed canvas matches the content area and never overshoots the reserved
   // scrollbar gutter.
   width: 100%;
-  height: 100vh;
+  // One spare glyph row (set by useGlyphField) below the viewport: the canvas slides up by up to a
+  // row as the page scrolls between whole rows.
+  height: calc(100vh + var(--glyph-spare-row, 0px));
   // Dynamic viewport unit so the canvas fills the whole mobile screen, including the
   // home-indicator / address-bar safe area (paired with viewport-fit=cover in index.html).
-  height: 100dvh;
+  height: calc(100dvh + var(--glyph-spare-row, 0px));
+  will-change: transform;
   z-index: -1;
   pointer-events: none;
   display: block;
