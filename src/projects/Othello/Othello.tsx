@@ -59,6 +59,7 @@ import { FitNote } from '../../components/gameStage/FitNote'
 import { ComputerTag } from '../../components/gameStage/ComputerTag'
 import { Pills } from '../../components/gameStage/Pills'
 import { Field, SettingsSheet, SheetSection } from '../../components/gameStage/SettingsSheet'
+import { useFieldFocus } from '../../components/gameStage/useFieldFocus'
 import { stageCopy } from '../../components/gameStage/stage-copy'
 import { Board } from './components/Board/Board'
 import { ScoreMeter } from './components/ScoreMeter/ScoreMeter'
@@ -141,6 +142,15 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
      "Dark" and "Light" rather than both defaulting to the same thing. */
   const [myName, setMyName] = useState('')
   const [sheetOpen, setSheetOpen] = useState(false)
+  const { register: nameRef, aim: aimName, target: nameTarget } = useFieldFocus<Player>()
+  /** Opens the sheet, on a player's name field when given one. */
+  const openSheet = useCallback(
+    (name: Player | null) => {
+      aimName(name)
+      setSheetOpen(true)
+    },
+    [aimName]
+  )
   const [pending, setPending] = useState<number | null>(null)
   const [sending, setSending] = useState(false)
   const { commit, choose: chooseCommit } = useMoveCommit()
@@ -523,6 +533,8 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
             won={player === shownWinner}
             note={seatNote(player)}
             rgb={SEAT_GLOW[player]}
+            // Online, only your own name is yours to change.
+            onEdit={!isOnline || player === mySlot ? () => openSheet(player) : undefined}
           />
         ))}
         meter={<ScoreMeter dark={counts.dark} light={counts.light} />}
@@ -563,7 +575,7 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
                 : undefined
             }
             summary={gameCopy.summary(gameMode, difficulty, boardSize)}
-            onSettings={() => setSheetOpen(true)}
+            onSettings={() => openSheet(null)}
           />
         }
       >
@@ -593,6 +605,7 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
       <SettingsSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
+        initialFocus={nameTarget}
         footnote={started ? gameCopy.restartNote : undefined}
       >
         <SheetSection title={stageCopy.matchTitle}>
@@ -653,6 +666,7 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
               {/* The disc you play, so you can see which colour your name belongs to. */}
               <span className={styles.disc} data-player={mySlot} aria-hidden="true" />
               <input
+                ref={nameRef(mySlot)}
                 className={styles.nameInput}
                 value={myName}
                 maxLength={MAX_NAME_LENGTH}
@@ -693,6 +707,7 @@ export function Othello({ computerSeed }: OthelloProps = {}) {
               <label key={slot} className={styles.nameRow}>
                 <span className={styles.disc} data-player={slot} aria-hidden="true" />
                 <input
+                  ref={nameRef(slot)}
                   className={styles.nameInput}
                   value={players[slot].name}
                   maxLength={MAX_NAME_LENGTH}

@@ -20,6 +20,8 @@ interface PlayerSetupProps {
   reservedColour?: string
   onRename: (player: Player, name: string) => void
   onRecolour: (player: Player, rgb: string) => void
+  /** Hands each name field out by seat, so the sheet can open on one. */
+  nameRef?: (player: Player) => (element: HTMLInputElement | null) => void
 }
 
 const COLOUR_VALUES = PLAYER_COLOURS.map((colour) => colour.rgb)
@@ -33,6 +35,7 @@ export function PlayerSetup({
   reservedColour,
   onRename,
   onRecolour,
+  nameRef,
 }: PlayerSetupProps) {
   const shown = ownSlot === null ? PLAYER_SLOTS : [ownSlot]
 
@@ -54,6 +57,7 @@ export function PlayerSetup({
             isComputer={slot === computer}
             onRename={onRename}
             onRecolour={onRecolour}
+            nameRef={nameRef?.(slot)}
           />
         )
       })}
@@ -71,6 +75,7 @@ type PlayerRowProps = {
   isComputer: boolean
   onRename: (player: Player, name: string) => void
   onRecolour: (player: Player, rgb: string) => void
+  nameRef?: (element: HTMLInputElement | null) => void
 }
 
 /** One seat: its bead and name, and the colours it can play in underneath. */
@@ -83,6 +88,7 @@ function PlayerRow({
   isComputer,
   onRename,
   onRecolour,
+  nameRef,
 }: PlayerRowProps) {
   const colourKeys = useRovingRadio(COLOUR_VALUES, profile.rgb, (rgb) => onRecolour(slot, rgb))
 
@@ -95,6 +101,7 @@ function PlayerRow({
           aria-hidden="true"
         />
         <input
+          ref={nameRef}
           type="text"
           value={profile.name}
           maxLength={MAX_NAME_LENGTH}

@@ -34,6 +34,11 @@ $ease-shoot: cubic-bezier(0.34, 1.56, 0.64, 1);
   outline-offset: $offset;
 }
 
+/** Text for a field you type into. iOS Safari zooms the page onto any field set under 16px. */
+@mixin field-font {
+  font-size: max(16px, 1rem);
+}
+
 /**
  * A quiet pill button: bordered like the surface it sits on, brightening on hover. For the small
  * secondary actions beside a heading or a value, where a filled button would shout over it.
