@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useFunMode } from '../contexts/useFunMode'
 import { FaviconPlayer } from './favicon-player'
 import { drawFavicon } from './favicon-renderer'
 import { CHROME_MIN_FRAME_MS, HOME_TAB_ICON, tabIconFor, type Frame } from './favicon-timeline'
@@ -15,14 +16,15 @@ const isChromium = () => /\bChrome\//.test(navigator.userAgent)
 
 /** The home path at rest is exactly what the static icon files show, so those are used instead. */
 const isStaticFrame = (frame: Frame) =>
-  frame.text === HOME_TAB_ICON && !frame.cursor && !frame.glitch && !frame.yoffs
+  frame.text === HOME_TAB_ICON && !frame.cursor && !frame.glitch && !frame.yoffs && !frame.toggle
 
 const frameKey = (frame: Frame) =>
-  `${frame.text}|${frame.cursor ? 1 : 0}|${frame.yoffs?.join(',') ?? ''}|${frame.glitch?.seed ?? ''}`
+  `${frame.text}|${frame.cursor ? 1 : 0}|${frame.yoffs?.join(',') ?? ''}|${frame.glitch?.seed ?? ''}|${frame.toggle?.knob ?? ''}`
 
 /**
  * Animates the tab icon: the page's terminal path (`~bb`, `~gs`…), typed over on navigation, an idle
- * animation every few seconds, and a zzz loop while the tab is in the background. Under reduced motion
+ * animation every few seconds, a switch flipping when the Professional/Fun mode changes, and a zzz loop
+ * while the tab is in the background. Under reduced motion
  * it only swaps in each page's path. The `<link rel="icon">` files in index.html stay the plain `~bb`
  * frame, which is what crawlers, Safari and unloaded tabs see.
  */
@@ -31,6 +33,9 @@ export function useAnimatedFavicon() {
   const pathnameRef = useRef(pathname)
   pathnameRef.current = pathname
   const navigateRef = useRef<((path: string) => void) | null>(null)
+  const flipRef = useRef<((on: boolean) => void) | null>(null)
+  const { isFunMode } = useFunMode()
+  const shownMode = useRef(isFunMode)
 
   // Mounted once. The motion preference is read here rather than through React state: a re-render of
   // the router while the prerendered page hydrates would make React discard the server HTML.
@@ -95,12 +100,17 @@ export function useAnimatedFavicon() {
       player.navigate(path, performance.now())
       run()
     }
+    flipRef.current = (on) => {
+      player.flip(on, performance.now())
+      run()
+    }
     document.addEventListener('visibilitychange', onVisibility)
     motionQuery?.addEventListener('change', onMotionChange)
     run()
 
     return () => {
       navigateRef.current = null
+      flipRef.current = null
       window.clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisibility)
       motionQuery?.removeEventListener('change', onMotionChange)
@@ -111,4 +121,11 @@ export function useAnimatedFavicon() {
   useEffect(() => {
     navigateRef.current?.(tabIconFor(pathname))
   }, [pathname])
+
+  // Only a real flip plays the switch, not the first render or StrictMode's second effect run.
+  useEffect(() => {
+    if (isFunMode === shownMode.current) return
+    shownMode.current = isFunMode
+    flipRef.current?.(isFunMode)
+  }, [isFunMode])
 }

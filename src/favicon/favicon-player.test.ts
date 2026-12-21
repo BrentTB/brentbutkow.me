@@ -7,6 +7,7 @@ import {
   idleWeight,
   ZZZ_FRAME_MS,
   zzzFrame,
+  HOME_TAB_ICON,
 } from './favicon-timeline'
 
 /** Steps the player through every frame change from `from` until `until`, collecting what it drew. */
@@ -111,5 +112,27 @@ describe('FaviconPlayer', () => {
     expect(player.tick(11).frame).toEqual({ text: '~gs' })
     player.hide(20)
     expect(player.tick(21).frame).toEqual({ text: '~gs' })
+  })
+})
+
+describe('FaviconPlayer.flip', () => {
+  it('plays the switch while in front', () => {
+    const player = new FaviconPlayer(HOME_TAB_ICON, 0, { motion: true })
+    player.flip(true, 0)
+    const ticks = Array.from({ length: 40 }, (_, i) => player.tick(i * 50).frame)
+    expect(ticks.some((frame) => frame.toggle)).toBe(true)
+  })
+
+  it('ignores a flip while the tab is in the background or under reduced motion', () => {
+    const away = new FaviconPlayer(HOME_TAB_ICON, 0, { motion: true })
+    away.hide(0)
+    away.flip(true, 0)
+    away.show(10)
+    const still = new FaviconPlayer(HOME_TAB_ICON, 0, { motion: false })
+    still.flip(true, 0)
+    for (const player of [away, still]) {
+      const ticks = Array.from({ length: 40 }, (_, i) => player.tick(10 + i * 50).frame)
+      expect(ticks.some((frame) => frame.toggle)).toBe(false)
+    }
   })
 })

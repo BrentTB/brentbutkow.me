@@ -90,6 +90,25 @@ function drawRow(ctx: CanvasRenderingContext2D, frame: Frame, size: number) {
   }
 }
 
+/** A pill switch: a dim track with a gold knob while off, a gold track with a dark knob once on. */
+function drawToggle(ctx: CanvasRenderingContext2D, knob: number, size: number) {
+  const width = size * 0.78
+  const height = size * 0.42
+  const x = (size - width) / 2
+  const y = (size - height) / 2
+  const on = knob > 0.5
+  ctx.fillStyle = on ? GOLD : TILE_EDGE
+  ctx.beginPath()
+  ctx.roundRect(x, y, width, height, height / 2)
+  ctx.fill()
+  const radius = height * 0.36
+  const travel = width - height
+  ctx.fillStyle = on ? TILE : DIM_GOLD
+  ctx.beginPath()
+  ctx.arc(x + height / 2 + travel * knob, size / 2, radius, 0, Math.PI * 2)
+  ctx.fill()
+}
+
 /** Text with line breaks: a 3×3 grid of smaller characters. */
 function drawGrid(ctx: CanvasRenderingContext2D, text: string, size: number) {
   ctx.font = `700 ${size * 0.34}px ${FONT_STACK}`
@@ -123,7 +142,8 @@ export function drawFavicon(ctx: CanvasRenderingContext2D, frame: Frame, fullBle
   drawTile(ctx, size, fullBleed)
 
   ink.clearRect(0, 0, size, size)
-  if (frame.text.includes('\n')) drawGrid(ink, frame.text, size)
+  if (frame.toggle) drawToggle(ink, frame.toggle.knob, size)
+  else if (frame.text.includes('\n')) drawGrid(ink, frame.text, size)
   else drawRow(ink, frame, size)
 
   const { glitch } = frame

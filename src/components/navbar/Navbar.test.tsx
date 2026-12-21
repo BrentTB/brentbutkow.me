@@ -57,4 +57,17 @@ describe('Navbar labels — Fun mode swaps in funLabel', () => {
       expect(screen.queryByRole('link', { name: route.label })).toBeNull()
     }
   })
+
+  it.each([false, true])(
+    'keeps both labels in the link (one hidden) so its width never changes, fun=%s',
+    (isFunMode) => {
+      renderNavbar(isFunMode)
+      for (const route of funRoutes) {
+        const link = screen.getByRole('link', { name: isFunMode ? route.funLabel : route.label })
+        const hidden = link.querySelector('[aria-hidden="true"]')
+        expect(link.textContent).toBe(`${route.label}${route.funLabel}`)
+        expect(hidden?.textContent).toBe(isFunMode ? route.label : route.funLabel)
+      }
+    }
+  )
 })

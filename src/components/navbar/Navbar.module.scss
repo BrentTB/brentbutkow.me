@@ -396,3 +396,16 @@
     transition: none;
   }
 }
+
+.labelSwap {
+  display: inline-grid;
+  justify-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > [aria-hidden='true'] {
+    visibility: hidden;
+  }
+}
