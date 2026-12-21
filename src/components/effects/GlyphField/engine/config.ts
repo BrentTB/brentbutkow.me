@@ -6,7 +6,7 @@ export const GRID = {
   cellHeight: 20,
   fontPx: 14,
   /** Resting brightness of the field's glyphs (0–1). */
-  brightness: 0.11,
+  brightness: 0.15,
   /** Share of all glyphs swapped for a new one each second. */
   flickerPerSecond: 1.26,
 } as const
@@ -19,7 +19,7 @@ export const AMBIENT_BLOB = {
   lifeSeconds: 8,
   /** Mean gap between blobs; each gap is jittered ±33%. */
   everySeconds: 5.75,
-  brightness: 0.7 * 0.8,
+  brightness: 0.75,
   lines: 2,
 } as const
 
