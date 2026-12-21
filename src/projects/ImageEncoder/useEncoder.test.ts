@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useEncoder } from './useEncoder'
+import { getProgress, VisitorAchievement } from '../../achievements/visitor-achievements'
 import { Base, PayloadMode, RasterImage } from './image-encoder.types'
 import { embedPayload, extractPayload } from './engine/codec'
 import { PayloadKind, unpackPayload } from './engine/payload'
@@ -202,5 +203,27 @@ describe('useEncoder', () => {
     await act(async () => result.current.runEncode())
     expect(result.current.encoded).toBeNull()
     expect(result.current.error).toMatch(/too big/i)
+  })
+})
+
+describe('useEncoder — hidden in plain sight trophy', () => {
+  afterEach(() => localStorage.clear())
+
+  it('unlocks once something is hidden in an image', async () => {
+    const { result } = renderHook(() => useEncoder())
+    await act(async () => result.current.loadImage(file))
+    act(() => result.current.setMessage('psst'))
+    await act(async () => result.current.runEncode())
+    expect(result.current.encoded).not.toBeNull()
+    expect(getProgress().unlocked).toContain(VisitorAchievement.hidInImage)
+  })
+
+  it('stays locked when the encode fails', async () => {
+    fileToImageMock.mockResolvedValue(loaded(2, 2))
+    const { result } = renderHook(() => useEncoder())
+    await act(async () => result.current.loadImage(file))
+    act(() => result.current.setMessage('way too much for four pixels'))
+    await act(async () => result.current.runEncode())
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.hidInImage)
   })
 })

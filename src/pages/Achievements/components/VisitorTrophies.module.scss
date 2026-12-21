@@ -13,7 +13,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 18px 0 0;
@@ -77,19 +77,91 @@
   color: var(--text);
 }
 
-// Reserves its line so the page doesn't jump as the pointer moves between tiles.
-.detail {
-  min-height: 1.5em;
-  margin: 10px 0 0;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
 @media (max-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .rail {
     flex-direction: row;
     align-items: baseline;
     gap: 10px;
+  }
+}
+
+.detailSlot {
+  margin-top: 18px;
+}
+
+// The unlock toast, grown into a panel.
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--fun-surface);
+  animation: detailIn 220ms ease-out both;
+
+  &.isUnlocked {
+    border-color: rgba(var(--accent-rgb), 0.45);
+    box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.14);
+  }
+}
+
+.detailBadge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px dashed var(--border-strong);
+  color: var(--muted);
+
+  .isUnlocked & {
+    border: none;
+    color: var(--on-accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.18);
+  }
+}
+
+.detailText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailTitle {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.isUnlocked .detailTitle {
+  color: var(--accent);
+}
+
+.detailBody {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.isUnlocked .detailBody {
+  color: var(--text);
+}
+
+@keyframes detailIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail {
+    animation: none;
   }
 }

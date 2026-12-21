@@ -3,7 +3,11 @@ import { Link } from 'react-router-dom'
 import { routePaths } from '../../routes/routes.paths'
 import { useFunMode } from '../../contexts/useFunMode'
 import { useVisitorAchievements } from '../../achievements/useVisitorAchievements'
-import { markAnnounced, VisitorAchievement } from '../../achievements/visitor-achievements'
+import {
+  markAnnounced,
+  trophyLinkState,
+  VisitorAchievement,
+} from '../../achievements/visitor-achievements'
 import { visitorAchievementCopy } from '../../achievements/data'
 import { TrophyIcon } from '../icons/TrophyIcon'
 import styles from './AchievementToast.module.scss'
@@ -14,7 +18,7 @@ export const TOAST_EXIT_MS = 300
 /**
  * Fun mode's "achievement unlocked" toast. Shows each unannounced unlock in turn, including ones
  * earned in Professional mode, and marks it announced once it has left the screen. Clicking it opens
- * the Achievements page and dismisses it.
+ * the Achievements page with that trophy picked, and dismisses it.
  */
 export function AchievementToast() {
   const { isFunMode } = useFunMode()
@@ -41,6 +45,7 @@ export function AchievementToast() {
         <Link
           key={current}
           to={routePaths.achievements}
+          state={trophyLinkState(current)}
           className={`${styles.toast} ${leaving ? styles.leaving : ''}`}
           onClick={() => markAnnounced(current)}
         >

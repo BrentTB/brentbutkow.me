@@ -335,3 +335,9 @@ describe('the air field on a grid', () => {
     expect(grid.airY.every((speed) => speed === 0)).toBe(true)
   })
 })
+
+describe('createGrid — detonation count', () => {
+  it('starts a new world with nothing set off', () => {
+    expect(createGrid(8, 8).detonations).toBe(0)
+  })
+})

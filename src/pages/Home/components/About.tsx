@@ -1,6 +1,7 @@
 import { SafeLink } from '../../../components/utils/SafeLink'
 import { Eyebrow } from './Eyebrow'
 import styles from './About.module.scss'
+import { VisitorAchievement, unlock } from '../../../achievements/visitor-achievements'
 
 type AboutProps = {
   paragraphs: string[]
@@ -27,6 +28,7 @@ export function About({ paragraphs, cvHref }: AboutProps) {
           href={cvHref}
           internal={false}
           download="Brent Butkow - CV.pdf"
+          onClick={() => unlock(VisitorAchievement.downloadedCv)}
         >
           Download CV
         </SafeLink>

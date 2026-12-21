@@ -8,6 +8,7 @@ import { downloadBlob } from '../../components/utils/download'
 import { DECODED_FILE_FALLBACK } from './data'
 import { useObjectUrls } from './useObjectUrls'
 import { useLatestRequest } from './useLatestRequest'
+import { VisitorAchievement, unlock } from '../../achievements/visitor-achievements'
 
 const decoder = new TextDecoder()
 
@@ -83,6 +84,7 @@ export function useDecoder() {
           fileUrl: null,
         })
       }
+      unlock(VisitorAchievement.revealedSecret)
     },
     [track]
   )

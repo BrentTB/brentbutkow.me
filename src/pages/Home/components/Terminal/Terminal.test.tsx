@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { FunModeProvider } from '../../../../contexts/FunModeProvider'
 import { Terminal } from './Terminal'
+import { SHIELD_ATTRIBUTE } from '../../../../components/effects/GlyphField/read-shield-boxes'
 
 // jsdom doesn't implement scrollIntoView; the fullscreen effect calls it.
 beforeAll(() => {
@@ -307,5 +308,13 @@ describe('Terminal — input typed before hydration', () => {
     expect(container.querySelector('[role="log"] pre')?.textContent).toContain('< hi >')
     act(() => root.unmount())
     container.remove()
+  })
+})
+
+describe('Terminal — glyph shield', () => {
+  it('marks the input, whose text and placeholder are not text nodes, for the glyph field', () => {
+    const { container } = renderTerminal()
+    const input = container.querySelector('input[aria-label="Type a command"]')
+    expect(input?.hasAttribute(SHIELD_ATTRIBUTE)).toBe(true)
   })
 })

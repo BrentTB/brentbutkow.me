@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   getProgress,
+  isNightOwlHour,
+  NIGHT_OWL_HOURS,
+  trophyFromLinkState,
+  trophyLinkState,
   MAX_PATH_LENGTH,
   MAX_VISITED,
   markAnnounced,
@@ -124,5 +128,27 @@ describe('completionist', () => {
     unlock(earnable[earnable.length - 1])
     expect(getProgress().unlocked).toContain(VisitorAchievement.completionist)
     expect(getProgress().unannounced.at(-1)).toBe(VisitorAchievement.completionist)
+  })
+})
+
+describe('isNightOwlHour', () => {
+  it('counts the hours from NIGHT_OWL_HOURS.from up to, not including, NIGHT_OWL_HOURS.to', () => {
+    expect(isNightOwlHour(NIGHT_OWL_HOURS.from)).toBe(true)
+    expect(isNightOwlHour(NIGHT_OWL_HOURS.to - 1)).toBe(true)
+    expect(isNightOwlHour(NIGHT_OWL_HOURS.to)).toBe(false)
+    expect(isNightOwlHour(23)).toBe(false)
+  })
+})
+
+describe('trophy link state — untrusted router state', () => {
+  it('round-trips a trophy id', () => {
+    const id = VisitorAchievement.openedRecall
+    expect(trophyFromLinkState(trophyLinkState(id))).toBe(id)
+  })
+
+  it('ignores missing, malformed or unknown state', () => {
+    for (const state of [null, undefined, 'x', 7, {}, { trophy: 'hacked' }, { trophy: 3 }]) {
+      expect(trophyFromLinkState(state)).toBeNull()
+    }
   })
 })

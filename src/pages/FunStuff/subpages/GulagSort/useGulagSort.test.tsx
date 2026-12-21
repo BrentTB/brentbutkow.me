@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { useGulagSort } from './useGulagSort'
 import { performGulagSort } from './gulag-sort'
+import { getProgress, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
 describe('useGulagSort', () => {
   it('starts empty and idle', () => {
@@ -68,5 +69,30 @@ describe('useGulagSort', () => {
 
     act(() => result.current.reset())
     expect(result.current.sentToGulag).toBe(0)
+  })
+})
+
+describe('useGulagSort — witness trophy', () => {
+  afterEach(() => localStorage.clear())
+
+  it('unlocks when a sort runs to the end', async () => {
+    const { result } = renderHook(() => useGulagSort())
+    await act(async () => {
+      await result.current.start([3, 1, 2], 0)
+    })
+    expect(getProgress().unlocked).toContain(VisitorAchievement.watchedGulagSort)
+  })
+
+  it('stays locked when the sort is reset partway', async () => {
+    const { result } = renderHook(() => useGulagSort())
+    let run!: Promise<void>
+    act(() => {
+      run = result.current.start([5, 4, 3, 2, 1], 0)
+    })
+    act(() => result.current.reset())
+    await act(async () => {
+      await run
+    })
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.watchedGulagSort)
   })
 })

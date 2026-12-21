@@ -2,16 +2,35 @@ import { isRecord } from '../utils/is-record'
 
 /** Things a visitor can do on the site that earn a trophy. */
 export const VisitorAchievement = {
+  journeyBegins: 'journeyBegins',
   everyPage: 'everyPage',
   foundTheVoid: 'foundTheVoid',
   indecisive: 'indecisive',
   usedTerminal: 'usedTerminal',
   beatComputer: 'beatComputer',
+  sentMessage: 'sentMessage',
+  downloadedCv: 'downloadedCv',
+  nightOwl: 'nightOwl',
+  hidInImage: 'hidInImage',
+  revealedSecret: 'revealedSecret',
+  exportedAscii: 'exportedAscii',
+  loadedPreset: 'loadedPreset',
+  blewSomethingUp: 'blewSomethingUp',
+  openedRecall: 'openedRecall',
+  searchedCompany: 'searchedCompany',
+  watchedGulagSort: 'watchedGulagSort',
+  escapedMaliciousUx: 'escapedMaliciousUx',
   completionist: 'completionist',
 } as const
 export type VisitorAchievement = (typeof VisitorAchievement)[keyof typeof VisitorAchievement]
 
 export const TOGGLES_TO_UNLOCK = 10
+
+/** Local hours, start inclusive and end exclusive, that count as a late-night visit. */
+export const NIGHT_OWL_HOURS = { from: 0, to: 4 } as const
+
+export const isNightOwlHour = (hour: number): boolean =>
+  hour >= NIGHT_OWL_HOURS.from && hour < NIGHT_OWL_HOURS.to
 
 export const STORAGE_KEY = 'visitor-achievements'
 
@@ -33,6 +52,13 @@ const ACHIEVEMENT_IDS = new Set<string>(Object.values(VisitorAchievement))
 
 const isVisitorAchievement = (value: unknown): value is VisitorAchievement =>
   typeof value === 'string' && ACHIEVEMENT_IDS.has(value)
+
+/** Router state that opens the Achievements page with this trophy already picked. */
+export const trophyLinkState = (id: VisitorAchievement) => ({ trophy: id })
+
+/** The trophy named in router state, if it's a real one. */
+export const trophyFromLinkState = (state: unknown): VisitorAchievement | null =>
+  isRecord(state) && isVisitorAchievement(state.trophy) ? state.trophy : null
 
 const uniqueAchievements = (value: unknown): VisitorAchievement[] =>
   Array.isArray(value) ? [...new Set(value.filter(isVisitorAchievement))] : []

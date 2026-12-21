@@ -11,6 +11,7 @@ import { downloadBlob } from '../../components/utils/download'
 import { AES_GCM_TAG_BYTES, DEFAULT_BASE, ENCODED_FILENAME } from './data'
 import { useObjectUrls } from './useObjectUrls'
 import { useLatestRequest } from './useLatestRequest'
+import { VisitorAchievement, unlock } from '../../achievements/visitor-achievements'
 
 const encoder = new TextEncoder()
 
@@ -187,6 +188,7 @@ export function useEncoder() {
       encodedBlobRef.current = blob
       setEncoded({ url: track(URL.createObjectURL(blob)), stats })
       setDiffUrl(track(URL.createObjectURL(diffBlob)))
+      unlock(VisitorAchievement.hidInImage)
     } catch (cause) {
       if (isStale()) return
       setError(

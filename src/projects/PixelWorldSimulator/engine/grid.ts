@@ -31,6 +31,7 @@ export function createGrid(width: number, height: number): Grid {
     airYNext: new Float32Array(cells),
     velocity: new Map(),
     heading: new Map(),
+    detonations: 0,
   }
 }
 

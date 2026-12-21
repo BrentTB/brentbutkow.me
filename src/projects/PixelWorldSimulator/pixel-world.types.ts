@@ -358,6 +358,8 @@ export type Grid = {
    * hand as an ant steps: the life pass is the only thing that reads or writes it.
    */
   heading: Map<number, AntHeading>
+  /** Charges set off since the grid was made. Read by the page, never by the passes. */
+  detonations: number
 }
 
 /** What is in the cell under the pointer. */

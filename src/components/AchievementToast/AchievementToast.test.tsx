@@ -5,12 +5,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FunModeProvider } from '../../contexts/FunModeProvider'
 import { FUN_MODE_CLASS } from '../../modes/fun-mode'
 import { visitorAchievementCopy } from '../../achievements/data'
-import { getProgress, unlock, VisitorAchievement } from '../../achievements/visitor-achievements'
+import {
+  getProgress,
+  markAnnounced,
+  trophyFromLinkState,
+  unlock,
+  VisitorAchievement,
+} from '../../achievements/visitor-achievements'
 import { AchievementToast, TOAST_EXIT_MS, TOAST_VISIBLE_MS } from './AchievementToast'
 import styles from './AchievementToast.module.scss'
 
 function LocationProbe() {
-  return <span data-testid="path">{useLocation().pathname}</span>
+  const { pathname, state } = useLocation()
+  return (
+    <>
+      <span data-testid="path">{pathname}</span>
+      <span data-testid="trophy">{trophyFromLinkState(state) ?? ''}</span>
+    </>
+  )
+}
+
+/** Fun mode on, with its own first-time trophy already shown, so only the test's unlocks queue. */
+function startInFunMode() {
+  localStorage.setItem(FUN_MODE_CLASS, 'true')
+  unlock(VisitorAchievement.journeyBegins)
+  markAnnounced(VisitorAchievement.journeyBegins)
 }
 
 const renderToast = () =>
@@ -32,7 +51,7 @@ describe('AchievementToast', () => {
   })
 
   it('shows queued unlocks one at a time in Fun mode, marking each announced', () => {
-    localStorage.setItem(FUN_MODE_CLASS, 'true')
+    startInFunMode()
     unlock(VisitorAchievement.usedTerminal)
     unlock(VisitorAchievement.foundTheVoid)
     renderToast()
@@ -52,12 +71,13 @@ describe('AchievementToast', () => {
     expect(screen.getByRole('status').textContent).toBe('')
   })
 
-  it('opens the Achievements page and dismisses itself when clicked', () => {
-    localStorage.setItem(FUN_MODE_CLASS, 'true')
+  it('opens the Achievements page with its trophy picked, and dismisses itself when clicked', () => {
+    startInFunMode()
     unlock(VisitorAchievement.usedTerminal)
     renderToast()
     fireEvent.click(screen.getByRole('link'))
     expect(screen.getByTestId('path').textContent).toBe(routePaths.achievements)
+    expect(screen.getByTestId('trophy').textContent).toBe(VisitorAchievement.usedTerminal)
     expect(getProgress().unannounced).toEqual([])
     expect(screen.getByRole('status').textContent).toBe('')
   })

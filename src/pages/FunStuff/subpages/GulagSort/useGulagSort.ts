@@ -7,6 +7,7 @@ import {
   removeRemovedFromGulags,
   reserveMergeSlots,
 } from './gulag-sort'
+import { VisitorAchievement, unlock } from '../../../../achievements/visitor-achievements'
 
 const ANIMATION_FRAME_DURATION_S = 0.7
 
@@ -70,6 +71,7 @@ export function useGulagSort() {
 
       removeEmptyFinalGulag(gulagsRef.current)
       setIsAnimating(false)
+      unlock(VisitorAchievement.watchedGulagSort)
     },
     [isAnimating]
   )

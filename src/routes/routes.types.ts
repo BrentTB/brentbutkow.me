@@ -9,8 +9,6 @@ export type AppRoute = Partial<RouteMeta> & {
   element: ReactNode
   dontShowInNavbar?: boolean
   label?: string
-  /** Navbar label in Fun mode; falls back to `label`. */
-  funLabel?: string
   /** Redirect-only route (legacy URL → new home). Not indexed, no title/description. */
   redirect?: boolean
 }

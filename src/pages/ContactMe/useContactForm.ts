@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { apiRoutes, postJson } from '../../api/api'
+import { VisitorAchievement, unlock } from '../../achievements/visitor-achievements'
 
 // Values double as the submission status; no magic strings.
 export const ContactStatus = {
@@ -51,6 +52,7 @@ export function useContactForm() {
         referrer: document.referrer || undefined,
       })
       setStatus(ContactStatus.success)
+      unlock(VisitorAchievement.sentMessage)
       windowStart.current = Date.now()
     } catch {
       setStatus(ContactStatus.error)

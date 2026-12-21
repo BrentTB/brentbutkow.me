@@ -200,7 +200,6 @@ export const routes: AppRoute[] = [
     path: routePaths.achievements,
     element: <AchievementsPage />,
     label: 'Achievements',
-    funLabel: 'Trophies',
     ...metaFor(routePaths.achievements),
   },
   {
@@ -267,7 +266,6 @@ export const routes: AppRoute[] = [
     path: routePaths.contact,
     element: <ContactMePage />,
     label: 'Contact Me',
-    funLabel: 'Say hi',
     ...metaFor(routePaths.contact),
   },
   {

@@ -91,16 +91,7 @@ export function Navbar() {
                   onClick={closeMobileMenu}
                   data-dock-item
                 >
-                  {route.funLabel ? (
-                    // Both labels share one grid cell, so the link keeps the longer one's width in
-                    // either mode and the bar doesn't shift on toggle.
-                    <span className={styles.labelSwap}>
-                      <span aria-hidden={isFunMode}>{route.label}</span>
-                      <span aria-hidden={!isFunMode}>{route.funLabel}</span>
-                    </span>
-                  ) : (
-                    route.label
-                  )}
+                  {route.label}
                 </NavLink>
               </li>
             ))}

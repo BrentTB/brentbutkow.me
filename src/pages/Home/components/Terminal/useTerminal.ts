@@ -157,6 +157,7 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
             anchor.href = cvHref
             anchor.download = ''
             anchor.click()
+            unlock(VisitorAchievement.downloadedCv)
           }
           break
         }

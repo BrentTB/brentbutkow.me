@@ -379,12 +379,6 @@
     padding: 12px 0;
   }
 
-  /* Stacked links can't push each other sideways, so the hidden label gives up its width and the
-     visible one centres like the rest. */
-  .labelSwap > [aria-hidden='true'] {
-    display: none;
-  }
-
   /* Dock magnify is a horizontal-nav, fine-pointer feature — off in the mobile menu. */
   :global(html.fun-mode) .link {
     transform: none;
@@ -401,19 +395,5 @@
 @media (prefers-reduced-motion: reduce) {
   .navbar {
     transition: none;
-  }
-}
-
-// Left-aligned so the selection marker stays right against whichever label shows.
-.labelSwap {
-  display: inline-grid;
-  justify-items: start;
-
-  > * {
-    grid-area: 1 / 1;
-  }
-
-  > [aria-hidden='true'] {
-    visibility: hidden;
   }
 }

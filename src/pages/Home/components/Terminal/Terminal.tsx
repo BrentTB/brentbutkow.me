@@ -447,6 +447,8 @@ export function Terminal() {
                 onKeyDown={onInputKeyDown}
                 onFocus={() => setActive(true)}
                 placeholder="try 'help'"
+                // Typed text and the placeholder aren't text nodes, so the glyph field can't find them on its own.
+                data-glyph-shield=""
                 aria-label="Type a command"
                 spellCheck={false}
                 autoComplete="off"

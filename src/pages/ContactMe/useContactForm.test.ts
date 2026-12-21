@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { isValidEmail, useContactForm } from './useContactForm'
+import { getProgress, VisitorAchievement } from '../../achievements/visitor-achievements'
 
 const okRes = { ok: true, status: 200, json: async () => ({ status: 'ok' }) } as Response
 
@@ -87,5 +88,37 @@ describe('isValidEmail', () => {
     for (const bad of ['not-an-email', 'a@b', 'a b@c.com', '@b.com', 'a@.com', '']) {
       expect(isValidEmail(bad)).toBe(false)
     }
+  })
+})
+
+describe('useContactForm — sent-message trophy', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+
+  it('unlocks once a message sends', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => okRes)
+    )
+    const { result } = renderHook(() => useContactForm())
+    await act(async () => {
+      await result.current.submit({ name: '', email: '', message: 'hi', website: '' })
+    })
+    expect(getProgress().unlocked).toContain(VisitorAchievement.sentMessage)
+  })
+
+  it('stays locked when the send fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ...okRes, ok: false, status: 500 }))
+    )
+    const { result } = renderHook(() => useContactForm())
+    await act(async () => {
+      await result.current.submit({ name: '', email: '', message: 'hi', website: '' })
+    })
+    expect(result.current.status).toBe('error')
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.sentMessage)
   })
 })

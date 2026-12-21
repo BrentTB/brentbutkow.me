@@ -18,6 +18,7 @@ import { blast, temper } from './engine/forces'
 import { asMaterial, cellIndex, clearGrid, createGrid } from './engine/grid'
 import { Rng, createRng } from './engine/rng'
 import { tickWorld } from './engine/tick'
+import { VisitorAchievement, unlock } from '../../achievements/visitor-achievements'
 import { Snapshot, SnapshotResult, decodeSnapshot, encodeSnapshot } from './engine/snapshot'
 import { createRenderer } from './render'
 
@@ -92,6 +93,14 @@ export function usePixelWorld(canvasRef: RefObject<HTMLCanvasElement | null>): P
   // The renderer reads this every frame, so toggling a setting repaints without rebuilding the loop.
   const settingsRef = useRef<SimSettings>({ ...DEFAULT_SETTINGS })
 
+  // Blowing something up earns a trophy once per page view; the guard keeps it off the per-frame path.
+  const kaboomRef = useRef(false)
+  const markKaboom = useCallback(() => {
+    if (kaboomRef.current) return
+    kaboomRef.current = true
+    unlock(VisitorAchievement.blewSomethingUp)
+  }, [])
+
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -127,6 +136,7 @@ export function usePixelWorld(canvasRef: RefObject<HTMLCanvasElement | null>): P
         // Whatever the frame budget couldn't cover is dropped, not owed — a backgrounded tab
         // shouldn't come back and fast-forward the world.
         if (accumulator > step) accumulator = 0
+        if (gridRef.current.detonations > 0) markKaboom()
       }
 
       renderer.draw(gridRef.current)
@@ -144,7 +154,7 @@ export function usePixelWorld(canvasRef: RefObject<HTMLCanvasElement | null>): P
     }
 
     return () => cancelAnimationFrame(frame)
-  }, [canvasRef, rng])
+  }, [canvasRef, rng, markKaboom])
 
   const togglePause = useCallback(() => {
     pausedRef.current = !pausedRef.current
@@ -172,6 +182,7 @@ export function usePixelWorld(canvasRef: RefObject<HTMLCanvasElement | null>): P
   const load = useCallback(
     (preset: Preset) => {
       loadPreset(gridRef.current, preset, rng)
+      unlock(VisitorAchievement.loadedPreset)
     },
     [rng]
   )
@@ -184,15 +195,20 @@ export function usePixelWorld(canvasRef: RefObject<HTMLCanvasElement | null>): P
   )
 
   // Forces act on the disc under the pointer, so only the end cell is needed.
-  const applyForce = useCallback((tool: Tool, to: CellPoint, radius: number) => {
-    const grid = gridRef.current
-    // A force needs somewhere to reach even at the smallest brush, where the paint radius is 0.
-    const reach = Math.max(4, radius)
+  const applyForce = useCallback(
+    (tool: Tool, to: CellPoint, radius: number) => {
+      const grid = gridRef.current
+      // A force needs somewhere to reach even at the smallest brush, where the paint radius is 0.
+      const reach = Math.max(4, radius)
 
-    if (tool === Tool.blast) blast(grid, to.x, to.y, reach)
-    else if (tool === Tool.heat) temper(grid, to.x, to.y, reach, true)
-    else if (tool === Tool.chill) temper(grid, to.x, to.y, reach, false)
-  }, [])
+      if (tool === Tool.blast) {
+        blast(grid, to.x, to.y, reach)
+        markKaboom()
+      } else if (tool === Tool.heat) temper(grid, to.x, to.y, reach, true)
+      else if (tool === Tool.chill) temper(grid, to.x, to.y, reach, false)
+    },
+    [markKaboom]
+  )
 
   const watch = useCallback((cell: CellPoint | null) => {
     const wasWatching = watchedRef.current !== null

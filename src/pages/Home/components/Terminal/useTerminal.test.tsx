@@ -62,6 +62,15 @@ describe('useTerminal', () => {
     expect(getProgress().unlocked).toEqual([VisitorAchievement.usedTerminal])
   })
 
+  it('cat cv.pdf downloads the CV and unlocks the CV trophy', () => {
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const { result } = renderTerminal()
+    runCommand(result, 'cat cv.pdf')
+    expect(clickSpy).toHaveBeenCalled()
+    expect(getProgress().unlocked).toContain(VisitorAchievement.downloadedCv)
+    clickSpy.mockRestore()
+  })
+
   it('cd navigates the router', () => {
     const { result } = renderTerminal()
     runCommand(result, 'cd experience')

@@ -1,6 +1,6 @@
 import { ReactNode, useState, useEffect, useRef } from 'react'
 import { FunModeContext } from './useFunMode'
-import { recordToggle } from '../achievements/visitor-achievements'
+import { VisitorAchievement, recordToggle, unlock } from '../achievements/visitor-achievements'
 import { disableFunMode, enableFunMode, isFunModeEnabled } from '../modes/fun-mode'
 
 type FunModeProviderProps = {
@@ -14,6 +14,7 @@ export function FunModeProvider({ children }: FunModeProviderProps) {
   useEffect(() => {
     if (isFunMode) {
       enableFunMode()
+      unlock(VisitorAchievement.journeyBegins)
     } else {
       disableFunMode()
     }

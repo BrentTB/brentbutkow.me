@@ -3,7 +3,12 @@ import { Suspense, useEffect } from 'react'
 import { routes } from './routes.config'
 import { useRouteMeta } from './useRouteMeta'
 import { recordVisit } from './navigation-history'
-import { recordPageVisit } from '../achievements/visitor-achievements'
+import {
+  VisitorAchievement,
+  isNightOwlHour,
+  recordPageVisit,
+  unlock,
+} from '../achievements/visitor-achievements'
 import { routePaths } from './routes.paths'
 import { useAnimatedFavicon } from '../favicon/useAnimatedFavicon'
 
@@ -17,6 +22,9 @@ export function Router() {
   const { pathname } = useLocation()
   useRouteMeta()
   useAnimatedFavicon()
+  useEffect(() => {
+    if (isNightOwlHour(new Date().getHours())) unlock(VisitorAchievement.nightOwl)
+  }, [])
   useEffect(() => {
     window.scrollTo(0, 0)
     recordVisit(pathname)

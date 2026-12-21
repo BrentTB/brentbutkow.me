@@ -4,6 +4,7 @@ import { FunModeProvider } from '../../contexts/FunModeProvider'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { RecallDetail } from './RecallDetail'
 import type { Recall } from './recall.types'
+import { getProgress, VisitorAchievement } from '../../achievements/visitor-achievements'
 
 const recall: Recall = {
   country: 'us',
@@ -147,5 +148,39 @@ describe('RecallDetail page', () => {
     renderAt('/projects/recall-radar/epa/F-9') // epa is not a valid source
     expect(screen.getByText(/malformed/i)).toBeTruthy()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('RecallDetail page — food inspector trophy', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+
+  it('unlocks once a recall has loaded', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL) => {
+        const p = String(url)
+        if (p.includes('/topics') || p.includes('/events') || p.includes('/similar')) {
+          return mockRes([])
+        }
+        return mockRes(recall)
+      })
+    )
+    renderAt('/projects/recall-radar/fda/F-9')
+    await screen.findByText('Sliced deli turkey')
+    expect(getProgress().unlocked).toContain(VisitorAchievement.openedRecall)
+  })
+
+  it('stays locked when the recall fails to load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 404, json: async () => ({}) }) as Response)
+    )
+    renderAt('/projects/recall-radar/fda/F-404')
+    await screen.findByText(/Couldn.t load this recall/)
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.openedRecall)
   })
 })
