@@ -91,7 +91,7 @@ export function Navbar() {
                   onClick={closeMobileMenu}
                   data-dock-item
                 >
-                  {route.label}
+                  {(isFunMode && route.funLabel) || route.label}
                 </NavLink>
               </li>
             ))}

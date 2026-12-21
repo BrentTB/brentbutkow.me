@@ -12,12 +12,13 @@ const ANIMATION_FRAME_DURATION_S = 0.7
 
 // Drives the Gulag Sort visualisation: holds the live gulag state, runs the
 // async frame-by-frame animation produced by `performGulagSort`, and exposes
-// `start` / `reset`. `gulagsRef` mirrors `gulags` so each step can read the
+// `start` / `reset`, plus `sentToGulag`, how many times a block has been sent down a gulag this run. `gulagsRef` mirrors `gulags` so each step can read the
 // latest state without waiting for a re-render between frames. `runIdRef`
 // cancels an in-flight animation when `reset` is called or the hook unmounts.
 export function useGulagSort() {
   const [gulags, setGulags] = useState<GulagBlock[][]>([])
   const [isAnimating, setIsAnimating] = useState(false)
+  const [sentToGulag, setSentToGulag] = useState(0)
   const gulagsRef = useRef<GulagBlock[][]>([])
   const runIdRef = useRef(0)
 
@@ -35,6 +36,7 @@ export function useGulagSort() {
       const initialGulags = [[...newBlocks]]
       setGulags(initialGulags)
       gulagsRef.current = initialGulags
+      setSentToGulag(0)
       setIsAnimating(true)
 
       const frames = performGulagSort(structuredClone(initialGulags))
@@ -63,6 +65,7 @@ export function useGulagSort() {
 
         setGulags(updatedGulags)
         gulagsRef.current = updatedGulags
+        if (!frames[i].isMerging) setSentToGulag((count) => count + 1)
       }
 
       removeEmptyFinalGulag(gulagsRef.current)
@@ -75,11 +78,12 @@ export function useGulagSort() {
     runIdRef.current++
     setGulags([])
     gulagsRef.current = []
+    setSentToGulag(0)
     setIsAnimating(false)
   }, [])
 
   // Cancel any in-flight animation when the visualisation unmounts.
   useEffect(() => () => void runIdRef.current++, [])
 
-  return { gulags, isAnimating, start, reset }
+  return { gulags, isAnimating, sentToGulag, start, reset }
 }
