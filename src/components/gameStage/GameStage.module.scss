@@ -19,7 +19,7 @@
   backdrop-filter: blur(8px);
 }
 
-/* Fun mode's background is the water ripple, so the bar turns to the navbar's glass and tints with it. */
+/* Fun mode's background is the glyph field, so the bar turns to the navbar's glass and lets it show through. */
 :global(html.fun-mode) .bar {
   background: var(--fun-surface);
 }

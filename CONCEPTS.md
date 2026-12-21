@@ -89,7 +89,7 @@ Twenty-two deliberately hostile widgets across five wings, each in a "vitrine" b
 
 ## Effects & atmosphere
 
-- Background water-ripple layer (mouse/touch reactive, Fun-mode only): [src/components/effects/WaterRipple.tsx](src/components/effects/WaterRipple.tsx)
+- Background glyph field (oozing blobs of light, gold cursor trail, click drops a blob; Fun-mode only): [src/components/effects/GlyphField/GlyphField.tsx](src/components/effects/GlyphField/GlyphField.tsx), tuning in [engine/config.ts](src/components/effects/GlyphField/engine/config.ts)
 - Film-grain + radial glow: `body::before` in [src/index.scss](src/index.scss)
 
 ## Test gates (cannot bypass)

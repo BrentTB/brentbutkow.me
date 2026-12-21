@@ -17,6 +17,13 @@
     background 220ms ease,
     box-shadow 220ms ease;
 
+  /* Double-tap opens the name: no zoom on the second tap, no word selected by it. */
+  &[data-editable] {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
   &[data-active] {
     border-color: rgba(var(--seat-rgb), 0.5);
     background: rgba(var(--seat-rgb), 0.07);

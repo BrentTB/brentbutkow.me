@@ -9,19 +9,21 @@ import { FunModeProvider } from './contexts/FunModeProvider'
 import { useFunMode } from './contexts/useFunMode'
 import { lazy, Suspense } from 'react'
 
-// WebGL effect is Fun-mode-only and heavy — code-split it out of the initial bundle.
-const WaterRipple = lazy(() =>
-  import('./components/effects/WaterRipple').then((module) => ({ default: module.WaterRipple }))
+// Canvas background is Fun-mode-only — code-split it out of the initial bundle.
+const GlyphField = lazy(() =>
+  import('./components/effects/GlyphField/GlyphField').then((module) => ({
+    default: module.GlyphField,
+  }))
 )
 
 const enableVercelAnalytics = import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS === 'true'
 const enableVercelSpeedInsights = import.meta.env.VITE_ENABLE_VERCEL_SPEED_INSIGHTS === 'true'
 
-const WaterRippleLayer = () => {
+const FunBackground = () => {
   const { isFunMode } = useFunMode()
   return isFunMode ? (
     <Suspense fallback={null}>
-      <WaterRipple />
+      <GlyphField />
     </Suspense>
   ) : null
 }
@@ -30,7 +32,7 @@ export function AppShell() {
   return (
     <FunModeProvider>
       <div className={styles.shell}>
-        <WaterRippleLayer />
+        <FunBackground />
         <Navbar />
         <Router />
       </div>

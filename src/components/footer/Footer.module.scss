@@ -5,14 +5,17 @@
   padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
 }
 
-// Fun mode: the fixed water canvas lives inside the higher-stacked `.shell`, so it
+// Fun mode: the fixed glyph-field canvas lives inside the higher-stacked `.shell`, so it
 // paints over the footer (which sits outside `.shell`). Lift the footer above that
-// layer AND give it a glass panel, or its text washes out under the water.
+// layer AND give it a glass panel, or its text fights the glyphs.
 :global(html.fun-mode) .footer {
   position: relative;
   z-index: 2;
   background: var(--fun-surface);
   backdrop-filter: blur(10px);
+  // The exit line adds a row, so trim the padding to keep the panel close to its usual height.
+  padding-top: 24px;
+  padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
 }
 
 .content {
@@ -71,7 +74,7 @@
 // Rendered only in fun mode (the component gates it), so it needs no display toggle here.
 .exit {
   max-width: 1180px;
-  margin: 20px auto 0;
+  margin: 10px auto 0;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   letter-spacing: 0.04em;

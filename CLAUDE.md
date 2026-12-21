@@ -170,7 +170,7 @@ This repo is a showcase — code should look as polished as the UI.
 
 - **Validate untrusted/JSON data** rather than casting — see `isJokeType` in [data/jokes.ts](src/data/jokes.ts).
 - **Clean up effects**: cancel `requestAnimationFrame`, remove listeners, clear timeouts on unmount (see
-  [WaterRipple.tsx](src/components/effects/WaterRipple.tsx), [CodeSection.tsx](src/components/CodeSection/CodeSection.tsx)).
+  [useGlyphField.ts](src/components/effects/GlyphField/useGlyphField.ts), [CodeSection.tsx](src/components/CodeSection/CodeSection.tsx)).
 - **External links via [SafeLink](src/components/utils/SafeLink.tsx)** (auto `target="_blank"` + `rel="noopener noreferrer"`); internal links use Router `Link`.
 - **Comments lean + present-tense.** Say what the code does now and why — never how it used to work, never
   narrate a change ("no longer…", "previously…"). Self-explanatory code gets no comment. One tight line over a paragraph.

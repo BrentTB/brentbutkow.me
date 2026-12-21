@@ -6,9 +6,9 @@
   --surface-strong: rgba(255, 255, 255, 0.05);
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
-  /* Translucent navy glass for panels over the Fun-mode water (navbar, footer, etc.) —
-     lighter & bluer than the ink surfaces, but dark enough to keep text readable. */
-  --fun-surface: rgba(8, 26, 50, 0.55);
+  /* Translucent ink glass for panels over the Fun-mode glyph field (navbar, footer, etc.) — the
+     glyphs blur through it, and it stays dark enough to keep text readable. */
+  --fun-surface: rgba(11, 12, 15, 0.6);
 
   /* ── Warm editorial accent (used sparingly) ──────────────── */
   --accent: #e9b872;
@@ -62,11 +62,12 @@ html {
   box-sizing: border-box;
 }
 
-/* In fun mode the fixed water canvas sits behind the page — disable overscroll bounce
-   so it can't peek past the header/footer. Professional mode keeps the normal iOS feel. */
+/* In fun mode the fixed glyph-field canvas sits behind the page — disable the vertical overscroll
+   bounce so it can't peek past the header/footer. Vertical only: blocking the horizontal axis also
+   blocks the trackpad's swipe back/forward. Professional mode keeps the normal iOS feel. */
 html.fun-mode,
 html.fun-mode body {
-  overscroll-behavior: none;
+  overscroll-behavior-y: none;
 }
 
 #root {

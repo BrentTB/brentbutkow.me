@@ -8,17 +8,32 @@ afterEach(cleanup)
 
 const FOOTNOTE = 'Changing the board starts a new game.'
 
-function Harness({ footnote, marked = false }: { footnote?: string; marked?: boolean }) {
+function Harness({
+  footnote,
+  marked = false,
+  focusBoard = false,
+}: {
+  footnote?: string
+  marked?: boolean
+  focusBoard?: boolean
+}) {
   const [open, setOpen] = useState(false)
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}>
         open
       </button>
-      <SettingsSheet open={open} onClose={() => setOpen(false)} footnote={footnote}>
+      <SettingsSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        footnote={footnote}
+        initialFocus={
+          focusBoard ? () => screen.getByLabelText<HTMLInputElement>('board') : undefined
+        }
+      >
         <SheetSection title="Match">
           <Field label="Board" marked={marked} hint="A hint">
-            <input aria-label="board" />
+            <input aria-label="board" defaultValue="Dark" />
           </Field>
         </SheetSection>
       </SettingsSheet>
@@ -69,5 +84,13 @@ describe('SettingsSheet', () => {
     rerender(<Harness footnote={FOOTNOTE} marked />)
     expect(screen.getByText(FOOTNOTE, { exact: false })).toBeTruthy()
     expect(screen.getAllByText('*', { exact: false })).toHaveLength(2)
+  })
+
+  it('opens on the field it is pointed at, with its text selected to type over', () => {
+    render(<Harness focusBoard />)
+    fireEvent.click(screen.getByText('open'))
+    const field = screen.getByLabelText<HTMLInputElement>('board')
+    expect(document.activeElement).toBe(field)
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, field.value.length])
   })
 })

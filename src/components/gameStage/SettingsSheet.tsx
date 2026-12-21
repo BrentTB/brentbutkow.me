@@ -8,20 +8,37 @@ interface SettingsSheetProps {
   children: ReactNode
   /** The line at the foot that the starred fields point at. Left out, there is none. */
   footnote?: string
+  /** The field to focus, text selected, as the sheet opens. Nothing returned, the browser picks. */
+  initialFocus?: () => HTMLElement | null
 }
 
 /**
  * The game's settings as a modal sheet: from the right on a wide screen, from the bottom on a phone. A
  * native modal dialog, so focus is trapped, Esc closes it, and focus goes back to the opener.
  */
-export function SettingsSheet({ open, onClose, children, footnote }: SettingsSheetProps) {
+export function SettingsSheet({
+  open,
+  onClose,
+  children,
+  footnote,
+  initialFocus,
+}: SettingsSheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const initialFocusRef = useRef(initialFocus)
+  initialFocusRef.current = initialFocus
 
   useEffect(() => {
     const dialog = ref.current
     if (dialog === null) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      const field = initialFocusRef.current?.()
+      if (field) {
+        field.focus()
+        if (field instanceof HTMLInputElement) field.select()
+      }
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 

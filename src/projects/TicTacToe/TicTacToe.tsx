@@ -54,6 +54,7 @@ import { StageActions } from '../../components/gameStage/StageActions'
 import { FitNote } from '../../components/gameStage/FitNote'
 import { Pills } from '../../components/gameStage/Pills'
 import { Field, SettingsSheet, SheetSection } from '../../components/gameStage/SettingsSheet'
+import { useFieldFocus } from '../../components/gameStage/useFieldFocus'
 import { stageCopy } from '../../components/gameStage/stage-copy'
 import { applyMove, isBoardFull, opponentOf } from './engine/board'
 import { deckHeight, spacingFor } from './engine/geometry'
@@ -149,6 +150,15 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
      the room hears nothing about it until it is committed. */
   const [pending, setPending] = useState<number | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const { register: nameRef, aim: aimName, target: nameTarget } = useFieldFocus<Player>()
+  /** Opens the sheet, on a player's name field when given one. */
+  const openSheet = useCallback(
+    (name: Player | null) => {
+      aimName(name)
+      setSheetOpen(true)
+    },
+    [aimName]
+  )
   const { commit, choose: chooseCommit } = useMoveCommit()
 
   const computer = computerSeat(gameMode, starter)
@@ -689,6 +699,14 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
             won={player === shownWinner}
             note={seatNote(player)}
             rgb={boardPlayers[player].rgb}
+            // Online, only your own name is yours to change, and the sheet holds it as player one.
+            onEdit={
+              !isOnline
+                ? () => openSheet(player)
+                : player === mySlot
+                  ? () => openSheet(Player.one)
+                  : undefined
+            }
           />
         ))}
         actions={
@@ -715,7 +733,7 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
                 : undefined
             }
             summary={gameCopy.summary(gameMode, difficulty)}
-            onSettings={() => setSheetOpen(true)}
+            onSettings={() => openSheet(null)}
           />
         }
       >
@@ -797,7 +815,7 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
         </div>
       </GameStage>
 
-      <SettingsSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
+      <SettingsSheet open={sheetOpen} onClose={() => setSheetOpen(false)} initialFocus={nameTarget}>
         <SheetSection title={stageCopy.matchTitle}>
           <Field
             label={stageCopy.opponentLabel}
@@ -847,6 +865,7 @@ export function TicTacToe({ computerSeed }: TicTacToeProps = {}) {
             reservedColour={isOnline ? opponentColour : undefined}
             onRename={rename}
             onRecolour={recolour}
+            nameRef={nameRef}
           />
           {isOnline && (
             <>

@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Seat, SeatSide } from './Seat'
 
 afterEach(cleanup)
@@ -33,5 +33,17 @@ describe('Seat', () => {
   it('shows a tag beside the name', () => {
     render(<Seat {...base} tag="You" />)
     expect(screen.getByText('You')).toBeTruthy()
+  })
+
+  it('opens the name for editing on a double-click, and only when it can be edited', () => {
+    const onEdit = vi.fn()
+    const { container, rerender } = render(<Seat {...base} onEdit={onEdit} />)
+    const seat = container.firstElementChild as HTMLElement
+    fireEvent.click(seat)
+    expect(onEdit).not.toHaveBeenCalled()
+    fireEvent.doubleClick(seat)
+    expect(onEdit).toHaveBeenCalledTimes(1)
+    rerender(<Seat {...base} />)
+    expect(seat.hasAttribute('data-editable')).toBe(false)
   })
 })

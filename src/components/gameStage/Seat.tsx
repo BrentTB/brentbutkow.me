@@ -22,13 +22,18 @@ interface SeatProps {
   /** The glow on the lit seat, as comma-separated rgb. */
   rgb: string
   side: SeatSide
+  /** A double-tap or double-click on the seat: opens this player's name for editing. */
+  onEdit?: () => void
 }
 
 /** One player at the table. The lit seat is whose turn it is, so there is no separate turn line. */
-export function Seat({ disc, name, tag, score, active, won, note, rgb, side }: SeatProps) {
+export function Seat({ disc, name, tag, score, active, won, note, rgb, side, onEdit }: SeatProps) {
   return (
     <div
       className={styles.seat}
+      // A shortcut for pointers: the settings button reaches the same field from the keyboard.
+      onDoubleClick={onEdit}
+      data-editable={onEdit !== undefined || undefined}
       data-active={active || undefined}
       data-won={won || undefined}
       data-side={side}
