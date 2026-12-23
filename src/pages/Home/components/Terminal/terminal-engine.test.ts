@@ -3,6 +3,7 @@ import { completions, execute, TerminalActionType, TerminalContext } from './ter
 import { routePaths } from '../../../../routes/routes.paths'
 import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
 import { projects } from '../../../Projects/data'
+import { Cheat, cheatIds, cheats } from '../../../../cheats/cheat-codes'
 
 const ctx: TerminalContext = {
   isFunMode: false,
@@ -477,7 +478,12 @@ describe('completions', () => {
 
   it('cat completes its root files, hiding dotfiles until a dot is typed', () => {
     expect(completions('cat c')).toEqual(['cat contact', 'cat cv.pdf'])
-    expect(completions('cat .')).toEqual(['cat .eyebrow', 'cat .homework', 'cat .the-game'])
+    expect(completions('cat .')).toEqual([
+      'cat .cheats',
+      'cat .eyebrow',
+      'cat .homework',
+      'cat .the-game',
+    ])
     expect(completions('cat ')).not.toContain('cat .the-game')
   })
 
@@ -510,5 +516,33 @@ describe('completions', () => {
     expect(completions('echo cheese')).toEqual([])
     expect(completions('echo cheese > .eyebrow')).toEqual([])
     expect(completions('echo cheese > wrong')).toEqual([])
+  })
+})
+
+describe('cheat codes', () => {
+  it('runs a code in any case, in both modes', () => {
+    for (const context of [ctx, funCtx]) {
+      expect(execute(cheats[Cheat.hesoyam].code.toLowerCase(), context).action).toEqual({
+        type: TerminalActionType.cheat,
+        cheat: Cheat.hesoyam,
+      })
+    }
+  })
+
+  it('cat .cheats prints every cheat on a page with its corner torn off', () => {
+    const { output, art } = execute('cat .cheats', ctx)
+    expect(art).toBe(true)
+    for (const id of cheatIds) expect(output.join('\n')).toContain(cheats[id].effect)
+    // Every line runs the full width until the tear, which leaves the last two short.
+    const widths = output.map((line) => line.length)
+    expect(new Set(widths.slice(0, -2)).size).toBe(1)
+    expect(widths[widths.length - 1]).toBe(widths[widths.length - 2])
+    expect(widths[widths.length - 1]).toBeLessThan(widths[0])
+    expect(output.join('\n')).toContain(cheats[Cheat.hesoyam].code)
+  })
+
+  it('lists the clue file with the hidden files', () => {
+    expect(execute('ls -a', ctx).output[0]).toContain('.cheats')
+    expect(execute('ls', ctx).output[0]).not.toContain('.cheats')
   })
 })

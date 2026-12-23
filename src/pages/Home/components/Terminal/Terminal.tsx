@@ -1,3 +1,4 @@
+import { isTypingTarget } from '../../../../components/utils/is-typing-target'
 import { KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 import styles from './Terminal.module.scss'
 import { useFunMode } from '../../../../contexts/useFunMode'
@@ -19,13 +20,6 @@ function px(value: string): number {
 
 /** Pixels kept clear past the end of the line, so the caret is never flush against the edge. */
 const CARET_ROOM = 2
-
-function isTypingTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-  )
-}
 
 export function Terminal() {
   const sectionRef = useRef<HTMLElement>(null)

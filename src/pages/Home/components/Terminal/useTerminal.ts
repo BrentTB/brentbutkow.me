@@ -6,6 +6,7 @@ import { queueEyebrowText } from '../../eyebrow-queue'
 import { Joke } from '../../../../data/jokes.types'
 import { createShuffledCycle, ShuffledCycle } from '../../../../utils/shuffled-cycle'
 import { CV_DOWNLOAD_NAME, cvHref } from '../../../../data/cv'
+import { activateCheat } from '../../../../cheats/cheat-store'
 import { TRAIN_DURATION_MS } from './ascii'
 import { completions, execute, TerminalActionType } from './terminal-engine'
 import { unlock, VisitorAchievement } from '../../../../achievements/visitor-achievements'
@@ -161,6 +162,9 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
           }
           break
         }
+        case TerminalActionType.cheat:
+          if (result.action.cheat) activateCheat(result.action.cheat)
+          break
         case TerminalActionType.clear:
           setLines([])
           return

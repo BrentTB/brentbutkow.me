@@ -25,6 +25,8 @@ completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/term
 | `cat .the-game`                            | "You just lost the game."                                                                             |
 | `cat .homework`                            | Rickroll in a new tab                                                                                 |
 | `cat .eyebrow`                             | Explains the line below                                                                               |
+| `cat .cheats`                              | A torn magazine page of cheat codes, with letters smudged out                                         |
+| `HESOYAM` and the other cheat codes        | Same as typing them on the page (see Cheat codes)                                                     |
 | `echo hello > .eyebrow`                    | The hero eyebrow types "hello" next (once)                                                            |
 | `try 'help'`                               | "real funny." (typing the placeholder literally)                                                      |
 | `sl`                                       | Steam locomotive chugs across the log                                                                 |
@@ -59,7 +61,25 @@ Copy: [achievements/data.ts](src/achievements/data.ts). Ids: [visitor-achievemen
 | Name and shame          | Search a company in Recall Radar                         |
 | Witness                 | Watch a Gulag Sort run to the end                        |
 | Escape artist           | Scroll to the closing note of Malicious UX               |
+| Cheater                 | Use any cheat code                                       |
 | Completionist           | Every other trophy                                       |
+
+## Cheat codes
+
+GTA codes, typed blind on any page with no field focused (not in Null Space, where the letters are
+game keys), or entered in the home terminal. Codes: [cheat-codes.ts](src/cheats/cheat-codes.ts),
+which also has a per-cheat `allowedInProfessional` switch. All on for now.
+
+| Type                      | What happens                                                               |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `HESOYAM`                 | GTA HUD: health fills, armour goes up, and $250,000 rolls onto the counter |
+| `TURNUPTHEHEAT`           | Two more wanted stars, with police lights down the sides of the page       |
+| `BRINGITON`               | All six stars                                                              |
+| `AEZAKMI`                 | Clears the wanted level                                                    |
+| ↑↑↓↓←←→→ (or real Konami) | A random cheat from the first three                                        |
+
+In Fun mode a wanted level also brings a searchlight sweeping over a dimmed page, and a second one
+from four stars up. Stars drop off one at a time, then the HUD fades. Money adds up until a reload.
 
 ## Favicon
 

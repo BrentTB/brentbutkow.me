@@ -1,7 +1,9 @@
 import { routePaths } from '../../../../routes/routes.paths'
 import { projects } from '../../../Projects/data'
 import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
+import { Cheat, cheatForCode } from '../../../../cheats/cheat-codes'
 import { STEAM_LOCOMOTIVE, cowsay } from './ascii'
+import { cheatSheet } from './cheat-sheet'
 
 // ─── Command index ────────────────────────────────────────────────────────────
 //
@@ -32,6 +34,8 @@ import { STEAM_LOCOMOTIVE, cowsay } from './ascii'
 //   cat .the-game                 "You just lost the game."
 //   cat .homework                 rickroll — opens the official video in a new tab
 //   cat .eyebrow                  explains the write below
+//   cat .cheats                   a torn magazine page of cheat codes, some letters smudged out
+//   HESOYAM, BRINGITON, …         GTA cheat codes (any case) — see src/cheats/cheat-codes.ts
 //   echo [text] > .eyebrow        queues [text] as the hero's next typed eyebrow line (one-shot);
 //                                 the `>` redirect target Tab-completes to .eyebrow
 //   try 'help'                    typing the placeholder literally → "real funny."
@@ -156,6 +160,7 @@ export const TerminalActionType = {
   matrix: 'matrix',
   toggleFun: 'toggleFun',
   downloadCv: 'downloadCv',
+  cheat: 'cheat',
   clear: 'clear',
   exit: 'exit',
   none: 'none',
@@ -166,6 +171,7 @@ type TerminalAction = {
   type: TerminalActionType
   path?: string
   text?: string
+  cheat?: Cheat
 }
 
 export type TerminalResult = {
@@ -209,7 +215,10 @@ const RICKROLL_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 // Writable via `echo [text] > .eyebrow` — queues the hero's next typed eyebrow line.
 const EYEBROW_FILE = '.eyebrow'
 
-const hiddenFiles = [EYEBROW_FILE, RICKROLL_FILE, HIDDEN_FILE]
+// A clue to the cheat codes, which work here and typed anywhere on the site.
+const CHEATS_FILE = '.cheats'
+
+const hiddenFiles = [CHEATS_FILE, EYEBROW_FILE, RICKROLL_FILE, HIDDEN_FILE]
 
 // The hidden folder: unlike the dotfiles you `cat`, this is a place you can enter — `cd .404` walks
 // through it to the not-found page.
@@ -392,6 +401,9 @@ function catFile(fileArg: string | undefined, ctx: TerminalContext): TerminalRes
   if (fileArg === HIDDEN_FILE) {
     return { output: ['You just lost the game.'], action: none }
   }
+  if (fileArg === CHEATS_FILE) {
+    return { output: cheatSheet(), action: none, art: true }
+  }
   if (fileArg === RICKROLL_FILE) {
     return {
       output: [`opening ${RICKROLL_FILE}…`],
@@ -458,6 +470,11 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
 
   const dadIntro = DAD_INTRO.exec(rawInput.trim())
   if (dadIntro) return { output: [dadGreeting(dadIntro[1], ctx.isFunMode)], action: none }
+
+  const cheat = cheatForCode(rawInput, ctx.isFunMode)
+  if (cheat) {
+    return { output: ['cheat activated'], action: { type: TerminalActionType.cheat, cheat } }
+  }
 
   switch (command) {
     case TerminalCommand.help:

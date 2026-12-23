@@ -8,6 +8,8 @@ import { routePaths } from '../../../../routes/routes.paths'
 import { jokes } from '../../../../data/jokes'
 import { takeQueuedEyebrowText } from '../../eyebrow-queue'
 import { TerminalLineKind, TerminalMode, useTerminal } from './useTerminal'
+import { Cheat, cheats } from '../../../../cheats/cheat-codes'
+import { getCheatState } from '../../../../cheats/cheat-store'
 import { CV_DOWNLOAD_NAME } from '../../../../data/cv'
 import { getProgress, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
@@ -73,6 +75,13 @@ describe('useTerminal', () => {
     )
     expect(getProgress().unlocked).toContain(VisitorAchievement.downloadedCv)
     clickSpy.mockRestore()
+  })
+
+  it('a cheat code activates the cheat and unlocks its trophy', () => {
+    const { result } = renderTerminal()
+    runCommand(result, cheats[Cheat.bringItOn].code)
+    expect(getCheatState().notice).toBe(Cheat.bringItOn)
+    expect(getProgress().unlocked).toContain(VisitorAchievement.usedCheat)
   })
 
   it('cd navigates the router', () => {
