@@ -1,0 +1,66 @@
+.label {
+  min-width: 0;
+}
+
+.link {
+  display: block;
+  transition: color 150ms ease;
+}
+
+.title,
+.place,
+.period,
+.detail {
+  display: block;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 1.02rem;
+  // Puts the middle of the first line ANCHOR (engine/layout.ts) below the top, where the lines arrive.
+  padding-top: 3px;
+  line-height: 20px;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  transition: color 150ms ease;
+
+  .link:hover &,
+  .link:focus-visible & {
+    color: var(--accent);
+  }
+}
+
+.place,
+.detail {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.period {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+// The year sits on the axis right beside a wide timeline's achievements; one column needs it said.
+.year {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+
+  :global([data-single-column]) & {
+    display: inline;
+  }
+}
+
+.description {
+  margin: 10px 0 0;
+  max-width: 52ch;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}

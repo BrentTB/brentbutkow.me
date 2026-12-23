@@ -2,6 +2,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { Suspense, useEffect } from 'react'
 import { routes } from './routes.config'
 import { useRouteMeta } from './useRouteMeta'
+import { scrollToHashOrTop } from '../components/utils/anchor-scroll'
 import { recordVisit } from './navigation-history'
 import {
   VisitorAchievement,
@@ -26,7 +27,7 @@ export function Router() {
     if (isNightOwlHour(new Date().getHours())) unlock(VisitorAchievement.nightOwl)
   }, [])
   useEffect(() => {
-    window.scrollTo(0, 0)
+    scrollToHashOrTop()
     recordVisit(pathname)
     recordPageVisit(pathname, TOUR_PATHS)
   }, [pathname])

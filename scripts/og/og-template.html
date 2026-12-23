@@ -474,6 +474,14 @@
             'A BSc (Eng) in Information Engineering from Wits, graduated with distinction, and an IEB matric before that.',
           tags: [],
         },
+        timeline: {
+          path: '~/timeline',
+          title: 'Timeline',
+          subtitle:
+            'Every job, degree and award since high school on one long line, so you can see what overlapped.',
+          tags: [],
+          art: 'timeline',
+        },
         achievements: {
           path: '~/achievements',
           title: 'Achievements',
@@ -793,6 +801,28 @@
             const node = add('loupeCell', { background: shade() }, loupe)
             node.textContent = rand() < 0.5 ? '0' : '1'
           }
+        }
+
+        if (variant.art === 'timeline') {
+          // The page's own marks: a ruled axis, braces as long as what they cover, and lines out to awards.
+          const brace = (x, top, bottom, color) => {
+            const tip = (top + bottom) / 2
+            const spine = x + 14
+            return `<path stroke="${color}" d="M${x} ${top} Q${spine} ${top} ${spine} ${top + 14} V${tip - 18} C${spine} ${tip - 5} ${spine + 4} ${tip} ${spine + 18} ${tip} C${spine + 4} ${tip} ${spine} ${tip + 5} ${spine} ${tip + 18} V${bottom - 14} Q${spine} ${bottom} ${x} ${bottom}"/>`
+          }
+          let marks = ''
+          for (let y = 10, month = 0; y < 630; y += 17, month++) {
+            const half = month % 12 === 0 ? 18 : 6
+            marks += `<path stroke="#6d6a63" d="M${200 - half} ${y} H${200 + half}"/>`
+          }
+          marks += '<path stroke="#6d6a63" d="M200 0 V630"/>'
+          for (const y of [250, 290, 330, 370]) {
+            marks += `<path stroke="#8d8a82" d="M120 ${y} C155 ${y} 150 310 184 310"/>`
+          }
+          marks += brace(228, -120, 206, '#e9b872') + brace(262, 60, 150, '#e9b872')
+          marks += brace(228, 214, 760, '#cdc9c0') + brace(262, 296, 372, '#e9b872')
+          marks += brace(262, 520, 580, '#e9b872')
+          edge.innerHTML = `<svg width="380" height="630" fill="none" stroke-width="3">${marks}</svg>`
         }
 
         if (variant.art === 'bars') {

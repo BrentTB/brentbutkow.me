@@ -1,0 +1,25 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 28px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 180ms ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+
+    .arrow {
+      transform: translateX(3px);
+    }
+  }
+}
+
+.arrow {
+  margin-left: 8px;
+  color: var(--accent);
+  transition: transform 180ms ease;
+}

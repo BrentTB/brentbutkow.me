@@ -4,6 +4,8 @@ import { getLinkArrow } from '../utils/link-arrow'
 import styles from './ArticleOrLinkCard.module.scss'
 
 interface ArticleOrLinkCardProps {
+  /** Anchor for links straight to this row. */
+  id?: string
   className?: string
   href?: string
   children?: ReactNode
@@ -13,6 +15,7 @@ interface ArticleOrLinkCardProps {
 }
 
 export const ArticleOrLinkCard = ({
+  id,
   children,
   href,
   className,
@@ -26,6 +29,7 @@ export const ArticleOrLinkCard = ({
   if (isLink) {
     return (
       <SafeLink
+        id={id}
         href={href}
         target={target}
         rel={rel}
@@ -43,5 +47,9 @@ export const ArticleOrLinkCard = ({
       </SafeLink>
     )
   }
-  return <article className={articleOrLinkClass}>{children}</article>
+  return (
+    <article id={id} className={articleOrLinkClass}>
+      {children}
+    </article>
+  )
 }

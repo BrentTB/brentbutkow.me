@@ -1,0 +1,68 @@
+@use '../../../styles/shared' as *;
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kind {
+  @include quiet-pill(0.86rem, 6px 14px);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &[aria-pressed='true'] {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--surface-strong);
+  }
+
+  &[aria-pressed='false'] {
+    color: var(--muted);
+    text-decoration: line-through;
+
+    .mark {
+      opacity: 0.35;
+    }
+  }
+}
+
+.mark {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+}
+
+.work .mark {
+  color: var(--accent);
+}
+
+.education .mark {
+  color: var(--text-secondary);
+}
+
+.achievement .mark {
+  color: var(--muted);
+}
+
+.years {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.reset {
+  @include quiet-pill(0.86rem, 6px 14px);
+}

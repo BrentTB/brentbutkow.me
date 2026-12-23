@@ -15,6 +15,11 @@ import { funStuffSubRoutes } from '../pages/FunStuff/data'
 import { gamesSubRoutes } from '../pages/FunStuff/subpages/Games/data'
 
 // Heavy / rarely-visited subpages are code-split out of the initial bundle.
+const TimelinePage = lazy(() =>
+  import('../pages/Timeline/TimelinePage').then((module) => ({
+    default: module.TimelinePage,
+  }))
+)
 const GulagSort = lazy(() =>
   import('../pages/FunStuff/subpages/GulagSort/GulagSort').then((module) => ({
     default: module.GulagSort,
@@ -201,6 +206,13 @@ export const routes: AppRoute[] = [
     element: <AchievementsPage />,
     label: 'Achievements',
     ...metaFor(routePaths.achievements),
+  },
+  {
+    // Reached from the headers of the three pages it draws from.
+    path: routePaths.timeline,
+    element: <TimelinePage />,
+    dontShowInNavbar: true,
+    ...metaFor(routePaths.timeline),
   },
   {
     path: routePaths.projects,

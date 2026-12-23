@@ -2,6 +2,7 @@ import { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 interface SafeLinkProps {
+  id?: string
   className?: string
   target?: string
   rel?: string
@@ -14,6 +15,7 @@ interface SafeLinkProps {
 }
 
 export const SafeLink = ({
+  id,
   className,
   target,
   rel,
@@ -25,13 +27,14 @@ export const SafeLink = ({
 }: SafeLinkProps) => {
   if (internal) {
     return (
-      <Link to={href || ''} className={className} onClick={onClick}>
+      <Link id={id} to={href || ''} className={className} onClick={onClick}>
         {children}
       </Link>
     )
   }
   return (
     <a
+      id={id}
       className={className}
       href={href}
       download={download}

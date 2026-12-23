@@ -9,3 +9,17 @@ export function anchorScrollTop(element: Element, clearance = 0): number {
   const top = element.getBoundingClientRect().top + window.scrollY
   return Math.max(0, top - clearance)
 }
+
+/** Space between the sticky navbar and a row that was linked to. */
+const HASH_CLEARANCE = 16
+
+/** Where a new page opens: at the row its URL names, clear of the navbar, or at the top. */
+export function scrollToHashOrTop(): void {
+  const target = document.getElementById(window.location.hash.slice(1))
+  if (!target) {
+    window.scrollTo(0, 0)
+    return
+  }
+  const navHeight = getComputedStyle(document.documentElement).getPropertyValue('--site-nav-height')
+  window.scrollTo(0, anchorScrollTop(target, (parseFloat(navHeight) || 0) + HASH_CLEARANCE))
+}

@@ -3,6 +3,7 @@ import { VisitorTrophies } from './components/VisitorTrophies'
 import { PageLayout } from '../../components/PageFormatting/PageLayout'
 import { PageHeader } from '../../components/PageFormatting/PageHeader'
 import styles from './AchievementsPage.module.scss'
+import { TimelineLink } from '../../components/TimelineLink/TimelineLink'
 import { achievements } from './data'
 import { useMemo } from 'react'
 import { useFunMode } from '../../contexts/useFunMode'
@@ -36,7 +37,9 @@ export function AchievementsPage() {
 
   return (
     <PageLayout>
-      <PageHeader title="Achievements & Awards" />
+      <PageHeader title="Achievements & Awards">
+        <TimelineLink />
+      </PageHeader>
       <div className={styles.container}>
         {isFunMode && <VisitorTrophies />}
         {sortedYears.map((year) => (

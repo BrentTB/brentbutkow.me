@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Experience } from '../../../data/data.types'
+import { experienceId, projectId } from '../../../data/entry-ids'
+import { useIsHydrating } from '../../../utils/useStoredState'
 import { DetailCard } from '../../../components/cards/DetailCard'
 import styles from './ExperienceCard.module.scss'
 
@@ -15,12 +18,19 @@ export function ExperienceCard({
   experienceProjects,
   funNote,
 }: Experience) {
-  const [showProjects, setShowProjects] = useState(false)
+  const { hash } = useLocation()
+  const hydrating = useIsHydrating()
   const hasProjects = experienceProjects && experienceProjects.length > 0
+  // A link straight to a project opens the list it is in. The prerendered page has no hash to go by.
+  const linkedToProject =
+    !hydrating && !!experienceProjects?.some((project) => hash === `#${projectId(project)}`)
+  const [chosenShow, setChosenShow] = useState<boolean | null>(null)
+  const showProjects = chosenShow ?? linkedToProject
 
   return (
     <div className={styles.experienceWrapper}>
       <DetailCard
+        id={experienceId({ company })}
         title={role}
         subtitle={company}
         subtitleLink={companyLink}
@@ -33,7 +43,7 @@ export function ExperienceCard({
         {hasProjects && (
           <button
             className={styles.toggleButton}
-            onClick={() => setShowProjects(!showProjects)}
+            onClick={() => setChosenShow(!showProjects)}
             aria-expanded={showProjects}
             aria-controls="experience-projects"
           >
@@ -50,6 +60,7 @@ export function ExperienceCard({
           {experienceProjects.map((project, index) => (
             <div key={`${project.company}-${index}`}>
               <DetailCard
+                id={projectId(project)}
                 title={project.company}
                 subtitle=""
                 period={project.period}
