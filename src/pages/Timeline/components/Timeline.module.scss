@@ -40,6 +40,12 @@
   }
 }
 
+// A project is a finer, fainter version of its job.
+.project {
+  stroke-width: 1px;
+  color: color-mix(in srgb, var(--stroke) 50%, transparent);
+}
+
 .axis {
   position: absolute;
   top: 0;
@@ -163,7 +169,7 @@
 .brace {
   position: absolute;
   left: calc(var(--lanes-x) + var(--lane-x));
-  width: 18px;
+  right: 0;
 }
 
 .entries {
@@ -211,11 +217,6 @@
   left: 0;
   right: 0;
   pointer-events: none;
-}
-
-.wideBrace {
-  right: 0;
-  width: auto;
 }
 
 .track {

@@ -3,6 +3,7 @@ import { useMediaQuery } from '../../../components/utils/useMediaQuery'
 import { useFunMode } from '../../../contexts/useFunMode'
 import { cssVars } from '../../../utils/css-vars'
 import { timelineCopy } from '../data'
+import { braceReach, bracePath } from '../engine/brace-path'
 import { ANCHOR, CURL, TIP_HALF, TOP_PAD, layoutTimeline } from '../engine/layout'
 import { type MomentEntry, type MonthRange, type SpanEntry } from '../timeline.types'
 import { useLabelHeights } from '../useLabelHeights'
@@ -15,9 +16,13 @@ const SINGLE_COLUMN_QUERY = '(max-width: 860px)'
 
 // Pixel sizes of the drawn parts between the text columns.
 const WIDE = { pixelsPerMonth: 20, axis: 64, fan: 76, lane: 22, lanes: 118, labelGap: 20 }
-const NARROW = { pixelsPerMonth: 32, axis: 44, fan: 0, lane: 13, lanes: 62, labelGap: 14 }
+const NARROW = { pixelsPerMonth: 32, axis: 44, fan: 0, lane: 11, lanes: 62, labelGap: 14 }
 /** Breathing room between the end of a line and the label it points at. */
 const LINE_GAP = 10
+/** One column's lines finish bending by here, short of the dashes beside the achievements. */
+const NARROW_BEND_BY = 46
+/** How far a project's label is set in from its job's. Matches .project in EntryLabel.module.scss. */
+const PROJECT_INDENT = 16
 
 type TimelineProps = {
   spans: SpanEntry[]
@@ -61,7 +66,10 @@ export function Timeline({ spans, moments, view, now }: TimelineProps) {
   })
 
   const activeSpan = layout.spans.find(({ entry }) => entry.id === activeId)
+  const still = layout.spans.filter(({ travel }) => !travel)
   const lineEnd = size.lanes - LINE_GAP
+  const projectLanes = layout.spans.filter(({ entry }) => entry.partOf).map(({ lane }) => lane)
+  const projectsEdge = Math.max(0, ...projectLanes) * size.lane + CURL
 
   const highlight = (id: string) => ({
     onMouseEnter: () => setActiveId(id),
@@ -70,6 +78,8 @@ export function Timeline({ spans, moments, view, now }: TimelineProps) {
     onBlur: () => setActiveId(null),
   })
   const stateOf = (id: string) => (id === activeId ? styles.active : '')
+  const spanClass = ({ id, kind, partOf }: SpanEntry) =>
+    `${styles[kind]} ${partOf ? styles.project : ''} ${stateOf(id)}`
 
   const entries = [...layout.spans, ...layout.moments].sort((a, b) => a.labelTop - b.labelTop)
 
@@ -126,32 +136,28 @@ export function Timeline({ spans, moments, view, now }: TimelineProps) {
         </svg>
       )}
 
-      {layout.spans
-        .filter(({ travel }) => !travel)
-        .map(({ entry, lane, top, bottom, openTop, openBottom, tipY }) => (
-          <Brace
-            key={entry.id}
-            className={`${styles.brace} ${styles[entry.kind]} ${stateOf(entry.id)}`}
-            style={cssVars({ top, height: bottom - top, '--lane-x': `${lane * size.lane}px` })}
-            openTop={openTop}
-            openBottom={openBottom}
-          >
-            <BraceTip y={tipY - top - (openTop ? 0 : CURL)} />
-          </Brace>
-        ))}
-
       <svg className={styles.leaders} width={size.lanes} height={layout.height} aria-hidden="true">
-        {layout.spans
-          .filter(({ travel }) => !travel)
-          .map(({ entry, lane, tipY, labelTop }) => {
-            const d = curve(lane * size.lane + CURL + TIP_HALF, tipY, lineEnd, labelTop + ANCHOR)
-            return (
-              <g key={entry.id} className={`${styles[entry.kind]} ${stateOf(entry.id)}`}>
-                <path className={styles.halo} d={d} />
-                <path d={d} />
-              </g>
-            )
-          })}
+        {still.map((span) => (
+          <path
+            key={span.entry.id}
+            className={spanClass(span.entry)}
+            d={bracePath(span, span.lane * size.lane)}
+          />
+        ))}
+        {still.map(({ entry, lane, heads, tipY, labelTop }) => {
+          const start = lane * size.lane + braceReach(heads)
+          // A job's line stays level until it is past its projects' braces.
+          const bend = heads ? Math.max(start, projectsEdge) : start
+          const end = lineEnd + (entry.partOf ? PROJECT_INDENT : 0)
+          const bent = singleColumn ? NARROW_BEND_BY : end
+          const d = `M${start} ${tipY} H${bend} ${curve(bend, tipY, bent, labelTop + ANCHOR)} H${end}`
+          return (
+            <g key={entry.id} className={spanClass(entry)}>
+              <path className={styles.halo} d={d} />
+              <path d={d} />
+            </g>
+          )
+        })}
       </svg>
 
       <ol className={styles.entries}>
@@ -171,7 +177,8 @@ export function Timeline({ spans, moments, view, now }: TimelineProps) {
             )
           }
 
-          const { entry, lane, top, bottom, openTop, openBottom, labelTop, roomy, travel } = item
+          const { entry, lane, braceTop, braceBottom, openTop, openBottom, labelTop } = item
+          const { roomy, travel } = item
           const label = (
             <EntryLabel entry={entry} roomy={roomy} onOpen={() => rememberPlace(entry.id)} />
           )
@@ -191,17 +198,17 @@ export function Timeline({ spans, moments, view, now }: TimelineProps) {
 
           // A long brace mostly has nothing beside it, so its tip and label keep pace with the scroll.
           const laneX = lane * size.lane
-          const spineTop = top + (openTop ? 0 : CURL)
-          const spineBottom = bottom - (openBottom ? 0 : CURL)
+          const spineTop = braceTop + (openTop ? 0 : CURL)
+          const spineBottom = braceBottom - (openBottom ? 0 : CURL)
           return (
             <li
               key={entry.id}
               id={entry.id}
               className={styles.travelling}
-              style={{ top, height: bottom - top }}
+              style={{ top: braceTop, height: braceBottom - braceTop }}
             >
               <Brace
-                className={`${styles.brace} ${styles.wideBrace} ${styles[entry.kind]} ${stateOf(entry.id)}`}
+                className={`${styles.brace} ${spanClass(entry)}`}
                 style={cssVars({ top: 0, height: '100%', '--lane-x': `${laneX}px` })}
                 openTop={openTop}
                 openBottom={openBottom}

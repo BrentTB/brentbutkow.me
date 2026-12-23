@@ -10,6 +10,12 @@ export const ANCHOR = 13
 /** The brace's curled end, and half the height of its tip. */
 export const CURL = 8
 export const TIP_HALF = 10
+/** Clear space at a brace's closed ends, so one that ends where the next begins still reads as two. */
+export const END_GAP = 4
+/** How far under a job's line out the braces of its projects start. */
+const UNDER_LINE = 9
+/** The most of a brace's length that the space at either end may take. */
+const MAX_TRIM = 0.15
 /** A stretch as tall as this many full-scale months has empty column to fill, so its label carries the description too. */
 const ROOMY_MONTHS = 15
 /** This many years in a row with barely anything in them get squeezed, to a fraction of the usual height. */
@@ -24,13 +30,24 @@ type PlacedSpan = {
   entry: SpanEntry
   /** 0 hugs the axis; anything that happened during a longer entry sits in a lane further out. */
   lane: number
+  /** The exact stretch of time on the axis. */
   top: number
   bottom: number
+  /** Where the brace is drawn: the same stretch, just short of its closed ends. */
+  braceTop: number
+  braceBottom: number
+  /** 1 for a full-size brace; smaller flattens the curls and tip of one too short to hold them. */
+  pinch: number
+  /**
+   * A job with projects showing. Its line leaves from its top end instead of a tip in the middle, so it
+   * runs over its projects' braces rather than through them.
+   */
+  heads: boolean
   /** The range runs past the edge being drawn (still going, or cropped), so that end has no curl. */
   openTop: boolean
   openBottom: boolean
   labelTop: number
-  /** Where the brace's tip points out, always on the brace itself. */
+  /** Where the line out leaves the brace, always on the brace itself. */
   tipY: number
   roomy: boolean
   /** Where the label may travel as the page scrolls past; null when it stays put. */
@@ -116,9 +133,9 @@ function clearestStretch(span: LanedSpan, all: LanedSpan[]): MonthRange {
 }
 
 /** Keeps a brace tip clear of the curls at both ends, or centred when there is no room to choose. */
-const tipWithin = (y: number, top: number, bottom: number): number => {
-  const highest = top + CURL + TIP_HALF
-  const lowest = bottom - CURL - TIP_HALF
+const tipWithin = (y: number, top: number, bottom: number, pinch = 1): number => {
+  const highest = top + (CURL + TIP_HALF) * pinch
+  const lowest = bottom - (CURL + TIP_HALF) * pinch
   return highest > lowest ? (top + bottom) / 2 : Math.min(Math.max(y, highest), lowest)
 }
 
@@ -187,10 +204,31 @@ export function layoutTimeline({
     )
   }
 
+  const headIds = new Set(laned.map(({ entry }) => entry.partOf))
   const spanDrafts = laned.map((span) => {
+    const { entry } = span
+    const top = yOf(span.end)
+    const bottom = yOf(span.start)
+    const heads = headIds.has(entry.id)
+    const openTop = entry.end === null || entry.end > view.end
+    const openBottom = entry.start < view.start
+    const underLine = laned.some(
+      ({ entry: job, end }) => job.id === entry.partOf && end === span.end
+    )
+    const trim = (gap: number) => Math.min(gap, (bottom - top) * MAX_TRIM)
+    const braceTop = top + trim((openTop ? 0 : END_GAP) + (underLine ? UNDER_LINE : 0))
+    const braceBottom = bottom - trim(openBottom ? 0 : END_GAP)
+    const pinch = Math.min(1, (braceBottom - braceTop) / (2 * CURL + 2 * TIP_HALF))
+
     const stretch = clearestStretch(span, laned)
     const middle = (yOf(stretch.end) + yOf(stretch.start)) / 2
-    return { span, stretch, desiredTop: middle - ANCHOR, order: span.lane }
+    return {
+      span,
+      stretch,
+      brace: { top, bottom, braceTop, braceBottom, pinch, heads, openTop, openBottom },
+      desiredTop: (heads ? braceTop : middle) - ANCHOR,
+      order: span.lane,
+    }
   })
   const momentDrafts = moments.flatMap((entry) => {
     const band = years.find(({ year }) => year === entry.year)
@@ -228,28 +266,27 @@ export function layoutTimeline({
 
   const topOf = (id: string) => labelTops.get(id) ?? 0
 
-  const placedSpans = spanDrafts.map(({ span, stretch }): PlacedSpan => {
-    const { entry, lane, start, end } = span
-    const top = yOf(end)
-    const bottom = yOf(start)
+  const placedSpans = spanDrafts.map(({ span, stretch, brace }): PlacedSpan => {
+    const { entry, lane } = span
+    const { braceTop, braceBottom, pinch, heads } = brace
     const labelTop = topOf(entry.id)
     const limits = travelLimits.get(entry.id) ?? { above: 0, below: Infinity }
     const travelTop = Math.max(yOf(stretch.end) + CURL, limits.above)
     const travelBottom = Math.min(yOf(stretch.start) - CURL, limits.below)
-    const canTravel = travelBottom - travelTop - heightOf(entry.id) >= MIN_TRAVEL
+    const canTravel = !heads && travelBottom - travelTop - heightOf(entry.id) >= MIN_TRAVEL
     return {
       entry,
       lane,
-      top,
-      bottom,
-      openTop: entry.end === null || entry.end > view.end,
-      openBottom: entry.start < view.start,
+      ...brace,
       labelTop,
-      tipY: tipWithin(
-        tipWithin(labelTop + ANCHOR, yOf(stretch.end), yOf(stretch.start)),
-        top,
-        bottom
-      ),
+      tipY: heads
+        ? braceTop
+        : tipWithin(
+            tipWithin(labelTop + ANCHOR, yOf(stretch.end), yOf(stretch.start)),
+            braceTop,
+            braceBottom,
+            pinch
+          ),
       roomy: yOf(stretch.start) - yOf(stretch.end) >= ROOMY_MONTHS * pixelsPerMonth,
       travel: canTravel ? { top: travelTop, bottom: travelBottom } : null,
     }

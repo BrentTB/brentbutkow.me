@@ -29,6 +29,8 @@ export type SpanEntry = EntryBase & {
   start: number
   /** Null while it is still going. */
   end: number | null
+  /** The id of the job a project was part of. */
+  partOf?: string
   funNote?: string
 }
 

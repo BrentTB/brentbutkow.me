@@ -62,7 +62,7 @@ Pages are de-carded — hairline rows, not boxes. Two atoms cover most cases.
 `/timeline` draws the Experience, Education and Achievements data on one scale (long quiet runs of years are squeezed): braces for things that lasted, lines for achievements. No dates of its own; it parses the `period` strings those pages show.
 
 - Positions (pure): [src/pages/Timeline/engine/layout.ts](src/pages/Timeline/engine/layout.ts); keeping labels apart: [pack-labels.ts](src/pages/Timeline/engine/pack-labels.ts); reading periods: [period.ts](src/pages/Timeline/engine/period.ts)
-- Drawing: [src/pages/Timeline/components/Timeline.tsx](src/pages/Timeline/components/Timeline.tsx), [Brace.tsx](src/pages/Timeline/components/Brace.tsx)
+- Drawing: [src/pages/Timeline/components/Timeline.tsx](src/pages/Timeline/components/Timeline.tsx); brace shape: [brace-path.ts](src/pages/Timeline/engine/brace-path.ts), or [Brace.tsx](src/pages/Timeline/components/Brace.tsx) for a long one whose label follows the scroll
 - Links into a row on another page: ids in [src/data/entry-ids.ts](src/data/entry-ids.ts), scrolled to by `scrollToHashOrTop` in [anchor-scroll.ts](src/components/utils/anchor-scroll.ts)
 
 ## Design tokens & shared SCSS

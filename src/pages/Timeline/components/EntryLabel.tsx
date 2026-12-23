@@ -14,8 +14,12 @@ type EntryLabelProps = {
 /** An entry's words, linking to its full write-up on its own page. */
 export function EntryLabel({ entry, roomy = false, onOpen }: EntryLabelProps) {
   const isMoment = entry.kind === EntryKind.achievement
+  const isProject = !isMoment && entry.partOf !== undefined
   return (
-    <div className={styles.label} {...{ [LABEL_ATTRIBUTE]: entry.id }}>
+    <div
+      className={`${styles.label} ${isProject ? styles.project : ''}`}
+      {...{ [LABEL_ATTRIBUTE]: entry.id }}
+    >
       <SafeLink internal href={entry.href} className={styles.link} onClick={onOpen}>
         <span className={styles.title}>{entry.title}</span>
         {isMoment ? (

@@ -3,9 +3,11 @@ import { EntryKind, type MomentEntry, type SpanEntry } from '../timeline.types'
 import {
   ANCHOR,
   CURL,
+  END_GAP,
   QUIET_RUN_YEARS,
   QUIET_SCALE,
   ESTIMATED_LABEL_HEIGHT,
+  TIP_HALF,
   TOP_PAD,
   layoutTimeline,
   viewOfYears,
@@ -105,6 +107,30 @@ describe('layoutTimeline', () => {
     }
   })
 
+  it('leaves a gap where one entry ends as the next begins', () => {
+    const next = span('next', monthIndex(2024, 0), monthIndex(2025, 0))
+    const result = layout([degree, next])
+    const [earlier, later] = [find(result, 'degree'), find(result, 'next')]
+    expect(later.lane).toBe(earlier.lane)
+    expect(later.bottom).toBe(earlier.top)
+    expect(earlier.braceTop - later.braceBottom).toBe(2 * END_GAP)
+  })
+
+  it('runs a job’s line out over the top of its projects', () => {
+    const boss = span('boss', monthIndex(2024, 0), monthIndex(2025, 3))
+    const project = {
+      ...span('project', monthIndex(2024, 2), monthIndex(2025, 3)),
+      partOf: boss.id,
+    }
+    const result = layout([boss, project])
+    const [placedBoss, placedProject] = [find(result, 'boss'), find(result, 'project')]
+    expect(placedBoss.heads).toBe(true)
+    expect(placedProject.heads).toBe(false)
+    expect(placedBoss.tipY).toBeLessThan(placedProject.braceTop)
+    expect(placedBoss.labelTop).toBeLessThan(placedProject.labelTop)
+    expect(find(layout([boss]), 'boss').heads).toBe(false)
+  })
+
   it('stacks achievements from the same year without overlap, all tied to that year', () => {
     const { moments, years } = layout(
       [],
@@ -188,6 +214,20 @@ describe('quiet years', () => {
     const placed = find(result, 'school')
     expect(placed.bottom).toBe(last.bottom)
     expect(placed.top).toBe(result.years.find(({ year }) => year === 2020)?.top)
+  })
+})
+
+describe('short entries in squeezed years', () => {
+  it('fits both curls and the tip inside the brace', () => {
+    const result = layout([internship])
+    expect(result.years.every(({ pixelsPerMonth }) => pixelsPerMonth < PIXELS)).toBe(true)
+    const { braceTop, braceBottom, pinch, tipY } = find(result, 'internship')
+    const curl = CURL * pinch
+    const half = TIP_HALF * pinch
+    expect(pinch).toBeGreaterThan(0)
+    // Within a rounding error: a pinched brace fills its height exactly.
+    expect(tipY - half).toBeGreaterThanOrEqual(braceTop + curl - 1e-9)
+    expect(tipY + half).toBeLessThanOrEqual(braceBottom - curl + 1e-9)
   })
 })
 

@@ -26,6 +26,7 @@ export function toSpanEntries(experience: Experience[], education: Education[]):
         kind: EntryKind.work,
         title: project.company,
         place: job.company,
+        partOf: id,
         period: project.period,
         ...parsePeriod(project.period),
         href: `${routePaths.experience}#${projectAnchor}`,

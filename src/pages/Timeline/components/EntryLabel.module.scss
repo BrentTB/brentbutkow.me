@@ -1,5 +1,22 @@
+@use '../../../styles/shared' as *;
+
 .label {
   min-width: 0;
+}
+
+// Sits under its job: set in from it, and a step quieter.
+.project {
+  padding-left: 16px;
+
+  .title {
+    font-weight: 500;
+    font-size: 0.94rem;
+  }
+
+  // The job above already says where.
+  .place {
+    @include visually-hidden;
+  }
 }
 
 .link {
