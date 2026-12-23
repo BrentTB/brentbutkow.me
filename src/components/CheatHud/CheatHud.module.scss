@@ -1,0 +1,438 @@
+@use '../../styles/shared' as *;
+
+// Clears the sticky navbar.
+$top: 92px;
+$top-landscape: 60px;
+$edge: max(20px, env(safe-area-inset-right));
+
+// Centred and high up, where the game puts "mission passed". Clear of the HUD on a phone.
+.noticeRegion {
+  position: fixed;
+  top: 30%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.notice {
+  --tilt: -3deg;
+
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  transform: rotate(var(--tilt));
+  animation: noticeOut 300ms var(--leave-at) ease-in forwards;
+}
+
+// Same outlined lettering as the money counter, at shouting size.
+.title {
+  margin: 0;
+  font-size: clamp(2.4rem, 11vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--accent);
+  -webkit-text-stroke: 12px var(--bg);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
+  animation: titleSlam 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.keys {
+  display: flex;
+  gap: 4px;
+}
+
+// Sized so the longest code fits across a phone.
+.key {
+  display: grid;
+  place-items: center;
+  width: clamp(20px, 5.6vw, 36px);
+  height: clamp(26px, 7vw, 40px);
+  border-radius: 6px;
+  background: var(--text);
+  box-shadow:
+    0 4px 0 var(--muted),
+    0 0 0 3px var(--bg),
+    0 4px 0 3px var(--bg);
+  font-family: var(--font-mono);
+  font-size: clamp(0.85rem, 3.6vw, 1.2rem);
+  font-weight: 700;
+  color: var(--on-accent);
+  animation: keyPress 220ms calc(200ms + var(--index) * 45ms) ease-out both;
+}
+
+// The same sign with the power cut: it leans the other way, the lettering fades from gold to grey, and the
+// keys go dark and stay pushed in.
+.switchedOff {
+  --tilt: 3deg;
+
+  .title {
+    // Two letters longer, so it needs a little less to fit across a phone.
+    font-size: clamp(2rem, 9.5vw, 4.6rem);
+    color: var(--muted);
+    animation: powerDown 1200ms 200ms ease-in-out both;
+  }
+
+  .key {
+    background: var(--bg-elevated);
+    box-shadow:
+      inset 0 0 0 1px var(--muted),
+      0 0 0 3px var(--bg);
+    color: var(--muted);
+    transform: translateY(4px);
+    animation: keyOff 180ms calc(200ms + var(--index) * 45ms) ease-out both;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// No panel behind it, like the game: each part carries its own dark outline instead.
+.hud {
+  position: fixed;
+  top: $top;
+  right: $edge;
+  z-index: 29;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 500ms ease,
+    visibility 500ms;
+
+  @include compact-landscape {
+    top: $top-landscape;
+  }
+}
+
+.visible {
+  opacity: 1;
+  visibility: visible;
+  animation: hudIn 200ms ease-out;
+}
+
+.stats {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--stat);
+}
+
+.health {
+  --stat: var(--danger);
+}
+
+.armour {
+  --stat: var(--text-secondary);
+}
+
+.statIcon {
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  fill: currentcolor;
+  stroke: var(--bg);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+// Outlined in its own colour, so the empty part still reads as part of the bar.
+.bar {
+  width: 112px;
+  height: 14px;
+  padding: 2px;
+  border: 2px solid var(--stat);
+  background: var(--bg);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--stat);
+  transform-origin: left;
+}
+
+.money {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--success);
+  -webkit-text-stroke: 6px var(--bg);
+  paint-order: stroke fill;
+}
+
+.stars {
+  display: flex;
+  gap: 1px;
+}
+
+.star {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  // Opaque, so page text can't show through an empty star.
+  fill: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  stroke: var(--bg);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+.lit {
+  fill: var(--accent);
+}
+
+.leaving {
+  animation: starBlink 1s step-end infinite;
+}
+
+// Red down one side of the page, blue down the other. They swap slowly and smoothly, never as a strobe.
+.lights {
+  --police-blue-rgb: 84, 130, 255;
+
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 700ms ease;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+  }
+
+  &::before {
+    background: linear-gradient(to right, rgba(var(--danger-rgb), 0.55), transparent 22%);
+  }
+
+  &::after {
+    background: linear-gradient(to left, rgba(var(--police-blue-rgb), 0.55), transparent 22%);
+  }
+}
+
+.flashing {
+  opacity: calc(0.35 + 0.65 * var(--heat));
+
+  &::before {
+    animation: siren 1.6s ease-in-out infinite alternate;
+  }
+
+  &::after {
+    animation: siren 1.6s ease-in-out infinite alternate-reverse;
+  }
+}
+
+// The police helicopter: the page dims a little and a searchlight sweeps over it.
+.search {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg) calc(20% + 35% * var(--heat)), transparent);
+  opacity: 0;
+  visibility: hidden;
+  // Leaves late, so the last light is seen going out.
+  transition:
+    opacity 700ms 450ms ease,
+    visibility 700ms 450ms,
+    background-color 700ms ease;
+}
+
+.searching {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+// Carries a light along its path. It stops while the light has the mouse.
+.route {
+  --size: clamp(220px, 32vw, 400px);
+
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  animation: sweep 13s ease-in-out infinite alternate;
+
+  // The others fly the same route out of step: the second backwards, the third from halfway along.
+  &:nth-child(2) {
+    animation-duration: 17s;
+    animation-direction: alternate-reverse;
+  }
+
+  &:nth-child(3) {
+    animation-duration: 21s;
+    animation-delay: -10s;
+  }
+}
+
+// Registered, so the brightness can be eased.
+@property --glow {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.16;
+}
+
+.spot {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, var(--glow)),
+    rgba(255, 255, 255, calc(var(--glow) * 0.56)) 80%,
+    transparent
+  );
+  backdrop-filter: brightness(1.7);
+  // Off is shrunk to nothing, wherever it is on its route.
+  scale: 0;
+  transition: scale 550ms cubic-bezier(0.5, 0, 0.9, 0.5);
+}
+
+.lightOn {
+  scale: 1;
+  transition:
+    scale 450ms cubic-bezier(0.1, 0.7, 0.3, 1),
+    --glow 250ms ease,
+    backdrop-filter 250ms ease;
+
+  // Closed in on the mouse. Lights that share it split the extra brightness between them.
+  &[data-locked] {
+    --glow: calc(0.32 / var(--locked, 1));
+
+    scale: 0.75;
+    backdrop-filter: brightness(calc(1 + 1.3 / var(--locked, 1)));
+  }
+}
+
+@keyframes noticeOut {
+  to {
+    opacity: 0;
+    transform: rotate(var(--tilt)) scale(0.94);
+  }
+}
+
+@keyframes titleSlam {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes keyPress {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+
+  60% {
+    opacity: 1;
+    background: var(--accent);
+    transform: translateY(4px);
+  }
+}
+
+@keyframes powerDown {
+  from {
+    color: var(--accent);
+  }
+}
+
+// Starts as the key looks when it is on.
+@keyframes keyOff {
+  from {
+    background: var(--text);
+    box-shadow:
+      0 4px 0 var(--muted),
+      0 0 0 3px var(--bg);
+    color: var(--on-accent);
+    transform: none;
+  }
+}
+
+@keyframes hudIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes starBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes siren {
+  from {
+    opacity: 0.15;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sweep {
+  0% {
+    translate: 12vw 30vh;
+  }
+
+  25% {
+    translate: 58vw 22vh;
+  }
+
+  50% {
+    translate: 82vw 62vh;
+  }
+
+  75% {
+    translate: 36vw 80vh;
+  }
+
+  100% {
+    translate: 64vw 46vh;
+  }
+}
+
+// Steady, even light on both sides instead of the siren. No searchlight: one that can't move is
+// just a blob over the text.
+@media (prefers-reduced-motion: reduce) {
+  .search {
+    display: none;
+  }
+
+  .flashing::before,
+  .flashing::after,
+  .leaving {
+    animation: none;
+  }
+}

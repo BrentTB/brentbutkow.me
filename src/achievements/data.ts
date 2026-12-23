@@ -81,6 +81,10 @@ export const visitorAchievementCopy: Record<VisitorAchievement, VisitorAchieveme
     description:
       "You escaped from the Malicious UX exhibit. Let's hope you never have to see them again in the wild.",
   },
+  [VisitorAchievement.usedCheat]: {
+    title: 'Cheater',
+    description: 'Used a cheat code on a portfolio site. And it worked, somehow.',
+  },
   [VisitorAchievement.completionist]: {
     title: 'Completionist',
     description:
@@ -108,5 +112,6 @@ export const VISITOR_ACHIEVEMENT_ORDER: readonly VisitorAchievement[] = [
   VisitorAchievement.searchedCompany,
   VisitorAchievement.watchedGulagSort,
   VisitorAchievement.escapedMaliciousUx,
+  VisitorAchievement.usedCheat,
   VisitorAchievement.completionist,
 ]

@@ -1,0 +1,28 @@
+// The padding is room for a thumb, and the margin lines the text up with the lines around it.
+.switch {
+  margin-left: -6px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+}
+
+.label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  .switch:hover & {
+    text-decoration-thickness: 2px;
+  }
+}

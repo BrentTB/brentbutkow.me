@@ -1,10 +1,18 @@
+import { join } from 'node:path'
+import { compile } from 'sass'
 import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { render, fireEvent, act, cleanup } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { FunModeProvider } from '../../../../contexts/FunModeProvider'
+import { SWITCH_TO_FUN } from '../../../../components/CheatHud/SwitchToFun'
+import { Cheat, cheats } from '../../../../cheats/cheat-codes'
+import { getCheatState } from '../../../../cheats/cheat-store'
+import { isFunModeEnabled } from '../../../../modes/fun-mode'
 import { Terminal } from './Terminal'
+import { FUN_MODE_COMMAND, joinChain } from './terminal-engine'
+import styles from './Terminal.module.scss'
 import { SHIELD_ATTRIBUTE } from '../../../../components/effects/GlyphField/read-shield-boxes'
 
 // jsdom doesn't implement scrollIntoView; the fullscreen effect calls it.
@@ -315,10 +323,66 @@ describe('Terminal — input typed before hydration', () => {
   })
 })
 
+describe('Terminal — a cheat turned down in Professional', () => {
+  const clear = () => {
+    localStorage.clear()
+    document.documentElement.classList.remove('fun-mode')
+  }
+  beforeEach(clear)
+  afterEach(clear)
+
+  it('types Fun mode chained to the cheat when the offer is clicked, once', () => {
+    const { container, getByRole, queryByRole } = renderTerminal()
+    const { code } = cheats[Cheat.tank]
+    const { tanks } = getCheatState()
+    runCmd(container, code)
+    fireEvent.click(getByRole('button', { name: SWITCH_TO_FUN }))
+    expect(isFunModeEnabled()).toBe(true)
+    const log = getByRole('log')
+    const commands = [...log.querySelectorAll(`.${styles.prompt}`)].map(
+      (prompt) => prompt.nextSibling?.textContent
+    )
+    expect(commands).toEqual([code, joinChain([FUN_MODE_COMMAND, code])])
+    expect(getCheatState().tanks).toBe(tanks + 1)
+    // Clicking it now would run `fun` again and switch back.
+    expect(queryByRole('button', { name: SWITCH_TO_FUN })).toBeNull()
+    expect(log.textContent).toContain(SWITCH_TO_FUN)
+    expect(document.activeElement).toBe(container.querySelector('input'))
+  })
+})
+
 describe('Terminal — glyph shield', () => {
   it('marks the input, whose text and placeholder are not text nodes, for the glyph field', () => {
     const { container } = renderTerminal()
     const input = container.querySelector('input[aria-label="Type a command"]')
     expect(input?.hasAttribute(SHIELD_ATTRIBUTE)).toBe(true)
+  })
+})
+
+describe('Terminal — fullscreen log', () => {
+  /** The real stylesheet, with its class names swapped for the ones the module gave the component. */
+  function applyStyles() {
+    const { css } = compile(
+      join(process.cwd(), 'src/pages/Home/components/Terminal/Terminal.module.scss')
+    )
+    const sheet = document.createElement('style')
+    sheet.textContent = css.replace(/\.([a-z]\w*)/gi, (match, name: string) =>
+      styles[name] ? `.${styles[name]}` : match
+    )
+    document.head.append(sheet)
+    return () => sheet.remove()
+  }
+
+  it('never squashes earlier output to make room for more', () => {
+    const removeStyles = applyStyles()
+    const { container } = renderTerminal()
+    runCmd(container, 'cat .cheats')
+    runCmd(container, 'cat .cheats')
+    runCmd(container, 'fullscreen')
+    const log = container.querySelector('[role="log"]')!
+    expect(getComputedStyle(log).flexDirection).toBe('column')
+    expect(log.querySelectorAll('pre')).toHaveLength(2)
+    for (const line of log.children) expect(getComputedStyle(line).flexShrink).toBe('0')
+    removeStyles()
   })
 })

@@ -1,0 +1,19 @@
+// The size of the whole page, so debris scrolls with it. Clipped, so nothing thrown off the edge
+// makes the page longer. Above the page and navbar, below the cheat popup.
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 23;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shard {
+  position: absolute;
+  margin: 0;
+  white-space: pre;
+  // The clones carry their originals' classes, whose own movement would fight the effect.
+  transition: none !important;
+  animation: none !important;
+}

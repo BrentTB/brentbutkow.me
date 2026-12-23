@@ -25,6 +25,8 @@ completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/term
 | `cat .the-game`                            | "You just lost the game."                                                                             |
 | `cat .homework`                            | Rickroll in a new tab                                                                                 |
 | `cat .eyebrow`                             | Explains the line below                                                                               |
+| `cat .cheats`                              | A torn magazine page of cheat codes, with letters smudged out                                         |
+| `HESOYAM` and the other cheat codes        | Same as typing them on the page (see Cheat codes)                                                     |
 | `echo hello > .eyebrow`                    | The hero eyebrow types "hello" next (once)                                                            |
 | `try 'help'`                               | "real funny." (typing the placeholder literally)                                                      |
 | `sl`                                       | Steam locomotive chugs across the log                                                                 |
@@ -59,7 +61,41 @@ Copy: [achievements/data.ts](src/achievements/data.ts). Ids: [visitor-achievemen
 | Name and shame          | Search a company in Recall Radar                         |
 | Witness                 | Watch a Gulag Sort run to the end                        |
 | Escape artist           | Scroll to the closing note of Malicious UX               |
+| Cheater                 | Use any cheat code in Fun mode                           |
 | Completionist           | Every other trophy                                       |
+
+## Cheat codes
+
+GTA codes, typed blind on any page with no field focused (not in Null Space, where the letters are
+game keys), or entered in the home terminal. Codes: [cheat-codes.ts](src/cheats/cheat-codes.ts).
+They only work in Fun mode. In Professional a code gets a small terminal popup in the bottom corner, "This site
+is too professional for cheats to work.", or the same line in the terminal, and no trophy. Both have a "Switch to
+Fun mode" line to click, which also runs the cheat. In the terminal it types `fun mode && [code]`.
+Switching to Professional ends whatever is running.
+
+| Type                      | What happens                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `HESOYAM`                 | GTA HUD: health fills, armour goes up, and $250,000 rolls onto the counter     |
+| `TURNUPTHEHEAT`           | Two more wanted stars, with police lights down the sides of the page           |
+| `BRINGITON`               | All six stars                                                                  |
+| `AEZAKMI`                 | Clears the wanted level                                                        |
+| `ROCKETMAN`               | A jetpack flies in and takes over from the cursor, with a trail. Again to land |
+| `BIGBANG`                 | Everything on screen blows up patch by patch, then flies back together         |
+| `BUBBLECARS`              | Whatever you click floats up and drops back, still clickable. Again to stop    |
+| `GIVEUSATANK`             | An ASCII tank drives across once, flattening text that springs back up         |
+| ↑↑↓↓←←→→ (or real Konami) | A random cheat: the first three, `ROCKETMAN`, `BIGBANG`, `GIVEUSATANK`         |
+
+One to three stars only bring the red and blue lights. Four dim the page and send a helicopter
+searchlight over it, five send two and six send three. Stars drop off one at a time, taking a
+searchlight each, then the HUD fades. Money adds up until a reload.
+
+A searchlight that passes over the mouse stops, closes in and brightens. Move slowly and it
+follows, move fast and it loses you and goes back to searching. Touch never sets one off.
+
+On a touch screen the jetpack flies to wherever you tap or drag. Under reduced motion it sits still on
+the pointer with no trail, `BIGBANG` fades each patch out and back, `BUBBLECARS` fades what you
+click, and the tank fades in and out where it stands. The tank picks the line with the most text on
+it, above the on-screen keyboard if one is open. None of them run in Null Space.
 
 ## Favicon
 

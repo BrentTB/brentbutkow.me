@@ -5,6 +5,8 @@ import styles from './App.module.scss'
 import { Navbar } from './components/navbar/Navbar'
 import { Footer } from './components/footer/Footer'
 import { AchievementToast } from './components/AchievementToast/AchievementToast'
+import { CheatHud } from './components/CheatHud/CheatHud'
+import { PageCheats } from './cheats/effects/PageCheats'
 import { BrowserRouter } from 'react-router-dom'
 import { FunModeProvider } from './contexts/FunModeProvider'
 import { useFunMode } from './contexts/useFunMode'
@@ -39,6 +41,8 @@ export function AppShell() {
       </div>
       <Footer />
       <AchievementToast />
+      <CheatHud />
+      <PageCheats />
       {enableVercelAnalytics && <Analytics />}
       {enableVercelSpeedInsights && <SpeedInsights />}
     </FunModeProvider>

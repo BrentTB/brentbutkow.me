@@ -92,6 +92,17 @@ Twenty-two deliberately hostile widgets across five wings, each in a "vitrine" b
 - Background glyph field (oozing blobs of light, gold cursor trail, click drops a blob; Fun-mode only): [src/components/effects/GlyphField/GlyphField.tsx](src/components/effects/GlyphField/GlyphField.tsx), tuning in [engine/config.ts](src/components/effects/GlyphField/engine/config.ts)
 - Film-grain + radial glow: `body::before` in [src/index.scss](src/index.scss)
 
+## Cheat codes
+
+GTA codes typed anywhere on the site, or entered in the home terminal. Fun mode only: Professional turns
+them down with a note, [src/components/CheatHud/CheatRefusal.tsx](src/components/CheatHud/CheatRefusal.tsx).
+
+- Add or change a cheat: code and effect copy in [src/cheats/cheat-codes.ts](src/cheats/cheat-codes.ts); what it changes in [src/cheats/cheat-state.ts](src/cheats/cheat-state.ts)
+- Key listener: [src/cheats/useCheatCodes.ts](src/cheats/useCheatCodes.ts); shared state and the trophy: [src/cheats/cheat-store.ts](src/cheats/cheat-store.ts)
+- Cheats that play with the page, one folder each, mounted by [src/cheats/effects/PageCheats.tsx](src/cheats/effects/PageCheats.tsx): [jetpack/](src/cheats/effects/jetpack/) (`ROCKETMAN`), [big-bang/](src/cheats/effects/big-bang/) (`BIGBANG`), [bubble-cars/](src/cheats/effects/bubble-cars/) (`BUBBLECARS`), [tank/](src/cheats/effects/tank/) (`GIVEUSATANK`)
+- Shared by `BIGBANG` and the tank: finding and copying what is on screen in [debris/](src/cheats/effects/debris/), and playing once per code in [src/cheats/effects/useOneShot.ts](src/cheats/effects/useOneShot.ts)
+- Popup, HUD, police lights and their timers: [src/components/CheatHud/CheatHud.tsx](src/components/CheatHud/CheatHud.tsx)
+
 ## Test gates (cannot bypass)
 
 [.husky/pre-commit](.husky/pre-commit) runs: `typecheck:fast` → eslint staged → vitest related → prettier. Every hook ships with a colocated test; every bug fix ships with a regression test.

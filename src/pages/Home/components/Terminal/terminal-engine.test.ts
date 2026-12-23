@@ -3,11 +3,13 @@ import { completions, execute, TerminalActionType, TerminalContext } from './ter
 import { routePaths } from '../../../../routes/routes.paths'
 import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
 import { projects } from '../../../Projects/data'
+import { Cheat, cheatIds, cheats, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
 
 const ctx: TerminalContext = {
   isFunMode: false,
   cvHref: null,
   pickJoke: () => 'a joke',
+  isCheatOn: () => false,
 }
 
 const funCtx: TerminalContext = { ...ctx, isFunMode: true }
@@ -477,7 +479,12 @@ describe('completions', () => {
 
   it('cat completes its root files, hiding dotfiles until a dot is typed', () => {
     expect(completions('cat c')).toEqual(['cat contact', 'cat cv.pdf'])
-    expect(completions('cat .')).toEqual(['cat .eyebrow', 'cat .homework', 'cat .the-game'])
+    expect(completions('cat .')).toEqual([
+      'cat .cheats',
+      'cat .eyebrow',
+      'cat .homework',
+      'cat .the-game',
+    ])
     expect(completions('cat ')).not.toContain('cat .the-game')
   })
 
@@ -510,5 +517,74 @@ describe('completions', () => {
     expect(completions('echo cheese')).toEqual([])
     expect(completions('echo cheese > .eyebrow')).toEqual([])
     expect(completions('echo cheese > wrong')).toEqual([])
+  })
+})
+
+describe('chained commands', () => {
+  it('completes the command being typed and keeps the ones before it', () => {
+    expect(completions('joke && he')).toEqual(['joke && help '])
+    expect(completions('joke &&he')).toEqual(['joke &&help '])
+    expect(completions('joke && ')).toEqual([])
+  })
+
+  it.each([
+    'dance',
+    'ls nowhere',
+    'tree nowhere',
+    'cd nowhere',
+    'cat nowhere',
+    'rm joke',
+    'sudo ls',
+  ])('%s fails, which stops a chain', (line) => expect(execute(line, ctx).failed).toBe(true))
+
+  it.each(['help', 'ls', 'ls .404', 'tree fun-stuff', 'cd ~', 'joke', 'echo hi'])(
+    '%s works, which lets a chain go on',
+    (line) => expect(execute(line, ctx).failed).toBeFalsy()
+  )
+})
+
+describe('cheat codes', () => {
+  it('runs a code in any case', () => {
+    expect(execute(cheats[Cheat.hesoyam].code.toLowerCase(), funCtx).action).toEqual({
+      type: TerminalActionType.cheat,
+      cheat: Cheat.hesoyam,
+    })
+  })
+
+  it('turns every code down in Professional mode', () => {
+    for (const id of cheatIds) {
+      expect(execute(cheats[id].code, ctx)).toEqual({
+        output: [CHEATS_REFUSED],
+        action: { type: TerminalActionType.none },
+        offersFun: true,
+        failed: true,
+      })
+    }
+  })
+
+  it('says whether a code switched its cheat on or off', () => {
+    const { code } = cheats[Cheat.rocketman]
+    expect(execute(code, funCtx).output).toEqual(['cheat activated'])
+    expect(execute(code, { ...funCtx, isCheatOn: () => true }).output).toEqual([
+      'cheat deactivated',
+    ])
+  })
+
+  it('cat .cheats prints every cheat on a page with its corner torn off', () => {
+    const { output, art } = execute('cat .cheats', ctx)
+    expect(art).toBe(true)
+    for (const id of cheatIds) expect(output.join('\n')).toContain(cheats[id].effect)
+    // Every line runs the full width until the tear, which slants in over the last two.
+    const widths = output.map((line) => line.length)
+    expect(new Set(widths.slice(0, -2)).size).toBe(1)
+    const [full, upper, lower] = widths.slice(-3)
+    expect(upper).toBeLessThan(full)
+    expect(lower).toBe(upper - 1)
+    expect(output.join('\n')).toContain(cheats[Cheat.hesoyam].code)
+  })
+
+  it('lists the clue file with the hidden files', () => {
+    expect(execute('ls -a', ctx).output[0]).toContain('.cheats')
+    expect(execute('ls', ctx).output[0]).not.toContain('.cheats')
   })
 })

@@ -1,12 +1,13 @@
+import { isTypingTarget } from '../../../../components/utils/is-typing-target'
 import { KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 import styles from './Terminal.module.scss'
 import { useFunMode } from '../../../../contexts/useFunMode'
+import { TERMINAL_PROMPT } from '../../../../data/terminal-prompt'
+import { SwitchToFun } from '../../../../components/CheatHud/SwitchToFun'
 import { TRAIN_DURATION_MS } from './ascii'
 import { cascadeTiming } from './terminal-cascade'
 import { useMatrixRain } from './useMatrixRain'
 import { TerminalLineKind, TerminalMode, useTerminal } from './useTerminal'
-
-const PROMPT = 'brent@butkow:~$'
 
 /**
  * A computed length in pixels, or zero. `column-gap` reads back as `normal` when it has not been set, and
@@ -19,13 +20,6 @@ function px(value: string): number {
 
 /** Pixels kept clear past the end of the line, so the caret is never flush against the edge. */
 const CARET_ROOM = 2
-
-function isTypingTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-  )
-}
 
 export function Terminal() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -358,10 +352,15 @@ export function Terminal() {
                 <p key={index} className={styles.line}>
                   {line.kind === TerminalLineKind.command && (
                     <span className={styles.prompt} aria-hidden="true">
-                      {PROMPT}{' '}
+                      {TERMINAL_PROMPT}{' '}
                     </span>
                   )}
-                  {line.text}
+                  {/* Plain text once Fun mode is on, when `fun` would switch it back off. */}
+                  {line.kind === TerminalLineKind.funOffer && !isFunMode ? (
+                    <SwitchToFun onClick={() => run(line.runs)} />
+                  ) : (
+                    line.text
+                  )}
                 </p>
               )
             )}
@@ -380,7 +379,7 @@ export function Terminal() {
         {mode !== TerminalMode.matrix && (
           <div className={styles.promptRow} ref={rowRef}>
             <span ref={promptRef} className={styles.prompt} aria-hidden="true">
-              {PROMPT}
+              {TERMINAL_PROMPT}
             </span>
             <div className={styles.inputWrap} ref={wrapRef}>
               <span ref={mirrorRef} className={styles.mirror} aria-hidden="true">

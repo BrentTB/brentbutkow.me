@@ -7,7 +7,10 @@ import { useFunMode } from '../../../../contexts/useFunMode'
 import { routePaths } from '../../../../routes/routes.paths'
 import { jokes } from '../../../../data/jokes'
 import { takeQueuedEyebrowText } from '../../eyebrow-queue'
+import { CHAIN_ERROR, FUN_MODE_COMMAND, joinChain } from './terminal-engine'
 import { TerminalLineKind, TerminalMode, useTerminal } from './useTerminal'
+import { Cheat, cheats } from '../../../../cheats/cheat-codes'
+import { getCheatState } from '../../../../cheats/cheat-store'
 import { CV_DOWNLOAD_NAME } from '../../../../data/cv'
 import { getProgress, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
@@ -73,6 +76,92 @@ describe('useTerminal', () => {
     )
     expect(getProgress().unlocked).toContain(VisitorAchievement.downloadedCv)
     clickSpy.mockRestore()
+  })
+
+  it('a cheat code activates the cheat and unlocks its trophy', () => {
+    const { result } = renderTerminal()
+    act(() => result.current.funMode.setIsFunMode(true))
+    runCommand(result, cheats[Cheat.bringItOn].code)
+    expect(getCheatState().notice).toBe(Cheat.bringItOn)
+    expect(getProgress().unlocked).toContain(VisitorAchievement.usedCheat)
+  })
+
+  it('typing a cheat that is on switches it off, and says so', () => {
+    const { result } = renderTerminal()
+    act(() => result.current.funMode.setIsFunMode(true))
+    const { code } = cheats[Cheat.rocketman]
+    runCommand(result, code)
+    expect(getCheatState().jetpackOn).toBe(true)
+    runCommand(result, code)
+    expect(getCheatState().jetpackOn).toBe(false)
+    expect(result.current.terminal.lines.at(-1)?.text).toBe('cheat deactivated')
+  })
+
+  const outputs = (result: { current: { terminal: ReturnType<typeof useTerminal> } }) =>
+    result.current.terminal.lines
+      .filter(({ kind }) => kind === TerminalLineKind.output)
+      .map(({ text }) => text)
+
+  it('runs a chain in order under the one line that was typed', () => {
+    const { result } = renderTerminal()
+    runCommand(result, 'echo one && echo two&&echo three')
+    expect(result.current.terminal.lines[0]).toEqual({
+      kind: TerminalLineKind.command,
+      text: 'echo one && echo two&&echo three',
+    })
+    expect(outputs(result)).toEqual(['one', 'two', 'three'])
+    act(() => result.current.terminal.recallHistory(-1))
+    expect(result.current.terminal.input).toBe('echo one && echo two&&echo three')
+  })
+
+  it('stops a chain at the first command that fails', () => {
+    const { result } = renderTerminal()
+    runCommand(result, 'echo one && dance && echo three')
+    expect(outputs(result)).toHaveLength(2)
+    expect(outputs(result)).not.toContain('three')
+  })
+
+  it.each(['&& joke', 'joke &&', 'joke && && joke'])('runs none of %s', (line) => {
+    const { result } = renderTerminal()
+    runCommand(result, line)
+    expect(outputs(result)).toEqual([CHAIN_ERROR])
+  })
+
+  it('runs what follows a mode switch in the new mode', () => {
+    const { result } = renderTerminal()
+    runCommand(result, 'whoami && fun && whoami && fun && whoami')
+    const answers = outputs(result)
+    expect(answers).toHaveLength(5)
+    expect(answers[2]).not.toBe(answers[0])
+    expect(answers[4]).toBe(answers[0])
+    expect(result.current.funMode.isFunMode).toBe(false)
+  })
+
+  it('clear in a chain wipes only what came before it', () => {
+    const { result } = renderTerminal()
+    runCommand(result, 'echo one && clear && echo two')
+    expect(result.current.terminal.lines).toEqual([{ kind: TerminalLineKind.output, text: 'two' }])
+  })
+
+  it('offers Fun mode for the rest of a chain, from the cheat that was turned down', () => {
+    const { result } = renderTerminal()
+    const { code } = cheats[Cheat.hesoyam]
+    runCommand(result, `echo one && ${code} && echo two`)
+    expect(outputs(result)).not.toContain('two')
+    expect(result.current.terminal.lines.at(-1)?.runs).toBe(
+      joinChain([FUN_MODE_COMMAND, code, 'echo two'])
+    )
+  })
+
+  it('offers Fun mode after a cheat in Professional, and not in Fun mode', () => {
+    const { result } = renderTerminal()
+    const offers = () =>
+      result.current.terminal.lines.filter(({ kind }) => kind === TerminalLineKind.funOffer)
+    runCommand(result, cheats[Cheat.hesoyam].code)
+    expect(offers()).toHaveLength(1)
+    act(() => result.current.funMode.setIsFunMode(true))
+    runCommand(result, cheats[Cheat.hesoyam].code)
+    expect(offers()).toHaveLength(1)
   })
 
   it('cd navigates the router', () => {

@@ -1,0 +1,25 @@
+.fireball,
+.ring {
+  --size: clamp(130px, 22vw, 240px);
+
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.fireball {
+  background: radial-gradient(
+    closest-side,
+    var(--accent-strong),
+    var(--accent) 30%,
+    rgba(var(--danger-rgb), 0.75) 60%,
+    transparent
+  );
+}
+
+.ring {
+  border: 2px solid var(--accent);
+}

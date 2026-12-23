@@ -1,0 +1,13 @@
+// The transform properties skip inline elements, so a link inside a sentence turns into a box while it
+// floats. Being positioned puts it above what it drifts over.
+[data-bubble] {
+  z-index: 5;
+}
+
+[data-bubble~='inline'] {
+  display: inline-block !important;
+}
+
+[data-bubble~='static'] {
+  position: relative;
+}
