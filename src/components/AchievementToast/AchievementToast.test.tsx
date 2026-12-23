@@ -3,6 +3,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 import { routePaths } from '../../routes/routes.paths'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FunModeProvider } from '../../contexts/FunModeProvider'
+import { useFunMode } from '../../contexts/useFunMode'
 import { FUN_MODE_CLASS } from '../../modes/fun-mode'
 import { visitorAchievementCopy } from '../../achievements/data'
 import {
@@ -12,7 +13,12 @@ import {
   unlock,
   VisitorAchievement,
 } from '../../achievements/visitor-achievements'
-import { AchievementToast, TOAST_EXIT_MS, TOAST_VISIBLE_MS } from './AchievementToast'
+import {
+  AchievementToast,
+  TOAST_EXIT_MS,
+  TOAST_SEEN_MS,
+  TOAST_VISIBLE_MS,
+} from './AchievementToast'
 import styles from './AchievementToast.module.scss'
 
 function LocationProbe() {
@@ -25,6 +31,13 @@ function LocationProbe() {
   )
 }
 
+function ModeFlip() {
+  const { isFunMode, setIsFunMode } = useFunMode()
+  return <button onClick={() => setIsFunMode(!isFunMode)}>flip</button>
+}
+
+const flipMode = () => fireEvent.click(screen.getByRole('button', { name: 'flip' }))
+
 /** Fun mode on, with its own first-time trophy already shown, so only the test's unlocks queue. */
 function startInFunMode() {
   localStorage.setItem(FUN_MODE_CLASS, 'true')
@@ -32,12 +45,19 @@ function startInFunMode() {
   markAnnounced(VisitorAchievement.journeyBegins)
 }
 
+const setTabHidden = (hidden: boolean) =>
+  act(() => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden)
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+
 const renderToast = () =>
   render(
     <MemoryRouter initialEntries={[routePaths.home]}>
       <FunModeProvider>
         <AchievementToast />
         <LocationProbe />
+        <ModeFlip />
       </FunModeProvider>
     </MemoryRouter>
   )
@@ -46,6 +66,7 @@ describe('AchievementToast', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => {
     cleanup()
+    vi.restoreAllMocks()
     vi.useRealTimers()
     localStorage.clear()
   })
@@ -88,5 +109,58 @@ describe('AchievementToast', () => {
     expect(screen.getByRole('status').textContent).toBe('')
     act(() => vi.advanceTimersByTime(TOAST_VISIBLE_MS + TOAST_EXIT_MS))
     expect(getProgress().unannounced).toEqual([VisitorAchievement.usedTerminal])
+  })
+
+  it('does not replay a toast already seen when Fun mode is flipped off and on', () => {
+    startInFunMode()
+    unlock(VisitorAchievement.usedTerminal)
+    renderToast()
+    act(() => vi.advanceTimersByTime(TOAST_SEEN_MS))
+    flipMode()
+    expect(getProgress().unannounced).toEqual([])
+    flipMode()
+    expect(screen.getByRole('status').textContent).toBe('')
+  })
+
+  it('shows a toast again when Fun mode was left before it could be seen', () => {
+    startInFunMode()
+    unlock(VisitorAchievement.usedTerminal)
+    renderToast()
+    act(() => vi.advanceTimersByTime(TOAST_SEEN_MS - 1))
+    flipMode()
+    expect(screen.getByRole('status').textContent).toBe('')
+    flipMode()
+    expect(screen.getByRole('status').textContent).toContain(
+      visitorAchievementCopy[VisitorAchievement.usedTerminal].title
+    )
+  })
+
+  it('leaves an unlock queued while its tab is hidden, for the tab on screen to show', () => {
+    startInFunMode()
+    unlock(VisitorAchievement.usedTerminal)
+    renderToast()
+    setTabHidden(true)
+    act(() => vi.advanceTimersByTime(TOAST_VISIBLE_MS + TOAST_EXIT_MS))
+    expect(getProgress().unannounced).toEqual([VisitorAchievement.usedTerminal])
+    setTabHidden(false)
+    expect(screen.getByRole('status').textContent).toContain(
+      visitorAchievementCopy[VisitorAchievement.usedTerminal].title
+    )
+  })
+
+  it('gives a repeat of the same trophy a full showing, not the tail of its last exit', () => {
+    startInFunMode()
+    unlock(VisitorAchievement.usedTerminal)
+    renderToast()
+    act(() => vi.advanceTimersByTime(TOAST_VISIBLE_MS + TOAST_EXIT_MS))
+    act(() => {
+      localStorage.clear()
+      startInFunMode()
+      unlock(VisitorAchievement.usedTerminal)
+    })
+    const toast = screen.getByRole('link')
+    expect(toast.className).not.toContain(styles.leaving)
+    act(() => vi.advanceTimersByTime(TOAST_VISIBLE_MS))
+    expect(toast.className).toContain(styles.leaving)
   })
 })
