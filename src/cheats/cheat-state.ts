@@ -19,11 +19,19 @@ export type CheatState = {
   bubblesOn: boolean
   /** How many times the page has been blown up. Each new one sets off another. */
   bigBangs: number
+  /** How many tanks have been asked for. Each new one drives across once. */
+  tanks: number
   hudVisible: boolean
   /** The cheat whose "Cheat activated" popup is up. */
   notice: Cheat | null
   /** Counts every cheat used, so the same code twice in a row still restarts the popup. */
   activations: number
+  /** Whether the "too professional" note is up. */
+  refused: boolean
+  /** The cheat it turned down, or null when that was the arrow code. */
+  refusedCheat: Cheat | null
+  /** Counts every code turned down, so another one restarts the note. */
+  refusals: number
 }
 
 export const INITIAL_CHEAT_STATE: CheatState = {
@@ -34,9 +42,13 @@ export const INITIAL_CHEAT_STATE: CheatState = {
   jetpackOn: false,
   bubblesOn: false,
   bigBangs: 0,
+  tanks: 0,
   hudVisible: false,
   notice: null,
   activations: 0,
+  refused: false,
+  refusedCheat: null,
+  refusals: 0,
 }
 
 /** The cheats that stay on until they are typed again, and the switch each one flips. */
@@ -75,6 +87,8 @@ function cheatEffect(state: CheatState, cheat: Cheat): Partial<CheatState> {
       return { bigBangs: state.bigBangs + 1 }
     case Cheat.bubbleCars:
       return { bubblesOn: !state.bubblesOn }
+    case Cheat.tank:
+      return { tanks: state.tanks + 1 }
   }
 }
 
@@ -84,6 +98,31 @@ export const applyCheat = (state: CheatState, cheat: Cheat): CheatState => ({
   hudVisible: true,
   notice: cheat,
   activations: state.activations + 1,
+})
+
+export const refuseCheat = (state: CheatState, cheat: Cheat | null): CheatState => ({
+  ...state,
+  refused: true,
+  refusedCheat: cheat,
+  refusals: state.refusals + 1,
+})
+
+export const clearRefusal = (state: CheatState): CheatState => ({ ...state, refused: false })
+
+/** Ends whatever is going on, for a switch to Professional mode. Keeps what the HUD has counted up. */
+export const stopCheats = ({
+  health,
+  armour,
+  money,
+  activations,
+  refusals,
+}: CheatState): CheatState => ({
+  ...INITIAL_CHEAT_STATE,
+  health,
+  armour,
+  money,
+  activations,
+  refusals,
 })
 
 export const loseStar = (state: CheatState): CheatState => ({

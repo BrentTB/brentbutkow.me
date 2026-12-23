@@ -35,7 +35,7 @@ describe('cheat store', () => {
   it('the arrow code goes through its whole pool before repeating', () => {
     const pool = cheatIds.filter((id) => cheats[id].inArrowPool)
     const seen = pool.map(() => {
-      activateRandomCheat(true)
+      activateRandomCheat()
       return getCheatState().notice
     })
     expect(new Set(seen)).toEqual(new Set(pool))
@@ -43,7 +43,7 @@ describe('cheat store', () => {
 
   it('the arrow code never switches a cheat off', () => {
     activateCheat(Cheat.rocketman)
-    for (let i = 0; i < cheatIds.length * 2; i++) activateRandomCheat(true)
+    for (let i = 0; i < cheatIds.length * 2; i++) activateRandomCheat()
     expect(isCheatOn(getCheatState(), Cheat.rocketman)).toBe(true)
   })
 

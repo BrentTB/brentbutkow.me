@@ -1,5 +1,5 @@
 import type { Rng } from '../../../utils/rng'
-import type { Debris } from './find-debris'
+import type { Debris } from '../debris/find-debris'
 
 export type Blast = { x: number; y: number; debris: Debris[] }
 

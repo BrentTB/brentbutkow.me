@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import styles from './NotFoundPage.module.scss'
 import { useFunMode } from '../../contexts/useFunMode'
+import { TERMINAL_PROMPT } from '../../data/terminal-prompt'
 import { useParticleField } from './useParticleField'
 import { unlock, VisitorAchievement } from '../../achievements/visitor-achievements'
 
@@ -36,7 +37,7 @@ export function NotFoundPage() {
     <main className={styles.main}>
       <div className={styles.content}>
         <p className={styles.shellLine}>
-          <span className={styles.prompt}>brent@butkow:~$</span> cd {attempted}
+          <span className={styles.prompt}>{TERMINAL_PROMPT}</span> cd {attempted}
         </p>
         <p className={styles.shellError}>bash: cd: {attempted}: No such file or directory</p>
         <h1>Page not found</h1>

@@ -1,18 +1,22 @@
-import { CSSProperties, useEffect } from 'react'
+import { CSSProperties, useEffect, useRef } from 'react'
 import { cheats } from '../../cheats/cheat-codes'
 import {
   clearNotice,
+  clearRefusal,
   FULL_STAT,
   hideHud,
   INITIAL_CHEAT_STATE,
   isCheatSwitchedOff,
   loseStar,
   MAX_STARS,
+  stopCheats,
 } from '../../cheats/cheat-state'
 import { updateCheatState, useCheatState } from '../../cheats/cheat-store'
 import { useCheatCodes } from '../../cheats/useCheatCodes'
 import { useFunMode } from '../../contexts/useFunMode'
 import { useCountUp } from '../../cheats/useCountUp'
+import { CheatRefusal } from './CheatRefusal'
+import { useSearchlights } from './useSearchlights'
 import styles from './CheatHud.module.scss'
 
 export const NOTICE_MS = 3000
@@ -20,8 +24,10 @@ const NOTICE_EXIT_MS = 300
 export const STAR_MS = 5000
 export const HUD_MS = 8000
 
-/** Stars at which a second searchlight joins the first. */
-export const SECOND_LIGHT_STARS = 4
+/** Stars that bring out the first searchlight. Fewer only get the red and blue lights. */
+export const SEARCHLIGHT_STARS = 4
+/** Each star from there on brings one more. */
+const MAX_SEARCHLIGHTS = MAX_STARS - SEARCHLIGHT_STARS + 1
 
 const MONEY_DIGITS = 8
 
@@ -92,8 +98,8 @@ function Stars({ count }: { count: number }) {
 }
 
 /**
- * Listens for cheat codes and shows what they do: the popup, the GTA-style HUD and the police lights,
- * joined by a searchlight in Fun mode.
+ * Listens for cheat codes and shows what they do: the popup, the GTA-style HUD, the police lights and
+ * the searchlight. In Professional mode a code only gets a note.
  */
 export function CheatHud() {
   useCheatCodes()
@@ -101,6 +107,11 @@ export function CheatHud() {
   const state = useCheatState()
   const { health, armour, money, stars, hudVisible, notice, activations } = state
   const switchedOff = notice !== null && isCheatSwitchedOff(state, notice)
+
+  // Nothing carries on into Professional mode, and the note has no place in Fun mode.
+  useEffect(() => {
+    updateCheatState(isFunMode ? clearRefusal : stopCheats)
+  }, [isFunMode])
 
   useEffect(() => {
     if (!notice) return
@@ -118,11 +129,15 @@ export function CheatHud() {
     return () => clearTimeout(timer)
   }, [hudVisible, stars, activations])
 
+  const searchlights = stars - SEARCHLIGHT_STARS + 1
+  const search = useRef<HTMLDivElement>(null)
+  useSearchlights(search, searchlights)
   const heat = { '--heat': stars / MAX_STARS } as CSSProperties
 
   // The live region is always mounted, so screen readers hear the first cheat too.
   return (
     <>
+      <CheatRefusal />
       <div className={styles.noticeRegion} role="status">
         {notice && (
           <div
@@ -140,12 +155,17 @@ export function CheatHud() {
       </div>
       {activations > 0 && (
         <div aria-hidden="true">
-          {isFunMode && (
-            <div className={`${styles.search} ${stars > 0 ? styles.searching : ''}`} style={heat}>
-              <span className={styles.spot} />
-              {stars >= SECOND_LIGHT_STARS && <span className={styles.spot} />}
-            </div>
-          )}
+          <div
+            ref={search}
+            className={`${styles.search} ${stars >= SEARCHLIGHT_STARS ? styles.searching : ''}`}
+            style={heat}
+          >
+            {Array.from({ length: MAX_SEARCHLIGHTS }, (_, index) => (
+              <span key={index} className={styles.route}>
+                <span className={`${styles.spot} ${index < searchlights ? styles.lightOn : ''}`} />
+              </span>
+            ))}
+          </div>
           <div className={`${styles.lights} ${stars > 0 ? styles.flashing : ''}`} style={heat} />
           <div className={`${styles.hud} ${hudVisible ? styles.visible : ''}`}>
             <span className={styles.stats}>

@@ -229,7 +229,7 @@ $edge: max(20px, env(safe-area-inset-right));
   }
 }
 
-// Fun mode's police helicopter: the page dims a little and a searchlight sweeps over it.
+// The police helicopter: the page dims a little and a searchlight sweeps over it.
 .search {
   position: fixed;
   inset: 0;
@@ -239,18 +239,21 @@ $edge: max(20px, env(safe-area-inset-right));
   background: color-mix(in srgb, var(--bg) calc(20% + 35% * var(--heat)), transparent);
   opacity: 0;
   visibility: hidden;
+  // Leaves late, so the last light is seen going out.
   transition:
-    opacity 700ms ease,
-    visibility 700ms,
+    opacity 700ms 450ms ease,
+    visibility 700ms 450ms,
     background-color 700ms ease;
 }
 
 .searching {
   opacity: 1;
   visibility: visible;
+  transition-delay: 0s;
 }
 
-.spot {
+// Carries a light along its path. It stops while the light has the mouse.
+.route {
   --size: clamp(220px, 32vw, 400px);
 
   position: absolute;
@@ -258,20 +261,56 @@ $edge: max(20px, env(safe-area-inset-right));
   left: calc(var(--size) / -2);
   width: var(--size);
   height: var(--size);
+  animation: sweep 13s ease-in-out infinite alternate;
+
+  // The others fly the same route out of step: the second backwards, the third from halfway along.
+  &:nth-child(2) {
+    animation-duration: 17s;
+    animation-direction: alternate-reverse;
+  }
+
+  &:nth-child(3) {
+    animation-duration: 21s;
+    animation-delay: -10s;
+  }
+}
+
+// Registered, so the brightness can be eased.
+@property --glow {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.16;
+}
+
+.spot {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgba(255, 255, 255, 0.16),
-    rgba(255, 255, 255, 0.09) 80%,
+    rgba(255, 255, 255, var(--glow)),
+    rgba(255, 255, 255, calc(var(--glow) * 0.56)) 80%,
     transparent
   );
   backdrop-filter: brightness(1.7);
-  animation: sweep 13s ease-in-out infinite alternate;
+  // Off is shrunk to nothing, wherever it is on its route.
+  scale: 0;
+  transition: scale 550ms cubic-bezier(0.5, 0, 0.9, 0.5);
+}
 
-  // The second one flies the same route, backwards and out of step.
-  & + & {
-    animation-duration: 17s;
-    animation-direction: alternate-reverse;
+.lightOn {
+  scale: 1;
+  transition:
+    scale 450ms cubic-bezier(0.1, 0.7, 0.3, 1),
+    --glow 250ms ease,
+    backdrop-filter 250ms ease;
+
+  // Closed in on the mouse. Lights that share it split the extra brightness between them.
+  &[data-locked] {
+    --glow: calc(0.32 / var(--locked, 1));
+
+    scale: 0.75;
+    backdrop-filter: brightness(calc(1 + 1.3 / var(--locked, 1)));
   }
 }
 
@@ -326,23 +365,23 @@ $edge: max(20px, env(safe-area-inset-right));
 
 @keyframes sweep {
   0% {
-    transform: translate(12vw, 30vh);
+    translate: 12vw 30vh;
   }
 
   25% {
-    transform: translate(58vw, 22vh);
+    translate: 58vw 22vh;
   }
 
   50% {
-    transform: translate(82vw, 62vh);
+    translate: 82vw 62vh;
   }
 
   75% {
-    transform: translate(36vw, 80vh);
+    translate: 36vw 80vh;
   }
 
   100% {
-    transform: translate(64vw, 46vh);
+    translate: 64vw 46vh;
   }
 }
 

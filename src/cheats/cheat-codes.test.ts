@@ -31,8 +31,8 @@ describe('cheat codes', () => {
   })
 
   it('finds a code at the end of the trail, whatever came before', () => {
-    expect(cheatAtEndOf(`XYZ${cheats[Cheat.hesoyam].code}`, true)).toBe(Cheat.hesoyam)
-    expect(cheatAtEndOf(`${cheats[Cheat.hesoyam].code}X`, true)).toBeNull()
+    expect(cheatAtEndOf(`XYZ${cheats[Cheat.hesoyam].code}`)).toBe(Cheat.hesoyam)
+    expect(cheatAtEndOf(`${cheats[Cheat.hesoyam].code}X`)).toBeNull()
   })
 
   it('takes both arrow orders', () => {
@@ -41,20 +41,7 @@ describe('cheat codes', () => {
   })
 
   it('matches a whole line in any case, and nothing longer', () => {
-    expect(cheatForCode(' hesoyam ', false)).toBe(Cheat.hesoyam)
-    expect(cheatForCode('hesoyam please', false)).toBeNull()
-  })
-
-  it('ignores a cheat in Professional mode once its switch is off', () => {
-    const config = cheats[Cheat.hesoyam]
-    const original = config.allowedInProfessional
-    config.allowedInProfessional = false
-    try {
-      expect(cheatForCode(config.code, false)).toBeNull()
-      expect(cheatAtEndOf(config.code, false)).toBeNull()
-      expect(cheatForCode(config.code, true)).toBe(Cheat.hesoyam)
-    } finally {
-      config.allowedInProfessional = original
-    }
+    expect(cheatForCode(' hesoyam ')).toBe(Cheat.hesoyam)
+    expect(cheatForCode('hesoyam please')).toBeNull()
   })
 })

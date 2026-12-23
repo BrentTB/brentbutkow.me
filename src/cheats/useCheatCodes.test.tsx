@@ -3,6 +3,8 @@ import { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { FunModeProvider } from '../contexts/FunModeProvider'
+import { getProgress, VisitorAchievement } from '../achievements/visitor-achievements'
+import { FUN_MODE_CLASS } from '../modes/fun-mode'
 import { browsableRoutePaths } from '../routes/routes.meta'
 import { routePaths } from '../routes/routes.paths'
 import { ARROW_CODES, Cheat, cheats } from './cheat-codes'
@@ -36,6 +38,7 @@ const { code } = cheats[Cheat.hesoyam]
 describe('useCheatCodes', () => {
   beforeEach(() => {
     localStorage.clear()
+    localStorage.setItem(FUN_MODE_CLASS, 'true')
     updateCheatState(() => INITIAL_CHEAT_STATE)
   })
   afterEach(() => {
@@ -55,6 +58,15 @@ describe('useCheatCodes', () => {
     listenOn(routePaths.home)
     press(arrows)
     expect(getCheatState().activations).toBe(1)
+  })
+
+  it.each([code, ...ARROW_CODES])('turns %s down in Professional mode', (typed) => {
+    localStorage.clear()
+    listenOn(routePaths.home)
+    press(typed)
+    press(typed)
+    expect(getCheatState()).toMatchObject({ activations: 0, refused: true, refusals: 2 })
+    expect(getProgress().unlocked).not.toContain(VisitorAchievement.usedCheat)
   })
 
   it('leaves form fields alone', () => {
@@ -79,7 +91,7 @@ describe('useCheatCodes', () => {
     expect(nullSpace).toBeDefined()
     listenOn(nullSpace!)
     press(code)
-    expect(getCheatState().activations).toBe(0)
+    expect(getCheatState()).toMatchObject({ activations: 0, refusals: 0 })
   })
 
   it('stops listening on unmount', () => {

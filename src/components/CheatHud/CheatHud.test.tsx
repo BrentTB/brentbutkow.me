@@ -7,7 +7,8 @@ import { activateCheat, getCheatState, updateCheatState } from '../../cheats/che
 import { COUNT_UP_MS } from '../../cheats/useCountUp'
 import { FUN_MODE_CLASS } from '../../modes/fun-mode'
 import { FunModeProvider } from '../../contexts/FunModeProvider'
-import { CheatHud, HUD_MS, NOTICE_MS, SECOND_LIGHT_STARS, STAR_MS } from './CheatHud'
+import { useFunMode } from '../../contexts/useFunMode'
+import { CheatHud, HUD_MS, NOTICE_MS, SEARCHLIGHT_STARS, STAR_MS } from './CheatHud'
 import styles from './CheatHud.module.scss'
 
 const renderHud = () =>
@@ -19,12 +20,15 @@ const renderHud = () =>
     </MemoryRouter>
   )
 
+const popup = () => document.querySelector(`.${styles.noticeRegion}`)!
+
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 
 describe('CheatHud', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     localStorage.clear()
+    localStorage.setItem(FUN_MODE_CLASS, 'true')
     updateCheatState(() => INITIAL_CHEAT_STATE)
   })
   afterEach(() => {
@@ -40,9 +44,9 @@ describe('CheatHud', () => {
   it('names the cheat in the popup, then clears it', () => {
     renderHud()
     act(() => activateCheat(Cheat.hesoyam))
-    expect(screen.getByRole('status').textContent).toContain(cheats[Cheat.hesoyam].code)
+    expect(popup().textContent).toContain(cheats[Cheat.hesoyam].code)
     wait(NOTICE_MS)
-    expect(screen.getByRole('status').textContent).toBe('')
+    expect(popup().textContent).toBe('')
   })
 
   it('says so when a cheat is switched off', () => {
@@ -59,7 +63,7 @@ describe('CheatHud', () => {
     wait(NOTICE_MS - 1)
     act(() => activateCheat(Cheat.hesoyam))
     wait(NOTICE_MS - 1)
-    expect(screen.getByRole('status').textContent).not.toBe('')
+    expect(popup().textContent).not.toBe('')
   })
 
   it('drops the wanted level a star at a time, then hides the HUD', () => {
@@ -89,21 +93,45 @@ describe('CheatHud', () => {
     expect(fills()).toEqual(scaled(CHEAT_ARMOUR, FULL_STAT))
   })
 
-  it('sweeps searchlights in Fun mode, the second only while the wanted level is high', () => {
-    localStorage.setItem(FUN_MODE_CLASS, 'true')
+  it('sends the helicopter only for a high wanted level, losing a light with each star', () => {
     const { container } = renderHud()
-    const spots = () => container.querySelectorAll(`.${styles.spot}`).length
+    const lit = (className: string) => container.querySelector(`.${className}`) !== null
+    const spots = () => container.querySelectorAll(`.${styles.lightOn}`).length
     act(() => activateCheat(Cheat.bringItOn))
-    expect(spots()).toBe(2)
-    for (let stars = MAX_STARS; stars >= SECOND_LIGHT_STARS; stars--) wait(STAR_MS)
-    expect(getCheatState().stars).toBe(SECOND_LIGHT_STARS - 1)
-    expect(spots()).toBe(1)
+    for (let stars = MAX_STARS; stars > 0; stars--) {
+      expect(getCheatState().stars).toBe(stars)
+      expect(lit(styles.flashing)).toBe(true)
+      expect(lit(styles.searching)).toBe(stars >= SEARCHLIGHT_STARS)
+      expect(spots()).toBe(Math.max(stars - SEARCHLIGHT_STARS + 1, 0))
+      wait(STAR_MS)
+    }
+    expect(lit(styles.flashing)).toBe(false)
   })
 
-  it('has no searchlight in Professional mode', () => {
-    const { container } = renderHud()
+  it('switching to Professional mode ends whatever is running', () => {
+    let leaveFunMode = () => {}
+    const Switch = () => {
+      const { setIsFunMode } = useFunMode()
+      leaveFunMode = () => setIsFunMode(false)
+      return null
+    }
+    render(
+      <MemoryRouter>
+        <FunModeProvider>
+          <CheatHud />
+          <Switch />
+        </FunModeProvider>
+      </MemoryRouter>
+    )
     act(() => activateCheat(Cheat.bringItOn))
-    expect(container.querySelector(`.${styles.lights}`)).not.toBeNull()
-    expect(container.querySelector(`.${styles.spot}`)).toBeNull()
+    act(() => activateCheat(Cheat.rocketman))
+    act(() => leaveFunMode())
+    expect(getCheatState()).toMatchObject({
+      stars: 0,
+      jetpackOn: false,
+      hudVisible: false,
+      notice: null,
+    })
+    expect(popup().textContent).toBe('')
   })
 })

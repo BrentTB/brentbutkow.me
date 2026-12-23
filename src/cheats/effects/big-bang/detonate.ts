@@ -1,57 +1,10 @@
 import { Blast, planBlasts, planTimeline, shardFlight } from './blasts'
-import { Debris, findDebris, TRANSPARENT } from './find-debris'
+import { findDebris } from '../debris/find-debris'
+import { createLayer, createShard, playOver, sourcesOf } from '../debris/overlay'
 import styles from './big-bang.module.scss'
 
 const FIREBALL_MS = 620
 const FADE_MS = 1600
-
-/** Enough of the original's look to pass for it outside its place on the page. */
-const COPIED_STYLES = [
-  'color',
-  'font-family',
-  'font-size',
-  'font-style',
-  'font-weight',
-  'font-feature-settings',
-  'letter-spacing',
-  'text-transform',
-] as const
-const COPIED_BOX_STYLES = [
-  ...COPIED_STYLES,
-  'align-items',
-  'background-color',
-  'border',
-  'border-radius',
-  'box-sizing',
-  'gap',
-  'justify-content',
-  'line-height',
-  'padding',
-] as const
-
-function createShard({ source, text, left, top, width, height }: Debris): Element {
-  const style = getComputedStyle(source)
-  const shard = text === null ? source.cloneNode(true) : document.createElement('span')
-  if (!(shard instanceof HTMLElement || shard instanceof SVGElement)) return source
-  for (const property of text === null ? COPIED_BOX_STYLES : COPIED_STYLES) {
-    shard.style.setProperty(property, style.getPropertyValue(property))
-  }
-  if (text === null) {
-    shard.removeAttribute('id')
-    shard.style.width = `${width}px`
-    if (style.display === 'inline') shard.style.display = 'inline-block'
-  } else {
-    shard.textContent = text
-    shard.style.lineHeight = `${height}px`
-    // Gradient lettering is a clipped background behind see-through text.
-    if (style.color === TRANSPARENT) shard.style.color = 'var(--accent)'
-  }
-  shard.style.height = `${height}px`
-  shard.style.left = `${left + window.scrollX}px`
-  shard.style.top = `${top + window.scrollY}px`
-  shard.classList.add(styles.shard)
-  return shard
-}
 
 function addFireball(layer: Element, { x, y }: Blast, delay: number): Animation[] {
   return [
@@ -73,19 +26,6 @@ function addFireball(layer: Element, { x, y }: Blast, delay: number): Animation[
     )
   })
 }
-
-function createLayer(): HTMLElement {
-  const { clientWidth, scrollHeight } = document.documentElement
-  const layer = document.createElement('div')
-  layer.className = styles.layer
-  layer.setAttribute('aria-hidden', 'true')
-  layer.inert = true
-  layer.style.width = `${clientWidth}px`
-  layer.style.height = `${scrollHeight}px`
-  return layer
-}
-
-const sourcesOf = (debris: Debris[]): Element[] => [...new Set(debris.map(({ source }) => source))]
 
 /** Reduced motion: each part of the page fades out and back in turn, and nothing moves. */
 function fadeInTurn(blasts: Blast[]): Animation[] {
@@ -137,14 +77,5 @@ export function detonate(root: Element, still: boolean): () => void {
   for (const { shard, keyframes } of flights) {
     animations.push(shard.animate(keyframes, { duration: total }))
   }
-  for (const source of sourcesOf(debris)) {
-    animations.push(source.animate([{ opacity: 0 }, { opacity: 0 }], { duration: total }))
-  }
-
-  const timer = setTimeout(() => layer.remove(), total)
-  return () => {
-    clearTimeout(timer)
-    animations.forEach((animation) => animation.cancel())
-    layer.remove()
-  }
+  return playOver(layer, sourcesOf(debris), animations, total)
 }

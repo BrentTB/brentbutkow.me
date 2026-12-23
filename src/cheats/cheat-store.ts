@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { unlock, VisitorAchievement } from '../achievements/visitor-achievements'
 import { createShuffledCycle } from '../utils/shuffled-cycle'
-import { Cheat, cheatIds, cheats, isCheatAllowed } from './cheat-codes'
+import { Cheat, cheatIds, cheats } from './cheat-codes'
 import { applyCheat, CheatState, INITIAL_CHEAT_STATE, isCheatOn } from './cheat-state'
 
 // Lives in memory: it follows the visitor between pages, and a reload starts a new game.
@@ -38,7 +38,7 @@ const arrowPool = createShuffledCycle(cheatIds.filter((id) => cheats[id].inArrow
  * The arrow code's payoff: a random cheat, with no repeats until each has had a turn. Skips one that
  * is already on, since picking it would only switch it off.
  */
-export function activateRandomCheat(isFunMode: boolean) {
-  const cheat = arrowPool.next((id) => isCheatAllowed(id, isFunMode) && !isCheatOn(state, id))
+export function activateRandomCheat() {
+  const cheat = arrowPool.next((id) => !isCheatOn(state, id))
   if (cheat) activateCheat(cheat)
 }

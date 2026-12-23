@@ -1,7 +1,7 @@
 import { routePaths } from '../../../../routes/routes.paths'
 import { projects } from '../../../Projects/data'
 import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
-import { Cheat, cheatForCode } from '../../../../cheats/cheat-codes'
+import { Cheat, cheatForCode, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
 import { STEAM_LOCOMOTIVE, cowsay } from './ascii'
 import { cheatSheet } from './cheat-sheet'
 
@@ -35,7 +35,7 @@ import { cheatSheet } from './cheat-sheet'
 //   cat .homework                 rickroll — opens the official video in a new tab
 //   cat .eyebrow                  explains the write below
 //   cat .cheats                   a torn magazine page of cheat codes, some letters smudged out
-//   HESOYAM, BRINGITON, …         GTA cheat codes (any case) — see src/cheats/cheat-codes.ts
+//   HESOYAM, BRINGITON, …         GTA cheat codes (any case, Fun mode only) — see src/cheats/cheat-codes.ts
 //   echo [text] > .eyebrow        queues [text] as the hero's next typed eyebrow line (one-shot);
 //                                 the `>` redirect target Tab-completes to .eyebrow
 //   try 'help'                    typing the placeholder literally → "real funny."
@@ -472,8 +472,9 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
   const dadIntro = DAD_INTRO.exec(rawInput.trim())
   if (dadIntro) return { output: [dadGreeting(dadIntro[1], ctx.isFunMode)], action: none }
 
-  const cheat = cheatForCode(rawInput, ctx.isFunMode)
+  const cheat = cheatForCode(rawInput)
   if (cheat) {
+    if (!ctx.isFunMode) return { output: [CHEATS_REFUSED], action: none }
     return {
       output: [ctx.isCheatOn(cheat) ? 'cheat deactivated' : 'cheat activated'],
       action: { type: TerminalActionType.cheat, cheat },

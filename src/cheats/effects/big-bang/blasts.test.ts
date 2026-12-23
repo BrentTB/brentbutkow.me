@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { seededRng } from '../../../utils/rng'
 import { planBlasts, planTimeline, shardFlight } from './blasts'
-import type { Debris } from './find-debris'
+import type { Debris } from '../debris/find-debris'
 
 const piece = (left: number, top: number): Debris => ({
   source: document.createElement('p'),

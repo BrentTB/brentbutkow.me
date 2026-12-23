@@ -4,9 +4,13 @@ import { isTypingTarget } from '../components/utils/is-typing-target'
 import { useFunMode } from '../contexts/useFunMode'
 import { cheatAtEndOf, codeCharacter, endsWithArrowCode, LONGEST_CODE } from './cheat-codes'
 import { cheatsWorkAt } from './cheat-paths'
-import { activateCheat, activateRandomCheat } from './cheat-store'
+import { refuseCheat } from './cheat-state'
+import { activateCheat, activateRandomCheat, updateCheatState } from './cheat-store'
 
-/** Listens for cheat codes typed anywhere on the page, outside form fields. */
+/**
+ * Listens for cheat codes typed anywhere on the page, outside form fields. They run in Fun mode, and
+ * get turned down in Professional.
+ */
 export function useCheatCodes() {
   const { isFunMode } = useFunMode()
   const { pathname } = useLocation()
@@ -23,11 +27,12 @@ export function useCheatCodes() {
       if (!character) return
       trail = (trail + character).slice(-LONGEST_CODE)
 
-      const cheat = cheatAtEndOf(trail, isFunMode)
-      if (cheat) activateCheat(cheat)
-      else if (endsWithArrowCode(trail)) activateRandomCheat(isFunMode)
-      else return
+      const cheat = cheatAtEndOf(trail)
+      if (!cheat && !endsWithArrowCode(trail)) return
       trail = ''
+      if (!isFunMode) updateCheatState((current) => refuseCheat(current, cheat))
+      else if (cheat) activateCheat(cheat)
+      else activateRandomCheat()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

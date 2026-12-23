@@ -14,6 +14,7 @@ const SMUDGED: Record<Cheat, readonly number[]> = {
   [Cheat.rocketman]: [6, 7],
   [Cheat.bigBang]: [1],
   [Cheat.bubbleCars]: [2, 3, 4],
+  [Cheat.tank]: [7, 8],
 }
 
 const smudge = (cheat: Cheat): string =>
@@ -21,20 +22,19 @@ const smudge = (cheat: Cheat): string =>
     .map((letter, index) => (SMUDGED[cheat].includes(index) ? SMUDGE : letter))
     .join('')
 
-const row = (text = ''): string => `| ${text.padEnd(WIDTH)} |`
+const row = (text = ''): string => `│ ${text.padEnd(WIDTH)} │`
 
-// The bottom right corner is ripped away, taking the end of the arrow code with it. The tear runs down
-// the gap between the two columns.
-const zigzag = (length: number): string => '/\\'.repeat(length).slice(0, length)
+// The bottom right corner is ripped away, taking the end of the arrow code with it. The tear slants
+// down through the gap between the two columns. Carets sit level with the turn of a line-drawn corner.
 const tornCorner = [
-  `| ${'↑ ↑ ↓ ↓ ← ←'.padEnd(CODE_WIDTH)}+${zigzag(WIDTH - CODE_WIDTH)}+`,
-  `|${' '.repeat(CODE_WIDTH + 1)}|`,
-  `+${zigzag(CODE_WIDTH + 1)}+`,
+  `│ ${'↑ ↑ ↓ ↓ ← ←'.padEnd(CODE_WIDTH)} /${'^'.repeat(WIDTH - CODE_WIDTH - 1)}┘`,
+  `│${' '.repeat(CODE_WIDTH + 1)}/`,
+  `└${'^'.repeat(CODE_WIDTH + 1)}`,
 ]
 
 /** `cat .cheats`: a page torn out of a games magazine. */
 export const cheatSheet = (): string[] => [
-  `+${'-'.repeat(WIDTH + 2)}+`,
+  `┌${'─'.repeat(WIDTH + 2)}┐`,
   row(`${'CHEATS!!!'.padEnd(WIDTH - 'page 47'.length)}page 47`),
   row(),
   row('type them here, or anywhere'),

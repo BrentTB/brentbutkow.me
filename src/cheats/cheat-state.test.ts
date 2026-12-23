@@ -12,6 +12,8 @@ import {
   loseStar,
   MAX_MONEY,
   MAX_STARS,
+  refuseCheat,
+  stopCheats,
 } from './cheat-state'
 
 const run = (...ids: Cheat[]) => ids.reduce(applyCheat, INITIAL_CHEAT_STATE)
@@ -53,11 +55,41 @@ describe('applyCheat', () => {
     expect(isCheatSwitchedOff(run(cheat, cheat), cheat)).toBe(true)
   })
 
-  it('BIGBANG counts every blast and is never something to switch off', () => {
-    const state = run(Cheat.bigBang, Cheat.bigBang)
-    expect(state.bigBangs).toBe(2)
-    expect(isCheatOn(state, Cheat.bigBang)).toBe(false)
-    expect(isCheatSwitchedOff(state, Cheat.bigBang)).toBe(false)
+  it.each([
+    [Cheat.bigBang, 'bigBangs'],
+    [Cheat.tank, 'tanks'],
+  ] as const)('%s counts every use and is never something to switch off', (cheat, counter) => {
+    const state = run(cheat, cheat)
+    expect(state[counter]).toBe(2)
+    expect(isCheatOn(state, cheat)).toBe(false)
+    expect(isCheatSwitchedOff(state, cheat)).toBe(false)
+  })
+
+  it('stopping ends everything that is running and keeps the money', () => {
+    const state = stopCheats(
+      refuseCheat(
+        run(
+          Cheat.hesoyam,
+          Cheat.bringItOn,
+          Cheat.rocketman,
+          Cheat.bubbleCars,
+          Cheat.bigBang,
+          Cheat.tank
+        ),
+        Cheat.tank
+      )
+    )
+    expect(state).toMatchObject({
+      stars: 0,
+      jetpackOn: false,
+      bubblesOn: false,
+      bigBangs: 0,
+      tanks: 0,
+      hudVisible: false,
+      notice: null,
+      refused: false,
+      money: CASH_PER_CHEAT,
+    })
   })
 
   it('never loses a star it does not have', () => {

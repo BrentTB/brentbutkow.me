@@ -3,7 +3,7 @@ import { completions, execute, TerminalActionType, TerminalContext } from './ter
 import { routePaths } from '../../../../routes/routes.paths'
 import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
 import { projects } from '../../../Projects/data'
-import { Cheat, cheatIds, cheats } from '../../../../cheats/cheat-codes'
+import { Cheat, cheatIds, cheats, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
 
 const ctx: TerminalContext = {
   isFunMode: false,
@@ -521,30 +521,40 @@ describe('completions', () => {
 })
 
 describe('cheat codes', () => {
-  it('runs a code in any case, in both modes', () => {
-    for (const context of [ctx, funCtx]) {
-      expect(execute(cheats[Cheat.hesoyam].code.toLowerCase(), context).action).toEqual({
-        type: TerminalActionType.cheat,
-        cheat: Cheat.hesoyam,
+  it('runs a code in any case', () => {
+    expect(execute(cheats[Cheat.hesoyam].code.toLowerCase(), funCtx).action).toEqual({
+      type: TerminalActionType.cheat,
+      cheat: Cheat.hesoyam,
+    })
+  })
+
+  it('turns every code down in Professional mode', () => {
+    for (const id of cheatIds) {
+      expect(execute(cheats[id].code, ctx)).toEqual({
+        output: [CHEATS_REFUSED],
+        action: { type: TerminalActionType.none },
       })
     }
   })
 
   it('says whether a code switched its cheat on or off', () => {
     const { code } = cheats[Cheat.rocketman]
-    expect(execute(code, ctx).output).toEqual(['cheat activated'])
-    expect(execute(code, { ...ctx, isCheatOn: () => true }).output).toEqual(['cheat deactivated'])
+    expect(execute(code, funCtx).output).toEqual(['cheat activated'])
+    expect(execute(code, { ...funCtx, isCheatOn: () => true }).output).toEqual([
+      'cheat deactivated',
+    ])
   })
 
   it('cat .cheats prints every cheat on a page with its corner torn off', () => {
     const { output, art } = execute('cat .cheats', ctx)
     expect(art).toBe(true)
     for (const id of cheatIds) expect(output.join('\n')).toContain(cheats[id].effect)
-    // Every line runs the full width until the tear, which leaves the last two short.
+    // Every line runs the full width until the tear, which slants in over the last two.
     const widths = output.map((line) => line.length)
     expect(new Set(widths.slice(0, -2)).size).toBe(1)
-    expect(widths[widths.length - 1]).toBe(widths[widths.length - 2])
-    expect(widths[widths.length - 1]).toBeLessThan(widths[0])
+    const [full, upper, lower] = widths.slice(-3)
+    expect(upper).toBeLessThan(full)
+    expect(lower).toBe(upper - 1)
     expect(output.join('\n')).toContain(cheats[Cheat.hesoyam].code)
   })
 

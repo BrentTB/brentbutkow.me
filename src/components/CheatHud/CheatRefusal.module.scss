@@ -1,0 +1,129 @@
+.region {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 30;
+  max-width: calc(100vw - 48px);
+  pointer-events: none;
+}
+
+// The home page's terminal, popped up. Hard edges like the frame of `cat .cheats`, and a band of the
+// page colour around it so it stands clear of the text underneath.
+.popup {
+  border: 1px solid var(--accent);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 8px var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text);
+  pointer-events: auto;
+  animation: popupIn 120ms ease-out;
+}
+
+.titleBar {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--accent);
+  background: rgba(var(--accent-rgb), 0.14);
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.screen {
+  padding: 14px 16px 12px;
+}
+
+.command {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1ch;
+  margin: 0;
+}
+
+.prompt {
+  color: var(--accent);
+}
+
+// Typed out one letter at a time, with a block cursor on the end.
+.typed {
+  width: calc(var(--letters) * 1ch + 1ch);
+  overflow: hidden;
+  border-right: 1ch solid var(--accent);
+  white-space: nowrap;
+  box-sizing: border-box;
+  animation:
+    typeOut 500ms steps(var(--letters)) both,
+    blink 1s 500ms step-end infinite;
+}
+
+// The answer comes back once the code is in.
+.reply {
+  margin: 0 0 10px;
+  animation: appear 1ms 560ms both;
+}
+
+// A line of the terminal you can click, with room around it for a thumb.
+.switch {
+  margin-left: -6px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  animation: appear 1ms 680ms both;
+
+  &:hover {
+    color: var(--accent-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+}
+
+.switchLabel {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  .switch:hover & {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@keyframes popupIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes typeOut {
+  from {
+    width: 1ch;
+  }
+}
+
+@keyframes blink {
+  50% {
+    border-color: transparent;
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+// The global rule shortens these but keeps their delays, so the reply would still arrive late.
+@media (prefers-reduced-motion: reduce) {
+  .popup,
+  .typed,
+  .reply,
+  .switch {
+    animation: none;
+  }
+}

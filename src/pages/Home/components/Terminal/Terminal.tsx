@@ -2,12 +2,11 @@ import { isTypingTarget } from '../../../../components/utils/is-typing-target'
 import { KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 import styles from './Terminal.module.scss'
 import { useFunMode } from '../../../../contexts/useFunMode'
+import { TERMINAL_PROMPT } from '../../../../data/terminal-prompt'
 import { TRAIN_DURATION_MS } from './ascii'
 import { cascadeTiming } from './terminal-cascade'
 import { useMatrixRain } from './useMatrixRain'
 import { TerminalLineKind, TerminalMode, useTerminal } from './useTerminal'
-
-const PROMPT = 'brent@butkow:~$'
 
 /**
  * A computed length in pixels, or zero. `column-gap` reads back as `normal` when it has not been set, and
@@ -352,7 +351,7 @@ export function Terminal() {
                 <p key={index} className={styles.line}>
                   {line.kind === TerminalLineKind.command && (
                     <span className={styles.prompt} aria-hidden="true">
-                      {PROMPT}{' '}
+                      {TERMINAL_PROMPT}{' '}
                     </span>
                   )}
                   {line.text}
@@ -374,7 +373,7 @@ export function Terminal() {
         {mode !== TerminalMode.matrix && (
           <div className={styles.promptRow} ref={rowRef}>
             <span ref={promptRef} className={styles.prompt} aria-hidden="true">
-              {PROMPT}
+              {TERMINAL_PROMPT}
             </span>
             <div className={styles.inputWrap} ref={wrapRef}>
               <span ref={mirrorRef} className={styles.mirror} aria-hidden="true">

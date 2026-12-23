@@ -42,6 +42,11 @@ $prompt-gap: 10px;
   flex-direction: column;
 }
 
+/* The log is what scrolls. Art and the train clip their overflow, so flex would squash them to fit. */
+.terminal[data-mode='expanded'] .log > * {
+  flex-shrink: 0;
+}
+
 /* Pin content to the bottom (empty space grows at the top) — margin collapses once it overflows,
    so scrolling still works. */
 .terminal[data-mode='expanded'] .log > :first-child {
@@ -143,7 +148,7 @@ $prompt-gap: 10px;
   font: inherit;
   line-height: 1.2;
   white-space: pre;
-  overflow-x: auto;
+  overflow: auto hidden;
   scrollbar-width: none;
   animation: logLineIn 260ms ease-out both;
 }

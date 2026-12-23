@@ -79,6 +79,7 @@ describe('useTerminal', () => {
 
   it('a cheat code activates the cheat and unlocks its trophy', () => {
     const { result } = renderTerminal()
+    act(() => result.current.funMode.setIsFunMode(true))
     runCommand(result, cheats[Cheat.bringItOn].code)
     expect(getCheatState().notice).toBe(Cheat.bringItOn)
     expect(getProgress().unlocked).toContain(VisitorAchievement.usedCheat)
@@ -86,6 +87,7 @@ describe('useTerminal', () => {
 
   it('typing a cheat that is on switches it off, and says so', () => {
     const { result } = renderTerminal()
+    act(() => result.current.funMode.setIsFunMode(true))
     const { code } = cheats[Cheat.rocketman]
     runCommand(result, code)
     expect(getCheatState().jetpackOn).toBe(true)

@@ -61,14 +61,17 @@ Copy: [achievements/data.ts](src/achievements/data.ts). Ids: [visitor-achievemen
 | Name and shame          | Search a company in Recall Radar                         |
 | Witness                 | Watch a Gulag Sort run to the end                        |
 | Escape artist           | Scroll to the closing note of Malicious UX               |
-| Cheater                 | Use any cheat code                                       |
+| Cheater                 | Use any cheat code in Fun mode                           |
 | Completionist           | Every other trophy                                       |
 
 ## Cheat codes
 
 GTA codes, typed blind on any page with no field focused (not in Null Space, where the letters are
-game keys), or entered in the home terminal. Codes: [cheat-codes.ts](src/cheats/cheat-codes.ts),
-which also has a per-cheat `allowedInProfessional` switch. All on for now.
+game keys), or entered in the home terminal. Codes: [cheat-codes.ts](src/cheats/cheat-codes.ts).
+They only work in Fun mode. In Professional a code gets a small terminal popup in the bottom corner, "This site
+is too professional for cheats to work.", or the same line in the terminal, and no trophy. The popup has a button that switches
+to Fun mode and runs the cheat. Switching
+to Professional ends whatever is running.
 
 | Type                      | What happens                                                                   |
 | ------------------------- | ------------------------------------------------------------------------------ |
@@ -79,14 +82,20 @@ which also has a per-cheat `allowedInProfessional` switch. All on for now.
 | `ROCKETMAN`               | The cursor gets a jetpack: it lags, leans and leaves a trail. Again to land it |
 | `BIGBANG`                 | Everything on screen blows up patch by patch, then flies back together         |
 | `BUBBLECARS`              | Whatever you click floats up and drops back, still clickable. Again to stop    |
-| ↑↑↓↓←←→→ (or real Konami) | A random cheat: the first three, `ROCKETMAN` or `BIGBANG`                      |
+| `GIVEUSATANK`             | An ASCII tank drives across once, flattening text that springs back up         |
+| ↑↑↓↓←←→→ (or real Konami) | A random cheat: the first three, `ROCKETMAN`, `BIGBANG`, `GIVEUSATANK`         |
 
-In Fun mode a wanted level also brings a searchlight sweeping over a dimmed page, and a second one
-from four stars up. Stars drop off one at a time, then the HUD fades. Money adds up until a reload.
+One to three stars only bring the red and blue lights. Four dim the page and send a helicopter
+searchlight over it, five send two and six send three. Stars drop off one at a time, taking a
+searchlight each, then the HUD fades. Money adds up until a reload.
+
+A searchlight that passes over the mouse stops, closes in and brightens. Move slowly and it
+follows, move fast and it loses you and goes back to searching. Touch never sets one off.
 
 On a touch screen the jetpack flies to wherever you tap or drag. Under reduced motion it sits still on
-the pointer with no trail, `BIGBANG` fades each patch out and back, and `BUBBLECARS` fades what you
-click. None of them run in Null Space.
+the pointer with no trail, `BIGBANG` fades each patch out and back, `BUBBLECARS` fades what you
+click, and the tank fades in and out where it stands. The tank picks the line with the most text on
+it, above the on-screen keyboard if one is open. None of them run in Null Space.
 
 ## Favicon
 

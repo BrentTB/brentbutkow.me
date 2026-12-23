@@ -1,3 +1,5 @@
+import { join } from 'node:path'
+import { compile } from 'sass'
 import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { render, fireEvent, act, cleanup } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
@@ -5,6 +7,7 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { FunModeProvider } from '../../../../contexts/FunModeProvider'
 import { Terminal } from './Terminal'
+import styles from './Terminal.module.scss'
 import { SHIELD_ATTRIBUTE } from '../../../../components/effects/GlyphField/read-shield-boxes'
 
 // jsdom doesn't implement scrollIntoView; the fullscreen effect calls it.
@@ -320,5 +323,33 @@ describe('Terminal — glyph shield', () => {
     const { container } = renderTerminal()
     const input = container.querySelector('input[aria-label="Type a command"]')
     expect(input?.hasAttribute(SHIELD_ATTRIBUTE)).toBe(true)
+  })
+})
+
+describe('Terminal — fullscreen log', () => {
+  /** The real stylesheet, with its class names swapped for the ones the module gave the component. */
+  function applyStyles() {
+    const { css } = compile(
+      join(process.cwd(), 'src/pages/Home/components/Terminal/Terminal.module.scss')
+    )
+    const sheet = document.createElement('style')
+    sheet.textContent = css.replace(/\.([a-z]\w*)/gi, (match, name: string) =>
+      styles[name] ? `.${styles[name]}` : match
+    )
+    document.head.append(sheet)
+    return () => sheet.remove()
+  }
+
+  it('never squashes earlier output to make room for more', () => {
+    const removeStyles = applyStyles()
+    const { container } = renderTerminal()
+    runCmd(container, 'cat .cheats')
+    runCmd(container, 'cat .cheats')
+    runCmd(container, 'fullscreen')
+    const log = container.querySelector('[role="log"]')!
+    expect(getComputedStyle(log).flexDirection).toBe('column')
+    expect(log.querySelectorAll('pre')).toHaveLength(2)
+    for (const line of log.children) expect(getComputedStyle(line).flexShrink).toBe('0')
+    removeStyles()
   })
 })
