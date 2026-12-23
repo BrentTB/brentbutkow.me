@@ -17,6 +17,16 @@ export const CURSOR_HANDLING: Handling = { pull: 420, drag: 29 }
 /** A flight you can watch, for going to a tap or to the middle of the screen. */
 export const CRUISE_HANDLING: Handling = { pull: 22, drag: 6.5 }
 
+/** How long the flight to the mouse takes to tighten up, so it always catches one that keeps moving. */
+export const BOARDING_SECONDS = 1.4
+
+/** Sets `handling` for a flight to the mouse: a cruise at first, as quick as the cursor by the end. */
+export function setBoardingHandling(handling: Handling, seconds: number) {
+  const progress = Math.min(seconds / BOARDING_SECONDS, 1) ** 2
+  handling.pull = CRUISE_HANDLING.pull + (CURSOR_HANDLING.pull - CRUISE_HANDLING.pull) * progress
+  handling.drag = CRUISE_HANDLING.drag + (CURSOR_HANDLING.drag - CRUISE_HANDLING.drag) * progress
+}
+
 const GRAVITY = 1500
 const FULL_THRUST = 9000
 export const HOVER_THRUST = 0.25

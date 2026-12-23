@@ -520,6 +520,29 @@ describe('completions', () => {
   })
 })
 
+describe('chained commands', () => {
+  it('completes the command being typed and keeps the ones before it', () => {
+    expect(completions('joke && he')).toEqual(['joke && help '])
+    expect(completions('joke &&he')).toEqual(['joke &&help '])
+    expect(completions('joke && ')).toEqual([])
+  })
+
+  it.each([
+    'dance',
+    'ls nowhere',
+    'tree nowhere',
+    'cd nowhere',
+    'cat nowhere',
+    'rm joke',
+    'sudo ls',
+  ])('%s fails, which stops a chain', (line) => expect(execute(line, ctx).failed).toBe(true))
+
+  it.each(['help', 'ls', 'ls .404', 'tree fun-stuff', 'cd ~', 'joke', 'echo hi'])(
+    '%s works, which lets a chain go on',
+    (line) => expect(execute(line, ctx).failed).toBeFalsy()
+  )
+})
+
 describe('cheat codes', () => {
   it('runs a code in any case', () => {
     expect(execute(cheats[Cheat.hesoyam].code.toLowerCase(), funCtx).action).toEqual({
@@ -533,6 +556,8 @@ describe('cheat codes', () => {
       expect(execute(cheats[id].code, ctx)).toEqual({
         output: [CHEATS_REFUSED],
         action: { type: TerminalActionType.none },
+        offersFun: true,
+        failed: true,
       })
     }
   })

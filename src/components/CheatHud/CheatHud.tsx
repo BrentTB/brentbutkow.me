@@ -142,12 +142,10 @@ export function CheatHud() {
         {notice && (
           <div
             key={activations}
-            className={styles.notice}
+            className={`${styles.notice} ${switchedOff ? styles.switchedOff : ''}`}
             style={{ '--leave-at': `${NOTICE_MS - NOTICE_EXIT_MS}ms` } as CSSProperties}
           >
-            <p className={`${styles.title} ${switchedOff ? styles.longTitle : ''}`}>
-              {switchedOff ? 'Cheat deactivated' : 'Cheat activated'}
-            </p>
+            <p className={styles.title}>{switchedOff ? 'Cheat deactivated' : 'Cheat activated'}</p>
             <Keycaps code={cheats[notice].code} />
             <p className={styles.srOnly}>{`${cheats[notice].code}: ${cheats[notice].effect}`}</p>
           </div>

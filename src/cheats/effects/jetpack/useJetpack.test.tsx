@@ -6,6 +6,7 @@ import { INITIAL_CHEAT_STATE } from '../../cheat-state'
 import { activateCheat, updateCheatState } from '../../cheat-store'
 import { renderCheatHook, stubReducedMotion } from '../render-cheat-hook'
 import styles from './jetpack.module.scss'
+import { BOARDING_SECONDS } from './jetpack-physics'
 import { FINGER_CLEARANCE } from './launch-jetpack'
 import { useJetpack } from './useJetpack'
 
@@ -15,6 +16,9 @@ const fakeContext = new Proxy({} as Record<string | symbol, unknown>, {
   get: (target, key) => (key === 'translate' ? translate : (target[key] ?? (() => {}))),
 })
 
+const FRAME_MS = 20
+/** Long enough to arrive and settle. */
+const FLIGHT_MS = BOARDING_SECONDS * 1000 + 2000
 const canvas = () => document.querySelector('canvas')
 const cursorHidden = () => document.documentElement.classList.contains(styles.flying)
 const toggle = () => act(() => activateCheat(Cheat.rocketman))
@@ -40,18 +44,46 @@ describe('useJetpack', () => {
     document.body.replaceChildren()
   })
 
-  it('swaps the real cursor out only once the mouse moves', () => {
+  it('flies in from below to where the mouse already was, then takes over from the arrow', () => {
     renderCheatHook(useJetpack)
-    expect(canvas()).toBeNull()
-    toggle()
-    expect(canvas()).not.toBeNull()
-    expect(cursorHidden()).toBe(false)
     move(200, 100, 'mouse')
+    toggle()
+    act(() => vi.advanceTimersByTime(FRAME_MS))
+    const [startX, startY] = translate.mock.lastCall!
+    expect(startX).toBeCloseTo(200, 0)
+    expect(startY).toBeGreaterThan(window.innerHeight)
+    expect(cursorHidden()).toBe(false)
+    act(() => vi.advanceTimersByTime(FLIGHT_MS))
     expect(cursorHidden()).toBe(true)
-    act(() => vi.advanceTimersByTime(2000))
     const [x, y] = translate.mock.lastCall!
     expect(x).toBeCloseTo(200, 0)
     expect(y).toBeCloseTo(100, 0)
+  })
+
+  it('waits for a mouse it has not seen, then flies to it without a jump', () => {
+    renderCheatHook(useJetpack)
+    toggle()
+    act(() => vi.advanceTimersByTime(FLIGHT_MS))
+    const [waitingX] = translate.mock.lastCall!
+    expect(waitingX).toBeCloseTo(window.innerWidth / 2, 0)
+    move(200, 100, 'mouse')
+    act(() => vi.advanceTimersByTime(FRAME_MS))
+    expect(Math.abs(translate.mock.lastCall![0] - waitingX)).toBeLessThan(20)
+    expect(cursorHidden()).toBe(false)
+    act(() => vi.advanceTimersByTime(FLIGHT_MS))
+    expect(cursorHidden()).toBe(true)
+    expect(translate.mock.lastCall![0]).toBeCloseTo(200, 0)
+  })
+
+  it('catches a mouse that never stops moving', () => {
+    renderCheatHook(useJetpack)
+    move(0, 100, 'mouse')
+    toggle()
+    for (let x = 0; x < BOARDING_SECONDS * 1000 + 100; x += FRAME_MS) {
+      move(x, 100, 'mouse')
+      act(() => vi.advanceTimersByTime(FRAME_MS))
+    }
+    expect(cursorHidden()).toBe(true)
   })
 
   it('hovers above a finger and leaves the cursor alone', () => {
@@ -67,6 +99,8 @@ describe('useJetpack', () => {
     renderCheatHook(useJetpack)
     toggle()
     move(200, 100, 'mouse')
+    act(() => vi.advanceTimersByTime(FLIGHT_MS))
+    expect(cursorHidden()).toBe(true)
     toggle()
     expect(cursorHidden()).toBe(false)
     expect(canvas()).not.toBeNull()
@@ -90,6 +124,8 @@ describe('useJetpack', () => {
     const { goTo } = renderCheatHook(useJetpack)
     toggle()
     move(200, 100, 'mouse')
+    act(() => vi.advanceTimersByTime(FLIGHT_MS))
+    expect(cursorHidden()).toBe(true)
     goTo(browsableRoutePaths.find((path) => path.endsWith('/null-space'))!)
     expect(cursorHidden()).toBe(false)
   })

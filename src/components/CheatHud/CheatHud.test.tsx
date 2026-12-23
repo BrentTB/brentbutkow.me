@@ -53,8 +53,10 @@ describe('CheatHud', () => {
     renderHud()
     act(() => activateCheat(Cheat.rocketman))
     expect(screen.getByText('Cheat activated')).toBeTruthy()
+    expect(popup().querySelector(`.${styles.switchedOff}`)).toBeNull()
     act(() => activateCheat(Cheat.rocketman))
     expect(screen.getByText('Cheat deactivated')).toBeTruthy()
+    expect(popup().querySelector(`.${styles.switchedOff}`)).not.toBeNull()
   })
 
   it('restarts the popup timer when the same cheat is used again', () => {

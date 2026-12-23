@@ -69,9 +69,9 @@ Copy: [achievements/data.ts](src/achievements/data.ts). Ids: [visitor-achievemen
 GTA codes, typed blind on any page with no field focused (not in Null Space, where the letters are
 game keys), or entered in the home terminal. Codes: [cheat-codes.ts](src/cheats/cheat-codes.ts).
 They only work in Fun mode. In Professional a code gets a small terminal popup in the bottom corner, "This site
-is too professional for cheats to work.", or the same line in the terminal, and no trophy. The popup has a button that switches
-to Fun mode and runs the cheat. Switching
-to Professional ends whatever is running.
+is too professional for cheats to work.", or the same line in the terminal, and no trophy. Both have a "Switch to
+Fun mode" line to click, which also runs the cheat. In the terminal it types `fun mode && [code]`.
+Switching to Professional ends whatever is running.
 
 | Type                      | What happens                                                                   |
 | ------------------------- | ------------------------------------------------------------------------------ |
@@ -79,7 +79,7 @@ to Professional ends whatever is running.
 | `TURNUPTHEHEAT`           | Two more wanted stars, with police lights down the sides of the page           |
 | `BRINGITON`               | All six stars                                                                  |
 | `AEZAKMI`                 | Clears the wanted level                                                        |
-| `ROCKETMAN`               | The cursor gets a jetpack: it lags, leans and leaves a trail. Again to land it |
+| `ROCKETMAN`               | A jetpack flies in and takes over from the cursor, with a trail. Again to land |
 | `BIGBANG`                 | Everything on screen blows up patch by patch, then flies back together         |
 | `BUBBLECARS`              | Whatever you click floats up and drops back, still clickable. Again to stop    |
 | `GIVEUSATANK`             | An ASCII tank drives across once, flattening text that springs back up         |

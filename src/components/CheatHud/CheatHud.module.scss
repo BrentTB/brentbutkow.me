@@ -18,10 +18,12 @@ $edge: max(20px, env(safe-area-inset-right));
 }
 
 .notice {
+  --tilt: -3deg;
+
   display: grid;
   justify-items: center;
   gap: 14px;
-  transform: rotate(-3deg);
+  transform: rotate(var(--tilt));
   animation: noticeOut 300ms var(--leave-at) ease-in forwards;
 }
 
@@ -38,11 +40,6 @@ $edge: max(20px, env(safe-area-inset-right));
   paint-order: stroke fill;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
   animation: titleSlam 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-
-// Two letters longer, so it needs a little less to fit across a phone.
-.longTitle {
-  font-size: clamp(2rem, 9.5vw, 4.6rem);
 }
 
 .keys {
@@ -67,6 +64,29 @@ $edge: max(20px, env(safe-area-inset-right));
   font-weight: 700;
   color: var(--on-accent);
   animation: keyPress 220ms calc(200ms + var(--index) * 45ms) ease-out both;
+}
+
+// The same sign with the power cut: it leans the other way, the lettering fades from gold to grey, and the
+// keys go dark and stay pushed in.
+.switchedOff {
+  --tilt: 3deg;
+
+  .title {
+    // Two letters longer, so it needs a little less to fit across a phone.
+    font-size: clamp(2rem, 9.5vw, 4.6rem);
+    color: var(--muted);
+    animation: powerDown 1200ms 200ms ease-in-out both;
+  }
+
+  .key {
+    background: var(--bg-elevated);
+    box-shadow:
+      inset 0 0 0 1px var(--muted),
+      0 0 0 3px var(--bg);
+    color: var(--muted);
+    transform: translateY(4px);
+    animation: keyOff 180ms calc(200ms + var(--index) * 45ms) ease-out both;
+  }
 }
 
 .srOnly {
@@ -317,7 +337,7 @@ $edge: max(20px, env(safe-area-inset-right));
 @keyframes noticeOut {
   to {
     opacity: 0;
-    transform: rotate(-3deg) scale(0.94);
+    transform: rotate(var(--tilt)) scale(0.94);
   }
 }
 
@@ -338,6 +358,24 @@ $edge: max(20px, env(safe-area-inset-right));
     opacity: 1;
     background: var(--accent);
     transform: translateY(4px);
+  }
+}
+
+@keyframes powerDown {
+  from {
+    color: var(--accent);
+  }
+}
+
+// Starts as the key looks when it is on.
+@keyframes keyOff {
+  from {
+    background: var(--text);
+    box-shadow:
+      0 4px 0 var(--muted),
+      0 0 0 3px var(--bg);
+    color: var(--on-accent);
+    transform: none;
   }
 }
 

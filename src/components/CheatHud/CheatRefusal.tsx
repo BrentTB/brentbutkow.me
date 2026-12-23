@@ -10,6 +10,7 @@ import {
 import { useFunMode } from '../../contexts/useFunMode'
 import { TERMINAL_PROMPT } from '../../data/terminal-prompt'
 import styles from './CheatRefusal.module.scss'
+import { SwitchToFun } from './SwitchToFun'
 
 /** How far the popup counts, a second at a time, before it goes. */
 export const REFUSAL_SECONDS = 5
@@ -57,10 +58,7 @@ function Popup({ typed, onGoFun }: PopupProps) {
           </span>
         </p>
         <p className={styles.reply}>{CHEATS_REFUSED}</p>
-        <button type="button" className={styles.switch} onClick={onGoFun}>
-          <span aria-hidden="true">&gt; </span>
-          <span className={styles.switchLabel}>Switch to Fun mode</span>
-        </button>
+        <SwitchToFun className={styles.switch} onClick={onGoFun} />
       </div>
     </div>
   )

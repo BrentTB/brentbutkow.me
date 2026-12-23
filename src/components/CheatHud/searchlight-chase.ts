@@ -1,4 +1,4 @@
-export type Point = { x: number; y: number }
+import { Point } from '../../cheats/track-mouse'
 
 /** Where one searchlight is: how far it has strayed from its route, and whether it has someone. */
 export type Chase = { locked: boolean; x: number; y: number }

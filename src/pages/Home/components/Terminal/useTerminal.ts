@@ -7,21 +7,33 @@ import { Joke } from '../../../../data/jokes.types'
 import { createShuffledCycle, ShuffledCycle } from '../../../../utils/shuffled-cycle'
 import { CV_DOWNLOAD_NAME, cvHref } from '../../../../data/cv'
 import { isCheatOn } from '../../../../cheats/cheat-state'
+import { SWITCH_TO_FUN } from '../../../../components/CheatHud/SwitchToFun'
 import { activateCheat, getCheatState } from '../../../../cheats/cheat-store'
 import { TRAIN_DURATION_MS } from './ascii'
-import { completions, execute, TerminalActionType } from './terminal-engine'
+import {
+  CHAIN_ERROR,
+  completions,
+  execute,
+  FUN_MODE_COMMAND,
+  joinChain,
+  splitChain,
+  TerminalActionType,
+} from './terminal-engine'
 import { unlock, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
 export const TerminalLineKind = {
   command: 'command',
   output: 'output',
   art: 'art',
+  funOffer: 'funOffer',
 } as const
 export type TerminalLineKind = (typeof TerminalLineKind)[keyof typeof TerminalLineKind]
 
 export type TerminalLine = {
   kind: TerminalLineKind
   text: string
+  /** On an offer of Fun mode: the line that clicking it runs. */
+  runs?: string
 }
 
 // inline = normal size; expanded = grown in place; matrix = expanded with the rain taking over.
@@ -54,6 +66,8 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
   // The mode to return to when the rain is dismissed — matrix layers over inline or expanded.
   const preMatrixMode = useRef<TerminalMode>(TerminalMode.inline)
   const draft = useRef('')
+  // The rest of a chain that has just switched modes.
+  const afterModeSwitch = useRef<string[]>([])
 
   const cancelAnimation = useCallback(() => {
     clearTimeout(animationTimeout.current)
@@ -85,45 +99,50 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
     [isFunMode]
   )
 
-  const run = useCallback(
-    (command?: string) => {
-      const raw = (command ?? input).trim()
-      if (!raw) return
-      setInput('')
-      setHistory((previous) => [...previous, raw])
-      setHistoryIndex(null)
-      cancelAnimation() // a new command stops any train still chugging
+  const print = useCallback(
+    (...added: TerminalLine[]) => setLines((previous) => [...previous, ...added]),
+    []
+  )
 
-      unlock(VisitorAchievement.usedTerminal)
-      const result = execute(raw, {
+  // Runs one command and returns whether a chain can carry on after it.
+  const runCommand = useCallback(
+    (command: string, rest: string[]): boolean => {
+      const result = execute(command, {
         isFunMode,
         cvHref,
         pickJoke,
         isCheatOn: (cheat) => isCheatOn(getCheatState(), cheat),
       })
-      const echoed: TerminalLine[] = [
-        { kind: TerminalLineKind.command, text: raw },
+      print(
         ...(result.art
           ? [{ kind: TerminalLineKind.art, text: result.output.join('\n') }]
           : result.output.map((text) => ({ kind: TerminalLineKind.output, text }))),
-      ]
+        ...(result.offersFun
+          ? [
+              {
+                kind: TerminalLineKind.funOffer,
+                text: SWITCH_TO_FUN,
+                runs: joinChain([FUN_MODE_COMMAND, command, ...rest]),
+              },
+            ]
+          : [])
+      )
 
       switch (result.action.type) {
         case TerminalActionType.navigate: {
           const path = result.action.path
           if (!path) break
-          setLines((previous) => [...previous, ...echoed])
           if (result.output.length > 0) {
             clearTimeout(navigateTimeout.current)
             navigateTimeout.current = setTimeout(() => navigate(path), NAVIGATE_AFTER_OUTPUT_MS)
           } else {
             navigate(path)
           }
-          return
+          return false
         }
         case TerminalActionType.back:
           navigate(-1)
-          return
+          return false
         case TerminalActionType.openExternal:
           if (result.action.path) {
             // An anchor click, not window.open: a real user-initiated navigation that popup blockers
@@ -140,10 +159,10 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
           if (result.action.text) queueEyebrowText(result.action.text)
           break
         case TerminalActionType.animate:
-          setLines((previous) => [...previous, ...echoed])
+          clearTimeout(animationTimeout.current)
           setAnimation(result.action.text ?? '')
           animationTimeout.current = setTimeout(cancelAnimation, TRAIN_DURATION_MS)
-          return
+          break
         case TerminalActionType.toggleFullscreen:
           setMode((current) =>
             current === TerminalMode.inline ? TerminalMode.expanded : TerminalMode.inline
@@ -156,8 +175,10 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
           })
           break
         case TerminalActionType.toggleFun:
+          // The rest waits for the page to change over, and is then read in the new mode.
+          afterModeSwitch.current = rest
           setIsFunMode(!isFunMode)
-          break
+          return false
         case TerminalActionType.downloadCv: {
           if (cvHref) {
             const anchor = document.createElement('a')
@@ -173,17 +194,49 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
           break
         case TerminalActionType.clear:
           setLines([])
-          return
+          break
         case TerminalActionType.exit:
-          setLines((previous) => [...previous, ...echoed])
           onExit()
-          return
+          return false
         case TerminalActionType.none:
           break
       }
-      setLines((previous) => [...previous, ...echoed])
+      return !result.failed
     },
-    [input, isFunMode, navigate, onExit, pickJoke, setIsFunMode, cancelAnimation]
+    [isFunMode, navigate, onExit, pickJoke, print, setIsFunMode, cancelAnimation]
+  )
+
+  const runChain = useCallback(
+    (commands: string[]) => {
+      for (const [index, command] of commands.entries()) {
+        if (!runCommand(command, commands.slice(index + 1))) return
+      }
+    },
+    [runCommand]
+  )
+
+  useEffect(() => {
+    const rest = afterModeSwitch.current
+    afterModeSwitch.current = []
+    runChain(rest)
+  }, [isFunMode, runChain])
+
+  const run = useCallback(
+    (line?: string) => {
+      const raw = (line ?? input).trim()
+      if (!raw) return
+      setInput('')
+      setHistory((previous) => [...previous, raw])
+      setHistoryIndex(null)
+      cancelAnimation() // a new command stops any train still chugging
+
+      unlock(VisitorAchievement.usedTerminal)
+      print({ kind: TerminalLineKind.command, text: raw })
+      const commands = splitChain(raw)
+      if (commands.includes('')) print({ kind: TerminalLineKind.output, text: CHAIN_ERROR })
+      else runChain(commands)
+    },
+    [input, print, runChain, cancelAnimation]
   )
 
   const acceptCompletion = useCallback(() => {

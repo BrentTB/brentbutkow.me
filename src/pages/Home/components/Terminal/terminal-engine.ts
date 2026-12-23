@@ -17,6 +17,7 @@ import { cheatSheet } from './cheat-sheet'
 //   pwd                  where you are
 //   joke                 a dad joke — shuffled round-robin; racier ones stay out of professional mode
 //   clear / exit         wipe the log / close the terminal
+//   a && b               runs one after the other, stopping at the first that fails
 //   Input UX: Tab ghost-completion, ↑/↓ history, `/` or `~` focuses, Esc closes
 //
 // Unlisted but ordinary (works, just not in `help`/Tab):
@@ -35,7 +36,8 @@ import { cheatSheet } from './cheat-sheet'
 //   cat .homework                 rickroll — opens the official video in a new tab
 //   cat .eyebrow                  explains the write below
 //   cat .cheats                   a torn magazine page of cheat codes, some letters smudged out
-//   HESOYAM, BRINGITON, …         GTA cheat codes (any case, Fun mode only) — see src/cheats/cheat-codes.ts
+//   HESOYAM, BRINGITON, …         GTA cheat codes (any case) — see src/cheats/cheat-codes.ts. Professional
+//                                 turns them down and offers a line to click: `fun mode && [code]`
 //   echo [text] > .eyebrow        queues [text] as the hero's next typed eyebrow line (one-shot);
 //                                 the `>` redirect target Tab-completes to .eyebrow
 //   try 'help'                    typing the placeholder literally → "real funny."
@@ -179,6 +181,10 @@ export type TerminalResult = {
   action: TerminalAction
   // Render the output as monospace art (no wrapping, its own x-scroll) rather than prose.
   art?: boolean
+  // Follow the output with a line that switches to Fun mode when clicked.
+  offersFun?: boolean
+  // Stops a chain here, as a non-zero exit code would.
+  failed?: boolean
 }
 
 export type TerminalContext = {
@@ -188,7 +194,26 @@ export type TerminalContext = {
   isCheatOn: (cheat: Cheat) => boolean
 }
 
+/** What clicking the offer of Fun mode types. Any words after `fun` are ignored. */
+export const FUN_MODE_COMMAND = 'fun mode'
+
 const none: TerminalAction = { type: TerminalActionType.none }
+
+const fail = (message: string): TerminalResult => ({
+  output: [message],
+  action: none,
+  failed: true,
+})
+
+const CHAIN = '&&'
+
+/** The commands of a line, in order: each runs only if the one before it worked. */
+export const splitChain = (line: string): string[] =>
+  line.split(CHAIN).map((command) => command.trim())
+
+export const joinChain = (commands: string[]): string => commands.join(` ${CHAIN} `)
+
+export const CHAIN_ERROR = `syntax error near '${CHAIN}'`
 
 // xkcd 149 — the bare request is the setup, sudo is the punchline.
 const SANDWICH_REQUEST = /^make[- ]me[- ]a[- ]sandwich$/
@@ -274,6 +299,13 @@ function toSegments(rawPath: string): string[] | null {
     segments.push(part)
   }
   return segments
+}
+
+/** Whether `ls` or `tree` would find nothing at this path. */
+function isMissingPage(pathArg: string | undefined): boolean {
+  if (!pathArg || isNotFoundDir(pathArg)) return false
+  const segments = toSegments(pathArg)
+  return !segments || (segments.length > 0 && !findPage(segments))
 }
 
 function listPages(pathArg: string | undefined, showHidden: boolean): string[] {
@@ -373,7 +405,7 @@ function changePage(pathArg: string | undefined): TerminalResult {
     return { output: ['you are already home'], action: none }
   }
   if (!segments) {
-    return { output: ['cd: already at the top level'], action: none }
+    return fail('cd: already at the top level')
   }
   const linkFile = findLinkFile(segments)
   if (linkFile) {
@@ -384,20 +416,20 @@ function changePage(pathArg: string | undefined): TerminalResult {
   }
   const node = findPage(segments)
   if (!node) {
-    return { output: [`cd: ${pathArg}: no such page (try 'ls')`], action: none }
+    return fail(`cd: ${pathArg}: no such page (try 'ls')`)
   }
   return { output: [], action: { type: TerminalActionType.navigate, path: node.path } }
 }
 
 function catFile(fileArg: string | undefined, ctx: TerminalContext): TerminalResult {
   if (!fileArg) {
-    return { output: ['cat: missing file name'], action: none }
+    return fail('cat: missing file name')
   }
   if (fileArg === 'cv.pdf') {
     if (ctx.cvHref) {
       return { output: ['downloading cv.pdf…'], action: { type: TerminalActionType.downloadCv } }
     }
-    return { output: ['cat: cv.pdf: no such file (yet)'], action: none }
+    return fail('cat: cv.pdf: no such file (yet)')
   }
   if (fileArg === HIDDEN_FILE) {
     return { output: ['You just lost the game.'], action: none }
@@ -437,7 +469,7 @@ function catFile(fileArg: string | undefined, ctx: TerminalContext): TerminalRes
       action: none,
     }
   }
-  return { output: [`cat: ${fileArg}: no such file`], action: none }
+  return fail(`cat: ${fileArg}: no such file`)
 }
 
 // Every spelling of "delete everything" — cwd is always the site root, so '.', '*', and '~'
@@ -455,9 +487,9 @@ function removeFile(args: string[]): TerminalResult {
     }
   }
   if (!target) {
-    return { output: ['rm: missing file name'], action: none }
+    return fail('rm: missing file name')
   }
-  return { output: [`rm: cannot remove '${target}': this site is read-only`], action: none }
+  return fail(`rm: cannot remove '${target}': this site is read-only`)
 }
 
 export function execute(rawInput: string, ctx: TerminalContext): TerminalResult {
@@ -474,7 +506,9 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
 
   const cheat = cheatForCode(rawInput)
   if (cheat) {
-    if (!ctx.isFunMode) return { output: [CHEATS_REFUSED], action: none }
+    if (!ctx.isFunMode) {
+      return { ...fail(CHEATS_REFUSED), offersFun: true }
+    }
     return {
       output: [ctx.isCheatOn(cheat) ? 'cheat deactivated' : 'cheat activated'],
       action: { type: TerminalActionType.cheat, cheat },
@@ -492,6 +526,7 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
           ? treePages(hasFlag(args, 'a'), pathArg ? { pathArg, cmd: 'ls' } : undefined)
           : listPages(pathArg, hasFlag(args, 'a')),
         action: none,
+        failed: isMissingPage(pathArg),
       }
     }
     case TerminalCommand.tree: {
@@ -499,6 +534,7 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
       return {
         output: treePages(hasFlag(args, 'a'), pathArg ? { pathArg, cmd: 'tree' } : undefined),
         action: none,
+        failed: isMissingPage(pathArg),
       }
     }
     case TerminalCommand.cd:
@@ -523,14 +559,9 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
         action: none,
       }
     case TerminalCommand.sudo:
-      return {
-        output: [
-          SANDWICH_REQUEST.test(args.join(' '))
-            ? 'Okay.'
-            : 'you are not in the sudoers file. This incident will be reported.',
-        ],
-        action: none,
-      }
+      return SANDWICH_REQUEST.test(args.join(' '))
+        ? { output: ['Okay.'], action: none }
+        : fail('you are not in the sudoers file. This incident will be reported.')
     case TerminalCommand.fun:
       return {
         output: [ctx.isFunMode ? 'Back to business.' : 'Fun mode on. Things may wobble.'],
@@ -545,14 +576,11 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
       if (redirect === -1) return { output: [args.join(' ')], action: none }
       const target = args[redirect] === '>' ? args[redirect + 1] : args[redirect].slice(1)
       const text = args.slice(0, redirect).join(' ')
-      if (!target) return { output: ['echo: missing redirect target'], action: none }
+      if (!target) return fail('echo: missing redirect target')
       if (target !== EYEBROW_FILE) {
-        return {
-          output: [`echo: cannot write to '${target}': this site is read-only`],
-          action: none,
-        }
+        return fail(`echo: cannot write to '${target}': this site is read-only`)
       }
-      if (!text) return { output: ['echo: nothing to write'], action: none }
+      if (!text) return fail('echo: nothing to write')
       return { output: [], action: { type: TerminalActionType.setEyebrow, text } }
     }
     case TerminalCommand.sl:
@@ -570,9 +598,9 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
       if (args.join(' ').replace(/['"]/g, '') === 'help') {
         return { output: ['real funny.'], action: none }
       }
-      return { output: [`command not found: ${command} (try 'help')`], action: none }
+      return fail(`command not found: ${command} (try 'help')`)
     default:
-      return { output: [`command not found: ${command} (try 'help')`], action: none }
+      return fail(`command not found: ${command} (try 'help')`)
   }
 }
 
@@ -606,9 +634,18 @@ function echoRedirectCompletion(input: string): string[] {
   return [input + separator + EYEBROW_FILE.slice(typed.length)]
 }
 
-// Full-input completions for the current text, best match first. Completing a page that has
-// children appends '/' so the next Tab keeps digging.
+// Full-input completions for the current text, best match first. In a chain, the last command is
+// the one still being typed.
 export function completions(input: string): string[] {
+  const lastChain = input.lastIndexOf(CHAIN)
+  if (lastChain === -1) return commandCompletions(input)
+  const typed = input.slice(lastChain + CHAIN.length).trimStart()
+  const before = input.slice(0, input.length - typed.length)
+  return commandCompletions(typed).map((completion) => before + completion)
+}
+
+// Completing a page that has children appends '/' so the next Tab keeps digging.
+function commandCompletions(input: string): string[] {
   if (input.trim() === '' || input !== input.trimStart()) return []
   const tokens = input.split(/\s+/)
 

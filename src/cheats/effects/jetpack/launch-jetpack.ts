@@ -1,3 +1,4 @@
+import { Point } from '../../track-mouse'
 import {
   drawExhaust,
   drawJetpack,
@@ -8,9 +9,11 @@ import {
 } from './draw-jetpack'
 import { burn, createExhaust, stepExhaust } from './exhaust'
 import {
+  BOARDING_SECONDS,
   createBody,
   CRUISE_HANDLING,
   CURSOR_HANDLING,
+  setBoardingHandling,
   stepFall,
   stepFlight,
 } from './jetpack-physics'
@@ -20,6 +23,8 @@ import styles from './jetpack.module.scss'
 const MAX_FRAME_STEP = 0.05
 /** How far above a fingertip it hovers, where the finger isn't covering it. */
 export const FINGER_CLEARANCE = 80
+/** Close enough to the mouse to take over from the arrow. */
+const BOARDING_PX = 12
 const BOB_PX = 6
 const BOB_RATE = 2.4
 const FADE_SECONDS = 0.5
@@ -30,11 +35,12 @@ export type Jetpack = {
 }
 
 /**
- * Puts a jetpack on the cursor. It flies in from below to the middle of the screen, then follows the
- * mouse. On a touch screen it flies to each tap or drag. With `still` set (reduced motion) it sits
- * exactly on the pointer, with no lag, trail or fall.
+ * Flies a jetpack in from below to the cursor at `mouse`, and takes the arrow's place once it gets there.
+ * With no mouse to fly to, it waits in the middle of the screen for one. On a touch screen it flies to
+ * each tap or drag. With `still` set (reduced motion) it sits exactly on the pointer, with no flight, lag,
+ * trail or fall.
  */
-export function launchJetpack(still: boolean): Jetpack {
+export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
   const canvas = document.createElement('canvas')
   canvas.className = styles.canvas
   canvas.setAttribute('aria-hidden', 'true')
@@ -57,11 +63,21 @@ export function launchJetpack(still: boolean): Jetpack {
   }
   resize()
 
-  let targetX = width / 2
+  let targetX = mouse?.x ?? width / 2
   // The visible part of the page, which a phone's keyboard cuts short.
-  let targetY = (window.visualViewport?.height ?? height) * 0.6
+  let targetY = mouse?.y ?? (window.visualViewport?.height ?? height) * 0.6
   const body = createBody(targetX, still ? targetY : height + PACK_HEIGHT)
-  let hasMouse = false
+  let hasMouse = mouse !== null
+  // Whether it has reached the mouse and stands in for the arrow, which stays on show until then.
+  let aboard = false
+  let boardingFor = 0
+  const boarding = { ...CRUISE_HANDLING }
+  const setAboard = (next: boolean) => {
+    aboard = next
+    boardingFor = 0
+    root.classList.toggle(styles.flying, next)
+  }
+  if (still) setAboard(hasMouse)
   let landing = false
   let restedFor = 0
 
@@ -82,11 +98,12 @@ export function launchJetpack(still: boolean): Jetpack {
 
   const follow = (event: PointerEvent) => {
     hasMouse = event.pointerType !== 'touch'
-    root.classList.toggle(styles.flying, hasMouse)
+    if (still) setAboard(hasMouse)
+    else if (!hasMouse) setAboard(false)
     targetX = event.clientX
     targetY = hasMouse ? event.clientY : Math.max(0, event.clientY - FINGER_CLEARANCE)
     // A click lands where the mouse is, so the arrow has to be there too.
-    if (still || (hasMouse && event.type === 'pointerdown')) sitOnTarget()
+    if (still || (aboard && event.type === 'pointerdown')) sitOnTarget()
     if (still) paint(0)
   }
   const resizeStill = () => {
@@ -116,7 +133,16 @@ export function launchJetpack(still: boolean): Jetpack {
       const bob = hasMouse ? 0 : Math.sin(seconds * BOB_RATE) * BOB_PX
       const fromX = nozzleX(body)
       const fromY = nozzleY(body)
-      stepFlight(body, targetX, targetY + bob, hasMouse ? CURSOR_HANDLING : CRUISE_HANDLING, dt)
+      if (hasMouse && !aboard) {
+        boardingFor += dt
+        setBoardingHandling(boarding, boardingFor)
+      }
+      const handling = aboard ? CURSOR_HANDLING : hasMouse ? boarding : CRUISE_HANDLING
+      stepFlight(body, targetX, targetY + bob, handling, dt)
+      if (hasMouse && !aboard) {
+        const away = Math.hypot(targetX - body.x, targetY - body.y)
+        if (away < BOARDING_PX || boardingFor >= BOARDING_SECONDS) setAboard(true)
+      }
       burn(
         exhaust,
         fromX,

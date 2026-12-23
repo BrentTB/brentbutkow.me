@@ -3,6 +3,7 @@ import { KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 import styles from './Terminal.module.scss'
 import { useFunMode } from '../../../../contexts/useFunMode'
 import { TERMINAL_PROMPT } from '../../../../data/terminal-prompt'
+import { SwitchToFun } from '../../../../components/CheatHud/SwitchToFun'
 import { TRAIN_DURATION_MS } from './ascii'
 import { cascadeTiming } from './terminal-cascade'
 import { useMatrixRain } from './useMatrixRain'
@@ -354,7 +355,12 @@ export function Terminal() {
                       {TERMINAL_PROMPT}{' '}
                     </span>
                   )}
-                  {line.text}
+                  {/* Plain text once Fun mode is on, when `fun` would switch it back off. */}
+                  {line.kind === TerminalLineKind.funOffer && !isFunMode ? (
+                    <SwitchToFun onClick={() => run(line.runs)} />
+                  ) : (
+                    line.text
+                  )}
                 </p>
               )
             )}

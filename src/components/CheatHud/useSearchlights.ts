@@ -1,5 +1,6 @@
 import { RefObject, useEffect, useRef } from 'react'
-import { Chase, Point, stepChase } from './searchlight-chase'
+import { Point, trackMouse } from '../../cheats/track-mouse'
+import { Chase, stepChase } from './searchlight-chase'
 
 /** Marks a light that has caught the mouse. The stylesheet focuses it. */
 export const LOCKED_ATTRIBUTE = 'data-locked'
@@ -44,16 +45,6 @@ export function useSearchlights(container: RefObject<HTMLElement>, lit: number) 
     if (lit <= 0) return
     const chasing = beams.current.slice(0, lit)
 
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
-      mouse.current ??= { x: 0, y: 0 }
-      mouse.current.x = event.clientX
-      mouse.current.y = event.clientY
-    }
-    const onLeave = () => {
-      mouse.current = null
-    }
-
     let last = performance.now()
     let frame = requestAnimationFrame(function tick(now) {
       const seconds = Math.min(Math.max(now - last, 0) / 1000, MAX_STEP_SECONDS)
@@ -74,12 +65,10 @@ export function useSearchlights(container: RefObject<HTMLElement>, lit: number) 
       element.style.setProperty(LOCKED_COUNT, String(Math.max(locked, 1)))
       frame = requestAnimationFrame(tick)
     })
-    window.addEventListener('pointermove', onMove)
-    document.documentElement.addEventListener('pointerleave', onLeave)
+    const stopTracking = trackMouse(mouse)
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('pointermove', onMove)
-      document.documentElement.removeEventListener('pointerleave', onLeave)
+      stopTracking()
     }
   }, [container, lit])
 }
