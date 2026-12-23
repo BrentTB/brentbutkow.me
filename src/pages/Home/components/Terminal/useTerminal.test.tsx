@@ -84,6 +84,16 @@ describe('useTerminal', () => {
     expect(getProgress().unlocked).toContain(VisitorAchievement.usedCheat)
   })
 
+  it('typing a cheat that is on switches it off, and says so', () => {
+    const { result } = renderTerminal()
+    const { code } = cheats[Cheat.rocketman]
+    runCommand(result, code)
+    expect(getCheatState().jetpackOn).toBe(true)
+    runCommand(result, code)
+    expect(getCheatState().jetpackOn).toBe(false)
+    expect(result.current.terminal.lines.at(-1)?.text).toBe('cheat deactivated')
+  })
+
   it('cd navigates the router', () => {
     const { result } = renderTerminal()
     runCommand(result, 'cd experience')

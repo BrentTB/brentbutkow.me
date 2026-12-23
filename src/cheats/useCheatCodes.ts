@@ -2,20 +2,15 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { isTypingTarget } from '../components/utils/is-typing-target'
 import { useFunMode } from '../contexts/useFunMode'
-import { funStuffSubRoutes } from '../pages/FunStuff/data'
-import { gamesSubRoutes } from '../pages/FunStuff/subpages/Games/data'
-import { routePaths } from '../routes/routes.paths'
 import { cheatAtEndOf, codeCharacter, endsWithArrowCode, LONGEST_CODE } from './cheat-codes'
+import { cheatsWorkAt } from './cheat-paths'
 import { activateCheat, activateRandomCheat } from './cheat-store'
-
-const NULL_SPACE_PATH = `${routePaths.funStuff}${funStuffSubRoutes.games}${gamesSubRoutes.nullSpace}`
 
 /** Listens for cheat codes typed anywhere on the page, outside form fields. */
 export function useCheatCodes() {
   const { isFunMode } = useFunMode()
   const { pathname } = useLocation()
-  // Null Space plays with letter keys, so they belong to the game there.
-  const enabled = !pathname.startsWith(NULL_SPACE_PATH)
+  const enabled = cheatsWorkAt(pathname)
 
   useEffect(() => {
     if (!enabled) return

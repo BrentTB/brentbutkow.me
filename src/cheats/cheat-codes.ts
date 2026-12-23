@@ -3,6 +3,9 @@ export const Cheat = {
   turnUpTheHeat: 'turnUpTheHeat',
   bringItOn: 'bringItOn',
   aezakmi: 'aezakmi',
+  rocketman: 'rocketman',
+  bigBang: 'bigBang',
+  bubbleCars: 'bubbleCars',
 } as const
 export type Cheat = (typeof Cheat)[keyof typeof Cheat]
 
@@ -38,6 +41,24 @@ export const cheats: Record<Cheat, CheatConfig> = {
   [Cheat.aezakmi]: {
     code: 'AEZAKMI',
     effect: 'lose the cops',
+    allowedInProfessional: true,
+    inArrowPool: false,
+  },
+  [Cheat.rocketman]: {
+    code: 'ROCKETMAN',
+    effect: 'jetpack cursor',
+    allowedInProfessional: true,
+    inArrowPool: true,
+  },
+  [Cheat.bigBang]: {
+    code: 'BIGBANG',
+    effect: 'blow it all up',
+    allowedInProfessional: true,
+    inArrowPool: true,
+  },
+  [Cheat.bubbleCars]: {
+    code: 'BUBBLECARS',
+    effect: 'clicks lift off',
     allowedInProfessional: true,
     inArrowPool: false,
   },

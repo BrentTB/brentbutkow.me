@@ -11,6 +11,9 @@ const SMUDGED: Record<Cheat, readonly number[]> = {
   [Cheat.turnUpTheHeat]: [6, 7, 8],
   [Cheat.bringItOn]: [7, 8],
   [Cheat.aezakmi]: [3],
+  [Cheat.rocketman]: [6, 7],
+  [Cheat.bigBang]: [1],
+  [Cheat.bubbleCars]: [2, 3, 4],
 }
 
 const smudge = (cheat: Cheat): string =>

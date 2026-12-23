@@ -1,0 +1,45 @@
+// The size of the whole page, so debris scrolls with it. Clipped, so nothing thrown off the edge
+// makes the page longer. Above the page and navbar, below the cheat popup.
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 23;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shard {
+  position: absolute;
+  margin: 0;
+  white-space: pre;
+  // The clones carry their originals' classes, whose own movement would fight the blast.
+  transition: none !important;
+  animation: none !important;
+}
+
+.fireball,
+.ring {
+  --size: clamp(130px, 22vw, 240px);
+
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.fireball {
+  background: radial-gradient(
+    closest-side,
+    var(--accent-strong),
+    var(--accent) 30%,
+    rgba(var(--danger-rgb), 0.75) 60%,
+    transparent
+  );
+}
+
+.ring {
+  border: 2px solid var(--accent);
+}

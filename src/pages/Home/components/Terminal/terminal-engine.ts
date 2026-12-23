@@ -185,6 +185,7 @@ export type TerminalContext = {
   isFunMode: boolean
   cvHref: string | null
   pickJoke: () => string
+  isCheatOn: (cheat: Cheat) => boolean
 }
 
 const none: TerminalAction = { type: TerminalActionType.none }
@@ -473,7 +474,10 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
 
   const cheat = cheatForCode(rawInput, ctx.isFunMode)
   if (cheat) {
-    return { output: ['cheat activated'], action: { type: TerminalActionType.cheat, cheat } }
+    return {
+      output: [ctx.isCheatOn(cheat) ? 'cheat deactivated' : 'cheat activated'],
+      action: { type: TerminalActionType.cheat, cheat },
+    }
   }
 
   switch (command) {

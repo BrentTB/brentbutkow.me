@@ -1,0 +1,21 @@
+// Above the popup and HUD, as a cursor is.
+.canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+// The drawn arrow stands in for the real one. Dialogs and fullscreen games sit above the canvas, so
+// they keep the real one.
+.flying,
+.flying :not(:modal, :modal *, :fullscreen, :fullscreen *) {
+  cursor: none !important;
+}
+
+.flying :modal,
+.flying :fullscreen {
+  cursor: auto;
+}

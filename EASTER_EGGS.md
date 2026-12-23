@@ -70,16 +70,23 @@ GTA codes, typed blind on any page with no field focused (not in Null Space, whe
 game keys), or entered in the home terminal. Codes: [cheat-codes.ts](src/cheats/cheat-codes.ts),
 which also has a per-cheat `allowedInProfessional` switch. All on for now.
 
-| Type                      | What happens                                                               |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `HESOYAM`                 | GTA HUD: health fills, armour goes up, and $250,000 rolls onto the counter |
-| `TURNUPTHEHEAT`           | Two more wanted stars, with police lights down the sides of the page       |
-| `BRINGITON`               | All six stars                                                              |
-| `AEZAKMI`                 | Clears the wanted level                                                    |
-| ↑↑↓↓←←→→ (or real Konami) | A random cheat from the first three                                        |
+| Type                      | What happens                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `HESOYAM`                 | GTA HUD: health fills, armour goes up, and $250,000 rolls onto the counter     |
+| `TURNUPTHEHEAT`           | Two more wanted stars, with police lights down the sides of the page           |
+| `BRINGITON`               | All six stars                                                                  |
+| `AEZAKMI`                 | Clears the wanted level                                                        |
+| `ROCKETMAN`               | The cursor gets a jetpack: it lags, leans and leaves a trail. Again to land it |
+| `BIGBANG`                 | Everything on screen blows up patch by patch, then flies back together         |
+| `BUBBLECARS`              | Whatever you click floats up and drops back, still clickable. Again to stop    |
+| ↑↑↓↓←←→→ (or real Konami) | A random cheat: the first three, `ROCKETMAN` or `BIGBANG`                      |
 
 In Fun mode a wanted level also brings a searchlight sweeping over a dimmed page, and a second one
 from four stars up. Stars drop off one at a time, then the HUD fades. Money adds up until a reload.
+
+On a touch screen the jetpack flies to wherever you tap or drag. Under reduced motion it sits still on
+the pointer with no trail, `BIGBANG` fades each patch out and back, and `BUBBLECARS` fades what you
+click. None of them run in Null Space.
 
 ## Favicon
 

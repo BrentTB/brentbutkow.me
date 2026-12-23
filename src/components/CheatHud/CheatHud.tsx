@@ -1,19 +1,15 @@
-import { CSSProperties, useEffect, useSyncExternalStore } from 'react'
+import { CSSProperties, useEffect } from 'react'
 import { cheats } from '../../cheats/cheat-codes'
 import {
   clearNotice,
   FULL_STAT,
   hideHud,
   INITIAL_CHEAT_STATE,
+  isCheatSwitchedOff,
   loseStar,
   MAX_STARS,
 } from '../../cheats/cheat-state'
-import {
-  getCheatState,
-  getServerCheatState,
-  subscribeToCheats,
-  updateCheatState,
-} from '../../cheats/cheat-store'
+import { updateCheatState, useCheatState } from '../../cheats/cheat-store'
 import { useCheatCodes } from '../../cheats/useCheatCodes'
 import { useFunMode } from '../../contexts/useFunMode'
 import { useCountUp } from '../../cheats/useCountUp'
@@ -102,11 +98,9 @@ function Stars({ count }: { count: number }) {
 export function CheatHud() {
   useCheatCodes()
   const { isFunMode } = useFunMode()
-  const { health, armour, money, stars, hudVisible, notice, activations } = useSyncExternalStore(
-    subscribeToCheats,
-    getCheatState,
-    getServerCheatState
-  )
+  const state = useCheatState()
+  const { health, armour, money, stars, hudVisible, notice, activations } = state
+  const switchedOff = notice !== null && isCheatSwitchedOff(state, notice)
 
   useEffect(() => {
     if (!notice) return
@@ -136,7 +130,9 @@ export function CheatHud() {
             className={styles.notice}
             style={{ '--leave-at': `${NOTICE_MS - NOTICE_EXIT_MS}ms` } as CSSProperties}
           >
-            <p className={styles.title}>Cheat activated</p>
+            <p className={`${styles.title} ${switchedOff ? styles.longTitle : ''}`}>
+              {switchedOff ? 'Cheat deactivated' : 'Cheat activated'}
+            </p>
             <Keycaps code={cheats[notice].code} />
             <p className={styles.srOnly}>{`${cheats[notice].code}: ${cheats[notice].effect}`}</p>
           </div>

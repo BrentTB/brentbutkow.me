@@ -45,6 +45,14 @@ describe('CheatHud', () => {
     expect(screen.getByRole('status').textContent).toBe('')
   })
 
+  it('says so when a cheat is switched off', () => {
+    renderHud()
+    act(() => activateCheat(Cheat.rocketman))
+    expect(screen.getByText('Cheat activated')).toBeTruthy()
+    act(() => activateCheat(Cheat.rocketman))
+    expect(screen.getByText('Cheat deactivated')).toBeTruthy()
+  })
+
   it('restarts the popup timer when the same cheat is used again', () => {
     renderHud()
     act(() => activateCheat(Cheat.hesoyam))

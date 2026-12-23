@@ -9,6 +9,7 @@ const ctx: TerminalContext = {
   isFunMode: false,
   cvHref: null,
   pickJoke: () => 'a joke',
+  isCheatOn: () => false,
 }
 
 const funCtx: TerminalContext = { ...ctx, isFunMode: true }
@@ -527,6 +528,12 @@ describe('cheat codes', () => {
         cheat: Cheat.hesoyam,
       })
     }
+  })
+
+  it('says whether a code switched its cheat on or off', () => {
+    const { code } = cheats[Cheat.rocketman]
+    expect(execute(code, ctx).output).toEqual(['cheat activated'])
+    expect(execute(code, { ...ctx, isCheatOn: () => true }).output).toEqual(['cheat deactivated'])
   })
 
   it('cat .cheats prints every cheat on a page with its corner torn off', () => {
