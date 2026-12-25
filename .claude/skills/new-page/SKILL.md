@@ -64,8 +64,12 @@ render / swapped copy / `:global(html.fun-mode) &` CSS) are in
 ## 6. Sitemap (the step everyone forgets)
 
 [public/sitemap.xml](../../../public/sitemap.xml) is hand-maintained — add a `<url>` block
-(`loc` + `changefreq` + `priority`, match neighbors). Skip only for `noindex` routes, the
+(`loc` + `lastmod` + `changefreq` + `priority`, match neighbors). Skip only for `noindex` routes, the
 `*` catch-all, and dynamic detail pages (`:param` paths).
+
+`lastmod` is the date (`YYYY-MM-DD`) the page's own content last changed. Update it when the page's
+text, links or main content change, and leave it alone for styling, refactors, Fun-mode extras and
+routine deploys: Google ignores the dates on a site where they don't match real changes.
 
 Nothing else needs a list updating. The home terminal's browsable filesystem and the sitemap
 invariant both read `browsableRoutePaths` from [routes.meta.ts](../../../src/routes/routes.meta.ts),
