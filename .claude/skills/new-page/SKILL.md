@@ -84,5 +84,4 @@ from it; if you find yourself editing a second copy of the route list, derive it
 - `npm run check` and `npm test` — `routes.config.test.ts` enforces unique paths,
   title/description presence, and navbar labels.
 - New user-facing copy → run the humanizer skill. UI built → frontend-design skill applies.
-- See the change working: follow the `visual-verify` skill (dev server port drifts — read
-  the log, don't trust the default).
+- See the change working: follow the `visual-verify` skill.

@@ -55,10 +55,10 @@ New copy → humanizer skill. Both fun-mode variants stay in sync.
   wrong once — see the comment in `components/RecallFilters.tsx`).
 - **Filters**: classification control hides when `classesByCountry` is empty; source filter
   hides when the country has a single source. Confirm the new country gets the right set.
-- **US-only features**: the state map (and themes-row layout) is gated on
-  `country === RecallCountry.us` in `RecallRadar.tsx`; `stateMapTitle` in `data.ts` and the
-  aria-label in `components/RecallMap.tsx` are US-hardcoded. Decide whether the new country
-  gets an equivalent or correctly falls into the generic layout.
+- **Maps (US and EU only)**: `showMap` in `RecallRadar.tsx` turns on the tile map (and themes-row
+  layout) for the US (`us-state-grid.ts`, `stateMapTitle`) and the EU (`eu-country-grid.ts`,
+  `euMapTitle`). Decide whether the new country gets a grid of its own or correctly falls into the
+  generic layout.
 - **Per-facet data gaps**: `components/Breakdowns.tsx` and `components/Outbreaks.tsx` carry
   country-conditional rendering for missing facets (Canada has no company/geography data,
   South Africa no classifications — see their comments). If the new country's feed lacks a

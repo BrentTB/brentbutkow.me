@@ -13,33 +13,39 @@ Unit tests pass and the page is still broken: five past reviews found visual reg
 (menu behind a dialog, mobile canvas overflow, animation that won't replay). This runbook
 is how to actually look.
 
-## 1. Start the dev server — then find the REAL port
+**Hand this to the `checker` agent.** Give it the URL or port, the click path, and a pass/fail list built
+from the steps below (sizes, both modes, 375px), and ask for a short verdict with evidence. Take
+screenshots in the main session only for what you must judge by eye, and for the final look.
+
+The tools are the `mcp__Claude_Browser__*` set; the names below drop that prefix.
+
+## 1. Start the dev server
 
 - `preview_start` with the `dev` config from [.claude/launch.json](../../../.claude/launch.json).
-- **Do not trust the port in the tool result.** Vite auto-hops when 5173 is taken (another
-  session's server often holds it) and the tool can report a stale guess. Run `preview_logs`
-  and read the `Local: http://localhost:NNNN/` line — that's the truth. If the page comes up
-  blank (`title: ""`, 0 buttons), you're on the wrong port: navigate with
-  `preview_eval` → `window.location.href = 'http://localhost:NNNN/...'`.
+- The port is pinned to **5173** (`strictPort` in [vite.config.ts](../../../vite.config.ts)), so Vite
+  fails to start when another session's server holds it. Start yours on another explicit port
+  (`npm run dev -- --port 5180`), never 5174, which belongs to something else on this machine.
+- If the page comes up blank or as `chrome-error://`, read the `Local:` line in `preview_logs` and
+  `navigate` there.
 
 ## 2. Check for errors before looking at pixels
 
-- `preview_console_logs` with `level: "error"` — a clean console is the baseline.
-- `preview_network` with `filter: "failed"` if the change involves data or assets.
+- `read_console_messages` with `onlyErrors: true` — a clean console is the baseline.
+- `read_network_requests` if the change involves data or assets.
 
 ## 3. Inspect state, not screenshots
 
-- `preview_snapshot` for structure/text presence (roles, labels — also catches a11y wiring).
-- `preview_inspect` for exact CSS values (colors, spacing, fonts) — more reliable than
+- `read_page` for structure/text presence (roles, labels — also catches a11y wiring).
+- `javascript_tool` with `getComputedStyle` for exact CSS values (colors, spacing, fonts) — more reliable than
   eyeballing a screenshot. Compare the changed element against an untouched sibling
   (e.g. computed height of a restyled control vs its neighbors — a 3px drift is invisible
   in a screenshot and obvious in `offsetHeight`).
-- `preview_click` / `preview_fill` to walk the real interaction path — the class of shipped
+- `computer` (click, type) and `form_input` to walk the real interaction path — the class of shipped
   bug where the label lies ("Download" that navigates, a filter that ignores a toggle).
 
 ## 4. The three passes beyond default desktop
 
-1. **Mobile**: `preview_resize` preset `mobile` — past shipped bugs: `100vw` scrollbar
+1. **Mobile**: `resize_window` preset `mobile` (reset with `desktop` after) — past shipped bugs: `100vw` scrollbar
    overflow, missing safe-area insets, canvas wider than viewport.
 2. **Fun mode**: toggle it (click the navbar ModeToggle) — every visual change needs an
    answer in both modes; fun-only CSS lives under `:global(html.fun-mode) &`.
@@ -51,8 +57,8 @@ is how to actually look.
 
 ## 5. Prove it, then clean up
 
-- `preview_screenshot` as evidence in your summary for visual changes.
+- `computer` with `action: "screenshot"` as evidence in your summary for visual changes.
 - `preview_stop` the server when done (frees the port for the user's own session).
 
-Fix → re-check from step 2. Diagnose in source files; `preview_eval` DOM pokes are lost on
+Fix → re-check from step 2. Diagnose in source files; `javascript_tool` DOM pokes are lost on
 reload.

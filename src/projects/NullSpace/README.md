@@ -2,13 +2,13 @@
 
 A space defense game where you control the fabric of space itself to protect your ship.
 
-Your ship auto-flies and auto-attacks enemies. You don't control the ship directly — instead, you launch meteor strikes, create black holes, and warp reality to keep it alive through increasingly difficult waves of enemies.
+Your ship flies itself and has no weapons. You protect it: launch meteor strikes, create black holes, and warp reality to keep it alive through increasingly difficult waves of enemies.
 
 ## How to play
 
 - **Click anywhere** during gameplay to launch a meteor strike at that location
 - Meteors cost **power** (blue bar) — it regenerates over time and when you defeat enemies
-- Your ship patrols automatically and fires at nearby enemies
+- Your ship patrols automatically and keeps its distance from enemies; flick it with the slingshot to move it yourself
 - Survive as many waves as you can
 
 ## Architecture
@@ -19,19 +19,28 @@ The game separates pure logic from rendering and React:
 NullSpace/
 ├── engine/        # Pure game logic — zero React imports, trivially testable
 │   ├── abilities/
+│   ├── bosses/
+│   ├── calamities/
 │   ├── entities/
 │   ├── math/
+│   ├── ship/
 │   ├── spaceMetalAbilities/
 │   ├── systems/
+│   ├── tutorial/
+│   ├── weapons/
 │   └── world/
 ├── renderer/      # Canvas 2D rendering — reads state, draws frames
 ├── components/    # React UI overlays (HTML, not canvas)
+│   ├── ChangelogFilters/
 │   ├── Development/
 │   ├── GameHUD/
 │   ├── Icon/
 │   ├── PauseMenu/
 │   ├── StartScreen/
+│   ├── Tutorial/
 │   └── UpgradeScreen/
+├── input/         # Slingshot gesture handling
+├── leaderboard/   # Score submission and the leaderboard
 ├── useNullSpace.ts # Main hook: wires engine + renderer + input + React state
 ├── NullSpace.tsx   # Page component: canvas + HUD + overlays
 └── data.ts         # Game constants (centralized for tuning)
@@ -55,11 +64,12 @@ Tests live colocated as `*.test.ts` beside the module they cover (e.g. `engine/s
 
 ## Game constants
 
-All tunable values are centralized in `data.ts`:
+Most tunable values are centralized in `data.ts`:
 
-- Ship variants (HP, damage, fire rate, speed, attack range, weapon)
 - Power settings (max, regen rate, starting amount)
-- Per-ability tuning lives next to each ability in `engine/abilities/ability-data.ts`
 - Enemy stats per type (HP, speed, damage, score value, power reward)
 - Currency drops, collectibles (power orbs, space metal), waves-per-level
 - Projectile and particle settings
+
+Two sets live beside the code that uses them: ship variants in `engine/ship/ship-data.ts`, and per-ability
+tuning in `engine/abilities/ability-data.ts`.

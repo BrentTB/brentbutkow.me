@@ -35,8 +35,8 @@ The subtitle is **not** the `routesMeta` description. That one is written for se
 
 - **Two or three lines, roughly 110–135 characters.** Four lines drives the tag into the brand line,
   which is pinned to the bottom of the card.
-- **Say what the page does and what is good about it**, in the voice from the `brent-writing-voice`
-  memory — plain verbs, flowing sentences, contractions where natural, understated rather than salesy.
+- **Say what the page does and what is good about it**, in the voice from the `brent-voice`
+  skill — plain verbs, flowing sentences, contractions where natural, understated rather than salesy.
 - **Describe the thing, not the mechanism.** "Point it at a photo, a video, or your webcam, and watch the
   whole thing come back as characters" beats naming the algorithm.
 - Keep the escape hatches and the caveats off the card. They are page content, not the pitch.

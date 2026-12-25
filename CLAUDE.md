@@ -67,8 +67,8 @@ logic is unit-tested (`npm run test:hooks`).
 ESLint (in [eslint.config.js](eslint.config.js), runs under `npm run check`) also enforces:
 no magic-string union types; named exports only (no `default`); no raw `<a>` in JSX except same-page
 `#hash` anchors (use `SafeLink`/`Link`); `jsx-a11y` recommended rules; no wall-clock or unseeded
-randomness in the Null Space engine (`Math.random`/`Date.now`/`performance.now`/`new Date` — use the
-seeded `rng`; the rng module itself is the one exempt seam).
+randomness in the Null Space and Pixel World engines (`Math.random`/`Date.now`/`performance.now`/`new Date` — use the
+seeded `rng`; the Null Space rng module is the one exempt seam).
 
 Repo-wide invariant tests in [site-invariants.test.ts](src/site-invariants.test.ts) (run under
 `npm test`): every root-absolute asset path referenced in `src/` exists in `public/` (a CV link once
@@ -92,7 +92,7 @@ before declaring done:
    save→load round-trip test (the `...state` spread silently drops locally-mutated fields). Assert
    against **imported constants**, not hardcoded copies of their values; a test that only proves
    "doesn't throw" proves nothing.
-2. **Duplication.** Copied a block to a 2nd caller → extract a helper (see [homing.ts](src/projects/NullSpace/engine/homing.ts)).
+2. **Duplication.** Copied a block to a 2nd caller → extract a helper (see [homing.ts](src/projects/NullSpace/engine/math/homing.ts)).
    Past misses: the same 422-response parser pasted into a hook and a page; the same menu-positioning
    effect in `Select` and `Combobox`.
 3. **One source of truth.** Don't re-declare config/derived data (e.g. `ENEMY_CONFIGS` vs `ENEMY_STATS`)
@@ -121,7 +121,7 @@ before declaring done:
 
 ## Stack
 
-- **React 18.3** + **TypeScript 5.5** (strict), **Vite 7**
+- **React 18.3** + **TypeScript 5.5** (strict), **Vite 8**
 - **React Router 7**
 - **SCSS Modules** (`*.module.scss`)
 - **ESLint + Prettier + Husky**
@@ -131,16 +131,17 @@ before declaring done:
 
 ```bash
 npm run dev           # Vite dev server with HMR
-npm run check         # tsc -b && eslint .  ← run before every commit
-npm run format        # prettier --write src
-npm run build         # tsc -b && vite build
+npm run check         # tsc -b && eslint . && knip  ← run before every commit
+npm run format        # prettier --write .
+npm run build         # tsc -b, vite build, then prerender every static route
 npm run preview       # serve the production build
 npm test              # vitest run (test:watch to watch)
 ```
 
 - **Tests**: **Vitest** (jsdom, config in [vite.config.ts](vite.config.ts)), colocated as `*.test.ts`
   (e.g. [jokes.test.ts](src/data/jokes.test.ts), [fun-mode.test.ts](src/modes/fun-mode.test.ts),
-  [routes.config.test.ts](src/routes/routes.config.test.ts)). Husky pre-commit runs `npm test` and **fails on any failure**.
+  [routes.config.test.ts](src/routes/routes.config.test.ts)). Husky pre-commit runs only the tests related
+  to staged files; CI runs the full suite on every PR.
 - **Hard rule: every custom hook (`useX`) ships with a colocated unit test, added/updated in the same change.**
   DOM/context hooks (`useFunMode`, `useRouteMeta`) use `renderHook` with a provider/router wrapper — see their tests.
 - **Hard rule: every bug fix includes a regression test in the same change.** It must fail without the
@@ -149,7 +150,8 @@ npm test              # vitest run (test:watch to watch)
   in [game-loop.test.ts](src/projects/NullSpace/engine/game-loop.test.ts) (guards stale
   `...state` spread losing locally-mutated state — TypeScript can't catch it).
 
-`npm run check` then `npm run format` run via the Husky [pre-commit](.husky/pre-commit) hook. Keep both green — don't bypass.
+The Husky [pre-commit](.husky/pre-commit) hook typechecks, lints and tests the staged files, then formats them with
+Prettier. CI runs the full build, Prettier, ESLint, typecheck, knip and tests on PRs. Keep both green — don't bypass.
 
 ## Code quality expectations
 
@@ -171,7 +173,7 @@ This repo is a showcase — code should look as polished as the UI.
 
 - **Validate untrusted/JSON data** rather than casting — see `isJokeType` in [data/jokes.ts](src/data/jokes.ts).
 - **Clean up effects**: cancel `requestAnimationFrame`, remove listeners, clear timeouts on unmount (see
-  [useGlyphField.ts](src/components/effects/GlyphField/useGlyphField.ts), [CodeSection.tsx](src/components/CodeSection/CodeSection.tsx)).
+  [useGlyphField.ts](src/components/effects/GlyphField/useGlyphField.ts), [useCopyToClipboard.ts](src/components/CodeSection/useCopyToClipboard.ts)).
 - **External links via [SafeLink](src/components/utils/SafeLink.tsx)** (auto `target="_blank"` + `rel="noopener noreferrer"`); internal links use Router `Link`.
 - **Comments lean + present-tense.** Say what the code does now and why — never how it used to work, never
   narrate a change ("no longer…", "previously…"). Self-explanatory code gets no comment. One tight line over a paragraph.
@@ -184,8 +186,8 @@ This repo is a showcase — code should look as polished as the UI.
   backwards-compat. Grep the old path/name, fix all importers, delete the old module.
 - **Extract reusable behaviour into utility files; don't bury it inline.** If a new primitive could
   plausibly serve another feature, put it in a dedicated helper with a generic signature and compose it.
-  Canonical example: [homing.ts](src/projects/NullSpace/engine/homing.ts) — a `homeTowardTarget`
+  Canonical example: [homing.ts](src/projects/NullSpace/engine/math/homing.ts) — a `homeTowardTarget`
   primitive (position, target, strength, dt) used by power orbs and clicked space metals in
-  [collectibles.ts](src/projects/NullSpace/engine/collectibles.ts). Build the helper when
+  [collectibles.ts](src/projects/NullSpace/engine/systems/collectibles.ts). Build the helper when
   the second use case is obvious from the task at hand — not for hypotheticals. One caller, no clear future caller → keep inline, extract when the second arrives.
 - **Style**: 2-space indent, single quotes, no semicolons, ~100 col (Prettier — [.prettierrc](.prettierrc)). Let Prettier format; don't fight it.
