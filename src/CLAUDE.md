@@ -25,7 +25,8 @@ both providers — it reads `useFunMode` and `useLocation` for its fun-mode page
     via `metaFor`; `useRouteMeta` turns it into the page's title, meta description, canonical, Open Graph,
     and Twitter tags) — and (2) get a `<url>` entry added to
     [public/sitemap.xml](../../public/sitemap.xml). The sitemap is a hand-maintained static file; a
-    `site-invariants` test fails if an indexable route is missing from it. Skip the sitemap only for
+    `site-invariants` test fails if an indexable route is missing from it, or an entry has no valid
+    `<lastmod>`. Update a page's `<lastmod>` when its own content changes, not on every deploy. Skip the sitemap only for
     non-indexable routes (`noindex`, the `*`/404 catch-all, and dynamic detail pages like
     `/recall-radar/:source/:recallNumber`). Full runbook: the `new-page` skill.
 - **Pages are prerendered, then hydrated.** `npm run build` renders every static route's HTML

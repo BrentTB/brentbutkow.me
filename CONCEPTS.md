@@ -22,6 +22,14 @@ Add a page = edit one config file. Nav, router, doc-title, 404 all derive.
 - Head/SEO sync (title, description, canonical, OG): [src/routes/useRouteMeta.ts](src/routes/useRouteMeta.ts)
 - Nav reuses config: [src/components/navbar/Navbar.tsx](src/components/navbar/Navbar.tsx) (filters `dontShowInNavbar`)
 
+## Search engine announcements (IndexNow)
+
+After each production deploy, Bing and the other IndexNow engines are sent the URLs whose sitemap entry changed. An edited page is only announced if its `<lastmod>` changed. Google doesn't use IndexNow.
+
+- Trigger: [.github/workflows/indexnow.yml](.github/workflows/indexnow.yml) (runs on Vercel's production deployment status; run it by hand to send every page)
+- Runner: [scripts/indexnow.mjs](scripts/indexnow.mjs); logic: [scripts/indexnow-urls.ts](scripts/indexnow-urls.ts)
+- Key: `public/<key>.txt`, public by design (engines fetch it to confirm the request came from this site)
+
 ## Animated favicon
 
 The tab icon is a terminal path (`~bb` on home, `~gs` on Gulag Sort…) that types itself over on navigation, plays an idle animation every few seconds, and shows a zzz loop while the tab is in the background.

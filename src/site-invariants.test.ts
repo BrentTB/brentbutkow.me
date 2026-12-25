@@ -74,6 +74,29 @@ describe('site invariants', () => {
     ).toEqual([])
   })
 
+  it('every sitemap entry has a real lastmod date that is not in the future', () => {
+    const sitemap = readFileSync(join(publicDir, 'sitemap.xml'), 'utf8')
+    const entries = [...sitemap.matchAll(/<url>[\s\S]*?<\/url>/g)].map((m) => m[0])
+    // A day of slack: the dates are written in local time, which can be ahead of UTC.
+    const latestAllowed = Date.now() + 24 * 60 * 60 * 1000
+    const invalid = entries.filter((entry) => {
+      const date = entry.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1]
+      if (date === undefined) return true
+      const time = Date.parse(date)
+      // The round trip rejects dates that parse by rolling over, like 30 February.
+      return (
+        Number.isNaN(time) ||
+        new Date(time).toISOString().slice(0, 10) !== date ||
+        time > latestAllowed
+      )
+    })
+    expect(entries.length).toBeGreaterThan(0)
+    expect(
+      invalid,
+      `sitemap entries with a missing, invalid or future <lastmod>:\n${invalid.join('\n')}`
+    ).toEqual([])
+  })
+
   it('every indexable route has a social card of its own', () => {
     /**
      * Without its own card a page falls back to the home one, which says "Brent Butkow — Full-stack
