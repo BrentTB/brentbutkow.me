@@ -78,7 +78,7 @@ export const gameCopy = {
   allPlaced: 'all placed',
 
   /** On a seat: what a click does. */
-  showOnly: (name: string) => `Show only ${name}`,
+  showOnly: (name: string) => (name === YOU ? 'Show only your pieces' : `Show only ${name}`),
   showEveryone: 'Show everyone',
 
   yourPieces: 'Your pieces',
