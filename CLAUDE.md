@@ -20,10 +20,6 @@ Scoped instructions live in nested `CLAUDE.md` files — load on demand when you
 
 ## Skills
 
-ALWAYS invoke the Caveman + Token Reducer skills as the **very first action** on any task —
-before reading files, thinking, planning, or implementing, not just before replying. They are the
-first tool calls of your first turn. Stop only if told to.
-
 ### User-visible changes — design & copy
 
 - **Before** writing or changing UI a user can see (markup/styles: `.tsx`/`.jsx`/`.scss`/`.css`/`.html`),
