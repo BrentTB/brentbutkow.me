@@ -35,10 +35,11 @@ type Weights = {
   middle: number
 }
 
+/* Tuned over 1,000 games a tier, so each wins its fair share. The balance run in bots.test.ts checks it. */
 const WEIGHTS: Record<Personality, Weights> = {
-  [Personality.sprawler]: { size: 2, open: 1.6, block: 0.4, middle: 1.2 },
-  [Personality.blocker]: { size: 1.6, open: 0.6, block: 2.6, middle: 0.6 },
-  [Personality.stacker]: { size: 4, open: 0.4, block: 0.3, middle: 0.3 },
+  [Personality.sprawler]: { size: 3, open: 1.6, block: 0.4, middle: 1.2 },
+  [Personality.blocker]: { size: 2.8, open: 0.6, block: 2.6, middle: 0.6 },
+  [Personality.stacker]: { size: 4, open: 0.3, block: 0.2, middle: 0.5 },
 }
 
 /** How many of its own pieces a bot has down before the middle stops mattering. */

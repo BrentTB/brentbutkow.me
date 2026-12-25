@@ -32,6 +32,7 @@ const nullSpacePath = `${gamesPath}${gamesSubRoutes.nullSpace}`
 const pixelWorldPath = `${gamesPath}${gamesSubRoutes.pixelWorldSimulator}`
 const ticTacToePath = `${gamesPath}${gamesSubRoutes.ticTacToe}`
 const othelloPath = `${gamesPath}${gamesSubRoutes.othello}`
+const boxedInPath = `${gamesPath}${gamesSubRoutes.boxedIn}`
 
 /** Looks up meta for a path, failing loudly at module-init if a route forgot its entry. */
 export function metaFor(path: string): RouteMeta {
@@ -223,6 +224,13 @@ export const routesMeta: Record<string, RouteMeta> = {
       author: { '@type': 'Person', name: 'Brent Butkow', url: SITE_URL },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
+  },
+  [boxedInPath]: {
+    tabIcon: '~bi',
+    title: 'Boxed In — Brent Butkow',
+    description:
+      'Play Boxed In in your browser, a four-colour board game where your pieces can only touch each other at the corners. Take on three bots at three difficulty levels, or share one screen between up to four people.',
+    noindex: true,
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.asciiArt}`]: {
     tabIcon: '~aa',

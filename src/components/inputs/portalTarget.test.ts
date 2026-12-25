@@ -37,4 +37,15 @@ describe('portalTarget', () => {
 
     expect(portalTarget()).toBe(document.body)
   })
+
+  it('is the open dialog the trigger is in', () => {
+    // A modal dialog covers the page and makes the rest of it inert, a menu in the body included.
+    const dialog = document.createElement('dialog')
+    const trigger = document.createElement('button')
+    dialog.append(trigger)
+    document.body.append(dialog)
+    expect(portalTarget(trigger)).toBe(document.body)
+    dialog.setAttribute('open', '')
+    expect(portalTarget(trigger)).toBe(dialog)
+  })
 })

@@ -51,7 +51,7 @@ Copy: [achievements/data.ts](src/achievements/data.ts). Ids: [visitor-achievemen
 | Night owl               | Visit between midnight and 4am local time                |
 | Hire me?                | Download the CV (home, Experience page, or `cat cv.pdf`) |
 | You've got mail         | Send a message from the contact form                     |
-| Smarter than a computer | Beat the computer at Othello or Tic Tac Toe              |
+| Smarter than a computer | Beat the computer at Othello, Tic Tac Toe or Boxed In    |
 | Hidden in plain sight   | Hide something in an image (Image Encoder)               |
 | Code breaker            | Decode a secret from an image (Image Encoder)            |
 | Picasso                 | Export from ASCII Art                                    |

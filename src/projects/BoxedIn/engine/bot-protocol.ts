@@ -1,3 +1,4 @@
+import { isRecord } from '../../../utils/is-record'
 import { seededRng } from '../../../utils/rng'
 import { BotStyle, Difficulty, Personality, chooseMove } from './bots'
 import { Position, Table, cellCountOf } from './board'
@@ -17,9 +18,6 @@ export type BotResponse = {
   id: number
   move: number
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null
 
 const isOneOf = <T extends string>(options: Record<string, T>, value: unknown): value is T =>
   Object.values<unknown>(options).includes(value)

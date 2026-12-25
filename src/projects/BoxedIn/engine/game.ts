@@ -18,6 +18,9 @@ export const ALL_PLACED_BONUS = 15
 /** And a few more when the last of them was the single square. */
 export const SINGLE_LAST_BONUS = 5
 
+/** The best score there is. */
+export const MAX_POINTS = TOTAL_SQUARES + ALL_PLACED_BONUS + SINGLE_LAST_BONUS
+
 export type GameState = Position & {
   /** The seat that opened. */
   firstSeat: number

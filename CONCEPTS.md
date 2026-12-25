@@ -82,6 +82,17 @@ Full HTML5 game with engine, systems, abilities, semver changelog. Lives at [src
 - Changelog rule: update `CHANGELOG` + `GAME_VERSION` in `data.ts` per semver (major = breaking save, minor = feature, patch = balance/fix)
 - Reusable primitive example: `engine/math/homing.ts` (`homeTowardTarget`) — used by power orbs and clicked space metals
 
+## Boxed In (four-colour corner game)
+
+Four seats, any mix of people and bots, on one device. Lives at [src/projects/BoxedIn/](src/projects/BoxedIn/). Held out of search (`noindex`, no OG card or sitemap entry).
+
+- Rules: `engine/board.ts` (legality, finding moves), `engine/game.ts` (turns, passes, scoring)
+- `engine/pieces.ts` holds the 91 orientations. Their order is a contract, because `engine/wire.ts` stores a move as an index into it
+- Bots: `engine/bots.ts` (personality weights, difficulty), run in `engine/bot.worker.ts`. After changing a weight, run the balance check: `BOXED_IN_BALANCE=1 npx vitest run src/projects/BoxedIn/engine/bots.test.ts`
+- Bots are bounded by counts, never by time, so every browser picks the same move from the same seed
+- Who sits where: `seating.ts`; undo and redo: `useGame.ts`; the piece in hand: `useHeldPiece.ts` with the snapping in `aim.ts`
+- What the board shows, greying included: `components/Board/board-scene.ts`; how it is drawn: `draw-board.ts`
+
 ## Malicious UX (museum of dark patterns)
 
 Twenty-two deliberately hostile widgets across five wings, each in a "vitrine" beside a museum wall label. Lives at [src/projects/MaliciousUx/](src/projects/MaliciousUx/).

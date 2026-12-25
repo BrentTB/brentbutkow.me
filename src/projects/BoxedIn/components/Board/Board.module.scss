@@ -1,0 +1,18 @@
+@use '../../../../styles/shared' as *;
+
+.board {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+
+  /* A finger aims the piece instead of scrolling, but only while there is a piece to aim. */
+  &[data-holding] {
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring(3px);
+  }
+}

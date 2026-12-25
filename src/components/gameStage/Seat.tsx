@@ -24,21 +24,42 @@ interface SeatProps {
   side: SeatSide
   /** A double-tap or double-click on the seat: opens this player's name for editing. */
   onEdit?: () => void
+  /** Makes the seat a toggle button, for a game where a player can be singled out. */
+  select?: {
+    isSelected: boolean
+    onSelect: () => void
+    /** What a click does, on hover. */
+    title: string
+  }
+  /** Mirrors a right-hand seat on every screen, not only on a phone. */
+  mirrored?: boolean
 }
 
 /** One player at the table. The lit seat is whose turn it is, so there is no separate turn line. */
-export function Seat({ disc, name, tag, score, active, won, note, rgb, side, onEdit }: SeatProps) {
-  return (
-    <div
-      className={styles.seat}
-      // A shortcut for pointers: the settings button reaches the same field from the keyboard.
-      onDoubleClick={onEdit}
-      data-editable={onEdit !== undefined || undefined}
-      data-active={active || undefined}
-      data-won={won || undefined}
-      data-side={side}
-      style={cssVars({ '--seat-rgb': rgb })}
-    >
+export function Seat({
+  disc,
+  name,
+  tag,
+  score,
+  active,
+  won,
+  note,
+  rgb,
+  side,
+  onEdit,
+  select,
+  mirrored = false,
+}: SeatProps) {
+  const shared = {
+    className: styles.seat,
+    'data-active': active || undefined,
+    'data-won': won || undefined,
+    'data-side': side,
+    'data-mirrored': mirrored || undefined,
+    style: cssVars({ '--seat-rgb': rgb }),
+  }
+  const content = (
+    <>
       {disc}
       <span className={styles.text}>
         <span className={styles.name}>
@@ -48,6 +69,30 @@ export function Seat({ disc, name, tag, score, active, won, note, rgb, side, onE
         <span className={styles.note}>{note ?? ' '}</span>
       </span>
       {score !== undefined && <span className={styles.score}>{score}</span>}
+    </>
+  )
+
+  if (select !== undefined) {
+    return (
+      <button
+        {...shared}
+        type="button"
+        aria-pressed={select.isSelected}
+        title={select.title}
+        onClick={select.onSelect}
+      >
+        {content}
+      </button>
+    )
+  }
+  return (
+    <div
+      {...shared}
+      // A shortcut for pointers: the settings button reaches the same field from the keyboard.
+      onDoubleClick={onEdit}
+      data-editable={onEdit !== undefined || undefined}
+    >
+      {content}
     </div>
   )
 }

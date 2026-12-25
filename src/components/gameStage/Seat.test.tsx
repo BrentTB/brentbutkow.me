@@ -46,4 +46,19 @@ describe('Seat', () => {
     rerender(<Seat {...base} />)
     expect(seat.hasAttribute('data-editable')).toBe(false)
   })
+
+  it('is a toggle button when it can be selected, and plain otherwise', () => {
+    const onSelect = vi.fn()
+    const select = { isSelected: false, onSelect, title: 'Show only Dark' }
+    const { rerender } = render(<Seat {...base} select={select} />)
+    const button = screen.getByRole('button', { name: /Dark/ })
+    expect(button.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(button)
+    expect(onSelect).toHaveBeenCalledOnce()
+
+    rerender(<Seat {...base} select={{ ...select, isSelected: true }} />)
+    expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true')
+    rerender(<Seat {...base} />)
+    expect(screen.queryByRole('button')).toBeNull()
+  })
 })

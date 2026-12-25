@@ -86,6 +86,8 @@ export function Select({
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
+      // Esc closes the menu first; a dialog around it takes the next one.
+      if (open) event.preventDefault()
       setOpen(false)
     } else if (!open && (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault()
@@ -179,7 +181,7 @@ export function Select({
               </li>
             ))}
           </ul>,
-          portalTarget()
+          portalTarget(triggerRef.current)
         )}
     </div>
   )

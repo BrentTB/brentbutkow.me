@@ -299,7 +299,7 @@ export function Combobox({
               ))
             )}
           </ul>,
-          portalTarget()
+          portalTarget(rootRef.current)
         )}
     </div>
   )

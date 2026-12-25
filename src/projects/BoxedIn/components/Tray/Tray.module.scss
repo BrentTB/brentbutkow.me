@@ -1,0 +1,81 @@
+@use '../../../../styles/shared' as *;
+@use '../../../../components/gameStage/stage' as *;
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 6px;
+}
+
+.piece {
+  display: grid;
+  place-items: center;
+  height: 62px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: background 160ms ease;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-strong);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    @include focus-ring(1px);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.14);
+  }
+
+  &[data-stuck] .drawing {
+    opacity: 0.36;
+  }
+
+  &[data-placed] {
+    background: none;
+
+    .drawing {
+      opacity: 0.13;
+    }
+  }
+}
+
+.drawing {
+  width: 50px;
+  height: 50px;
+}
+
+@include stage-compact {
+  /* One row under the thumb, scrolled sideways, running off both edges of the screen. */
+  .tray {
+    display: flex;
+    margin: 0 -20px;
+    padding: 2px 20px 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .piece {
+    flex: none;
+    width: 62px;
+
+    &[data-placed] {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    transition: none;
+  }
+}

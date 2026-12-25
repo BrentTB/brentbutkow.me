@@ -1,0 +1,8 @@
+.mark {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: rgb(var(--seat-rgb));
+  fill: rgba(0, 0, 0, 0.42);
+}

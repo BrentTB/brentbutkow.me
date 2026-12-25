@@ -5,6 +5,7 @@ export const gamesSubRoutes = {
   pixelWorldSimulator: '/pixel-world-simulator',
   ticTacToe: '/4x4x4-tic-tac-toe',
   othello: '/othello',
+  boxedIn: '/boxed-in',
 }
 
 export const games: FunItem[] = [
@@ -40,5 +41,13 @@ export const games: FunItem[] = [
     link: gamesSubRoutes.othello,
     funNote:
       'If you can beat the hard bot, honestly, please let me know. This thing haunts my dreams now.',
+  },
+  {
+    title: 'Boxed In',
+    label: 'Board',
+    description:
+      'Four colours start in the corners and fight over one board. Your pieces can only touch each other at the corners, so it fills up quicker than you think. Play against three bots, or pass one screen around between up to four people',
+    link: gamesSubRoutes.boxedIn,
+    funNote: "The bots aren't ganging up on you. Well, Blocker is, but only if you're winning.",
   },
 ]

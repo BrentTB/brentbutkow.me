@@ -1,13 +1,27 @@
 @use '../../styles/shared' as *;
 @use 'stage' as *;
 
+@mixin mirrored {
+  flex-direction: row-reverse;
+  text-align: right;
+
+  .name {
+    flex-direction: row-reverse;
+  }
+
+  .score {
+    padding-left: 0;
+    padding-right: 6px;
+  }
+}
+
 /* Lit = their turn. The glow is the seat's own colour, so the turn and the piece read as one thing. */
 .seat {
   display: flex;
   align-items: center;
   gap: 11px;
   min-width: 0;
-  width: 270px;
+  width: var(--seat-width, 270px);
   padding: 8px 14px 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -45,6 +59,30 @@
       font-weight: 600;
     }
   }
+}
+
+button.seat {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--border-strong);
+  }
+
+  &[aria-pressed='true'] {
+    outline: 2px solid rgb(var(--seat-rgb));
+    outline-offset: 1px;
+  }
+
+  &:focus-visible {
+    @include focus-ring(3px);
+  }
+}
+
+.seat[data-mirrored] {
+  @include mirrored;
 }
 
 @keyframes seat-win {
@@ -117,17 +155,7 @@
   }
 
   .seat[data-side='right'] {
-    flex-direction: row-reverse;
-    text-align: right;
-
-    .name {
-      flex-direction: row-reverse;
-    }
-
-    .score {
-      padding-left: 0;
-      padding-right: 6px;
-    }
+    @include mirrored;
   }
 
   .score {

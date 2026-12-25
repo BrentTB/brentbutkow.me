@@ -50,6 +50,11 @@ const Othello = lazy(() =>
     default: module.Othello,
   }))
 )
+const BoxedIn = lazy(() =>
+  import('../projects/BoxedIn/BoxedIn').then((module) => ({
+    default: module.BoxedIn,
+  }))
+)
 const AsciiArt = lazy(() =>
   import('../projects/AsciiArt/AsciiArt').then((module) => ({
     default: module.AsciiArt,
@@ -142,6 +147,12 @@ const funStuffRoutes: AppRoute[] = [
     element: <Othello />,
     dontShowInNavbar: true,
     ...metaFor(`${gamesPath}${gamesSubRoutes.othello}`),
+  },
+  {
+    path: `${gamesPath}${gamesSubRoutes.boxedIn}`,
+    element: <BoxedIn />,
+    dontShowInNavbar: true,
+    ...metaFor(`${gamesPath}${gamesSubRoutes.boxedIn}`),
   },
   {
     path: `${routePaths.funStuff}${funStuffSubRoutes.asciiArt}`,
