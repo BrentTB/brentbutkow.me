@@ -6,7 +6,7 @@ Hand-curated cross-reference: idea → entry-point files. Pairs with [CLAUDE.md]
 
 The site flips between recruiter-ready and playful. Not a flag — a system with three patterns (conditional render, swapped copy, CSS reactions).
 
-- State: [src/contexts/FunModeProvider.tsx](src/contexts/FunModeProvider.tsx), [src/contexts/FunMode.ts](src/contexts/FunMode.ts) (`useFunMode` hook)
+- State: [src/contexts/FunModeProvider.tsx](src/contexts/FunModeProvider.tsx), [src/contexts/useFunMode.ts](src/contexts/useFunMode.ts) (`useFunMode` hook)
 - Persistence + CSS bridge: [src/modes/fun-mode.ts](src/modes/fun-mode.ts) (localStorage + `html.fun-mode` class)
 - Toggle UI: [src/components/ModeToggle.tsx](src/components/ModeToggle.tsx)
 - Conditional content example: [src/pages/Home/HomePage.tsx](src/pages/Home/HomePage.tsx) (jokes)
@@ -15,9 +15,10 @@ The site flips between recruiter-ready and playful. Not a flag — a system with
 
 ## Routing as single source of truth
 
-Add a page = edit one config file. Nav, router, doc-title, 404 all derive.
+Nav, router, doc-title and 404 all derive from the route table. To add a page, follow the `new-page` skill.
 
-- Config: [src/routes/routes.config.tsx](src/routes/routes.config.tsx) — exports `routePaths`, `routes`
+- Paths: [src/routes/routes.paths.ts](src/routes/routes.paths.ts) (`routePaths`); SEO meta: [src/routes/routes.meta.ts](src/routes/routes.meta.ts) (`routesMeta`)
+- Config: [src/routes/routes.config.tsx](src/routes/routes.config.tsx) — exports `routes`
 - Renderer: [src/routes/Router.tsx](src/routes/Router.tsx)
 - Head/SEO sync (title, description, canonical, OG): [src/routes/useRouteMeta.ts](src/routes/useRouteMeta.ts)
 - Nav reuses config: [src/components/navbar/Navbar.tsx](src/components/navbar/Navbar.tsx) (filters `dontShowInNavbar`)

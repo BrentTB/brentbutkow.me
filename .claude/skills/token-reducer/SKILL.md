@@ -30,7 +30,7 @@ description: Reduces token usage via concise responses. Always active. Drops hig
 
 # Tool Hierarchy (strict priority)
 
-1. Targeted read (`view_file`/`grep_search`) — lowest token
-2. Targeted edit (`replace_file_content`)
-3. New file write
+1. Targeted read (`Read` with a line range, or a search) — lowest token
+2. Targeted edit (`Edit`)
+3. New file write (`Write`)
 4. Terminal — ONLY for tests, servers, installs. NEVER for edits or reads.

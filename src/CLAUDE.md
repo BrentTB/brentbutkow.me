@@ -7,14 +7,14 @@ Architecture, routing, folder conventions, and the Fun toggle. See [root CLAUDE.
 Entry: [main.tsx](main.tsx) → [App.tsx](App.tsx). `App` wires the shell:
 
 ```
-BrowserRouter → FunModeProvider → [shell: FunBackground + Navbar + Router] + Footer + analytics
+BrowserRouter → FunModeProvider → [shell: FunBackground + Navbar + Router] + Footer + AchievementToast + CheatHud + PageCheats + analytics
 ```
 
 Footer sits outside the `.shell` div (so it isn't painted over by the fixed background canvas) but inside
 both providers — it reads `useFunMode` and `useLocation` for its fun-mode page-swap sign-off.
 
 - **Routing is centralized + data-driven.** [routes.config.tsx](routes/routes.config.tsx) exports
-  `routePaths`, `routes: AppRoute[]`, and fun-stuff subroutes. [Router.tsx](routes/Router.tsx) maps
+  `routes: AppRoute[]`, built from `routePaths` in [routes.paths.ts](routes/routes.paths.ts). [Router.tsx](routes/Router.tsx) maps
   over `routes`; [Navbar.tsx](components/navbar/Navbar.tsx) reuses it (filtering `dontShowInNavbar`).
   Each route's `title` + `description` sync to the document head (title, meta description,
   self-referencing canonical, Open Graph, Twitter) via [useRouteMeta.ts](routes/useRouteMeta.ts)
@@ -24,7 +24,7 @@ both providers — it reads `useFunMode` and `useLocation` for its fun-mode page
     meaningful `title` + `description` in [routes.meta.ts](routes/routes.meta.ts) (spread into the route
     via `metaFor`; `useRouteMeta` turns it into the page's title, meta description, canonical, Open Graph,
     and Twitter tags) — and (2) get a `<url>` entry added to
-    [public/sitemap.xml](../../public/sitemap.xml). The sitemap is a hand-maintained static file; a
+    [public/sitemap.xml](../public/sitemap.xml). The sitemap is a hand-maintained static file; a
     `site-invariants` test fails if an indexable route is missing from it, or an entry has no valid
     `<lastmod>`. Update a page's `<lastmod>` when its own content changes, not on every deploy. Skip the sitemap only for
     non-indexable routes (`noindex`, the `*`/404 catch-all, and dynamic detail pages like
@@ -54,7 +54,7 @@ both providers — it reads `useFunMode` and `useLocation` for its fun-mode page
 | Folder mapping 1:1 to a `.tsx`   | `PascalCase` | `NullSpace/`, `GulagSort/`, `FunStuff/`, `Hero/`        |
 | Folder for internal organization | `camelCase`  | `engine/`, `systems/`, `spaceMetalAbilities/`, `utils/` |
 
-Don't name a hook file after its concept (`FunMode.ts` is wrong → `useFunMode.ts`).
+Name a hook file after the hook, not its concept (`useFunMode.ts`, not `FunMode.ts`).
 Folder-per-component: `Thing/Thing.tsx` + `Thing/Thing.module.scss`.
 Folder-per-page under [pages/](pages): `PageName.tsx`, `PageName.module.scss`, `data.ts`, plus a
 local `components/` (PascalCase folders inside). Cross-page primitives live in [components/](components).
@@ -64,16 +64,16 @@ local `components/` (PascalCase folders inside). Cross-page primitives live in [
 The site's personality — treat it as first-class.
 
 - **Source of truth**: [contexts/FunModeProvider.tsx](contexts/FunModeProvider.tsx) holds `isFunMode`.
-  Read it with `useFunMode()` from [contexts/FunMode.ts](contexts/FunMode.ts) (throws outside the provider).
+  Read it with `useFunMode()` from [contexts/useFunMode.ts](contexts/useFunMode.ts) (throws outside the provider).
 - **Persistence + CSS hook**: [modes/fun-mode.ts](modes/fun-mode.ts) persists to `localStorage` and
   toggles the `fun-mode` class on `<html>` — the bridge to styling.
 - **Toggle UI**: [components/ModeToggle.tsx](components/ModeToggle.tsx), in the Navbar with `label1="Professional" label2="Fun"`.
 
 When adding anything, ask "how should this behave in each mode?" Three patterns:
 
-1. **Conditional render** — gate playful content with `isFunMode` (jokes in [HomePage.tsx](pages/home/HomePage.tsx),
+1. **Conditional render** — gate playful content with `isFunMode` (jokes in [HomePage.tsx](pages/Home/HomePage.tsx),
    GlyphField background, the `onlyShowInFunMode` flag).
-2. **Swapped copy** — formal vs fun string picked by mode (`subtitle` vs `subtitleFun` in [home/data.ts](pages/home/data.ts)).
+2. **Swapped copy** — formal vs fun string picked by mode (`subtitle` vs `subtitleFun` in [Home/data.ts](pages/Home/data.ts)).
 3. **CSS reactions** — `:global(html.fun-mode) & { ... }` inside a module for Fun-only animation/glow.
 
 Professional mode stays clean, calm, recruiter-ready. Fun mode gets the animations, rainbow glows, jokes,

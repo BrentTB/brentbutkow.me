@@ -19,21 +19,20 @@ Review **staged changes** (committed branch work + `git add`-ed working-tree) be
 
 The expensive part (full diffs + surrounding context + grep output) must **not** flood the main window.
 
-- **Small change** (roughly ≤150 changed lines across ≤3 files): review **inline** — do §2 + §3
-  yourself, the context is small enough. Skip the fan-out overhead.
-- **Bigger**: **fan out**. Group the changed files by coupling (a component with its colocated
-  `*.module.scss` / `*.test.ts` / `data.ts` / `*.types.ts` = one group; standalone files = their own).
-  Spawn **one subagent per group** (Agent tool, `general-purpose`, all in parallel — multiple Agent
-  calls in a single message). Each subagent reads its files' diffs + context + greps **in its own
-  context** and returns **only structured findings** — never raw diff or context. Then you synthesize
-  (§4) and report (§5).
+- **Launch two `reviewer` agents in parallel with the identical prompt** (Agent tool, both calls in one
+  message). One reviewer misses things at random, so never treat a single report as the review. Each
+  reads the diffs + context + greps **in its own context** and returns **only structured findings**,
+  never raw diff or context. Then you synthesize (§4) and report (§5).
+- **Big change** (roughly >500 changed lines or >20 files): group the changed files by coupling (a
+  component with its colocated `*.module.scss` / `*.test.ts` / `data.ts` / `*.types.ts` = one group;
+  standalone files = their own) and launch one pair per group.
 
   **Connector files** — a changed hub that several groups depend on (`routes.config.tsx`,
   `data.types.ts`, `App.tsx`/`Router.tsx`, a barrel `index.ts`, or any changed file imported across
   multiple groups) — do **not** belong in a folder group. Leave them for the §4 integration check,
   where the full set of folder changes is known and coherence can actually be judged.
 
-  Each subagent can't see this file, so **paste §2 + §3 into its prompt**, plus: its file paths, the
+  Each reviewer can't see this file, so **paste §2 + §3 into its prompt**, plus: its file paths, the
   base SHA, and these instructions —
   - read its files' diffs: `git diff <base> -- <paths>` and `git diff --cached -- <paths>`;
   - read surrounding context per §2;
@@ -44,7 +43,8 @@ The expensive part (full diffs + surrounding context + grep output) must **not**
     triggers it and the wrong outcome. Can't construct one after honest effort → downgrade to a note
     or drop it;
   - return findings only, each as: `severity | title | file:line | why | failure scenario | fix`,
-    plus a `changed symbols:` list and any stale consumers found. No prose, no raw diff.
+    plus a `changed symbols:` list, any stale consumers found, and a Coverage section (files read, and
+    anything in scope not checked). No prose, no raw diff.
 
 ## 1. Establish scope (cheap — runs in the main context)
 
@@ -70,8 +70,8 @@ git diff --cached --name-only     # staged changed files
 ```
 
 No committed changes and nothing staged → tell the user there's nothing to review and stop. Use the
-file lists + line counts to pick inline vs fan-out and to group files. Full diffs (`git diff <base> --
-<paths>`, `git diff --cached -- <paths>`) are pulled by whoever reviews — you inline, or each subagent.
+file lists + line counts to decide whether to split into groups. Full diffs (`git diff <base> --
+<paths>`, `git diff --cached -- <paths>`) are pulled by the reviewers.
 
 ## 1b. Run the machines (background, parallel with the review)
 
@@ -80,9 +80,8 @@ Kick these off with `run_in_background` **before** starting §2 — they catch d
 while you review:
 
 ```bash
-npm run check     # tsc + eslint
+npm run check     # tsc + eslint + knip (orphaned files/exports/types)
 npm test          # vitest
-npm run knip      # orphaned files/exports/types
 ```
 
 Fold failures into findings with the relevant output quoted (a failing test that touches changed files
@@ -138,7 +137,7 @@ reading the diff alone can never surface.
 
 ### b. Security
 
-The site stores no user data today, but still flag:
+The site takes user input (contact form, recall-alert subscriptions, leaderboards, online game rooms). Flag:
 
 - `dangerouslySetInnerHTML` with unsanitized input.
 - Leaked keys, tokens, or credentials in committed code.
@@ -214,7 +213,7 @@ For each suggestion note the rough cost (call sites, code moved) so the user can
 
 ## 4. Synthesize (main context)
 
-When fanning out, collect all subagents' findings, then:
+Collect all reviewers' findings, then (an empty list without a Coverage section means "not checked"):
 
 - **Dedupe** overlapping findings (same `file:line` + issue).
 - **Reconcile propagation across groups**: union every subagent's `changed symbols`; if one group's
@@ -226,14 +225,13 @@ When fanning out, collect all subagents' findings, then:
   it correctly wires every folder group's changes — new exports registered, routes added to
   `routePaths`/`Router`/Navbar, type fields matched in `data.ts`, props threaded through. This is the
   one place a whole-PR view is needed; connector files are small, so do it here in the main context.
-  If a connector file is large, delegate it to one more subagent with the `changed symbols` list.
+  If a connector file is large, delegate it to another reviewer pair with the `changed symbols` list.
 - **Verify before reporting**: for every 🚨 (and any ⚠️ you're unsure of), re-read the cited lines in
   the current source and try to **refute** the finding — is the guard actually there two lines up? Is
   the "stale consumer" inside a deleted file? A finding that survives an honest refutation attempt
   gets reported; one that doesn't gets dropped or downgraded. False positives torch the review's
   credibility as surely as misses.
-- **Collect the machine results** (§1b): read the background outputs of `npm run check`, `npm test`,
-  `npm run knip`; fold failures into findings with output quoted.
+- **Collect the machine results** (§1b): read the background outputs of `npm run check` and `npm test`; fold failures into findings with output quoted.
 - **Group by severity** for the report.
 
 Don't re-read folder diffs here — work from the returned findings (the integration check reads only
