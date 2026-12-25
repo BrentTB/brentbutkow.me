@@ -72,6 +72,16 @@ describe('Blocker', () => {
       expect(covered(behind)).toBe(0)
     }
   })
+
+  it('does not waste itself on a leader who has nothing left to play', () => {
+    const taken = { 0: [at(10, 10)], 1: [at(7, 10)], 2: [at(13, 10)] }
+    const position = boardWith(taken, { 1: 0, 2: handOfAllBut(SINGLE_SQUARE, 20) })
+    const style = { personality: Personality.blocker, difficulty: Difficulty.intermediate }
+    const move = chooseMove(position, 0, style, seededRng(3))
+    if (move === null) throw new Error('Blocker had a move')
+    const { isAnchor } = reachOf(position, 2)
+    expect(cellsOf(FULL_TABLE, move).some((cell) => isAnchor[cell] === 1)).toBe(true)
+  })
 })
 
 /** Every order four seats can come in. */

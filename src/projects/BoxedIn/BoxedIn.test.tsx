@@ -59,8 +59,27 @@ describe('Boxed In', () => {
     letBotsPlay()
     fireEvent.click(button(stageCopy.undo))
     expect(singleSquare().disabled).toBe(false)
+    expect(isPressed(singleSquare())).toBe(false)
     letBotsPlay()
     expect(within(seat(gameCopy.you)).getByText(stageCopy.toPlay)).toBeTruthy()
+  })
+
+  it('takes focus to the board when a piece is picked from the keyboard, and not from a pointer', () => {
+    fireEvent.click(singleSquare(), { detail: 1 })
+    expect(document.activeElement).not.toBe(board())
+    fireEvent.click(singleSquare(), { detail: 0 })
+    expect(document.activeElement).not.toBe(board())
+    fireEvent.click(singleSquare(), { detail: 0 })
+    expect(document.activeElement).toBe(board())
+  })
+
+  it('keeps the keyboard on the board after Place, which then greys out', () => {
+    fireEvent.click(singleSquare())
+    fireEvent.keyDown(board(), { key: 'ArrowRight' })
+    button(gameCopy.place).focus()
+    fireEvent.click(button(gameCopy.place), { detail: 0 })
+    expect(button(gameCopy.place).disabled).toBe(true)
+    expect(document.activeElement).toBe(board())
   })
 
   it('reads out where the arrow keys have put the piece', () => {

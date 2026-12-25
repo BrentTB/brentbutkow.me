@@ -2,7 +2,7 @@
 export type Square = readonly [number, number]
 
 /** One way up of one piece, pushed against the top left of its bounding box. */
-export type Orientation = {
+type Orientation = {
   /** Index into `PIECES`. */
   piece: number
   cells: readonly Square[]

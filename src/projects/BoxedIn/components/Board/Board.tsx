@@ -1,4 +1,4 @@
-import { KeyboardEvent, PointerEvent, useEffect, useRef } from 'react'
+import { KeyboardEvent, PointerEvent, RefObject, useEffect, useRef } from 'react'
 import { Spot } from '../../aim'
 import { BoardScene } from './board-scene'
 import { drawBoard } from './draw-board'
@@ -16,6 +16,8 @@ const ARROWS: Partial<Record<string, readonly [number, number]>> = {
 }
 
 interface BoardProps {
+  /** The page moves focus here when a piece is picked up from the keyboard. */
+  canvasRef: RefObject<HTMLCanvasElement>
   scene: BoardScene
   label: string
   /** A piece is in hand, so the pointer and arrows aim it. */
@@ -30,8 +32,7 @@ interface BoardProps {
  * The board, drawn on a canvas and redrawn only when the scene or its size changes. A mouse places with
  * a click. A finger only aims, because letting go of the glass is how you look at where it landed.
  */
-export function Board({ scene, label, isHolding, onAim, onNudge, onPlace }: BoardProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+export function Board({ canvasRef, scene, label, isHolding, onAim, onNudge, onPlace }: BoardProps) {
   const sceneRef = useRef(scene)
   sceneRef.current = scene
 
@@ -47,7 +48,7 @@ export function Board({ scene, label, isHolding, onAim, onNudge, onPlace }: Boar
     const observer = new ResizeObserver(draw)
     observer.observe(canvasRef.current)
     return () => observer.disconnect()
-  }, [draw])
+  }, [canvasRef, draw])
 
   const aim = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!isHolding) return

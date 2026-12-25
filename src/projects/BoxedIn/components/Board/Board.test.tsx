@@ -1,3 +1,4 @@
+import { createRef } from 'react'
 import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createGame } from '../../engine/game'
@@ -17,7 +18,15 @@ const SIDE = scene.size * 10
 
 const setUp = (isHolding = true) => {
   const handlers = { onAim: vi.fn(), onNudge: vi.fn(), onPlace: vi.fn() }
-  render(<Board scene={scene} label="Board" isHolding={isHolding} {...handlers} />)
+  render(
+    <Board
+      canvasRef={createRef()}
+      scene={scene}
+      label="Board"
+      isHolding={isHolding}
+      {...handlers}
+    />
+  )
   return { ...handlers, board: screen.getByRole('application') }
 }
 

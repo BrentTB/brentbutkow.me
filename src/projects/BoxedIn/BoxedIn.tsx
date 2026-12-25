@@ -1,4 +1,4 @@
-import { ReactNode, useMemo, useRef, useState } from 'react'
+import { MouseEvent, ReactNode, useMemo, useRef, useState } from 'react'
 import { useBeatComputerTrophy } from '../../achievements/useBeatComputerTrophy'
 import { PageHeader } from '../../components/PageFormatting/PageHeader'
 import { PageLayout } from '../../components/PageFormatting/PageLayout'
@@ -67,10 +67,22 @@ export function BoxedIn({ botSeed }: BoxedInProps = {}) {
   const hand = useHeldPiece(game, mover !== null)
   const { held, placement } = hand
 
+  const boardRef = useRef<HTMLCanvasElement>(null)
+  /** Picks a piece up. From the keyboard, focus follows it to the board, where the arrow keys aim it. */
+  const pick = (piece: number, byKeyboard: boolean) => {
+    const isPutBack = held?.piece === piece
+    hand.pick(piece)
+    if (byKeyboard && !isPutBack) boardRef.current?.focus()
+  }
   const placeHeld = () => {
     if (placement === null) return
     setFocus(null)
+    hand.drop()
     play(placement)
+  }
+  /** Pressing a button that then goes away would leave the keyboard nowhere, so focus moves to the board. */
+  const keepFocus = (event: MouseEvent) => {
+    if (event.detail === 0) boardRef.current?.focus()
   }
   const escape = () => {
     if (focus !== null) setFocus(null)
@@ -78,9 +90,10 @@ export function BoxedIn({ botSeed }: BoxedInProps = {}) {
   }
   useGameKeys({ onTurn: hand.turn, onFlip: hand.flip, onEscape: escape })
 
-  /** Runs a step that changes the whole board, so nobody is left singled out. */
-  const showingEveryone = (step: () => void) => () => {
+  /** Runs a step that changes the whole board: nobody stays singled out, and no piece stays in hand. */
+  const afresh = (step: () => void) => () => {
     setFocus(null)
+    hand.drop()
     step()
   }
   const changeSeating = (next: Seating) => {
@@ -102,7 +115,7 @@ export function BoxedIn({ botSeed }: BoxedInProps = {}) {
   const top = winners(game)
   const soleWinner = top.length === 1 ? top[0] : null
   useBeatComputerTrophy(
-    people < seating.length ? Sitter.sprawler : null,
+    people === 1 ? Sitter.sprawler : null,
     soleWinner === null ? null : isBot(seating[soleWinner]) ? Sitter.sprawler : Sitter.person
   )
 
@@ -199,6 +212,7 @@ export function BoxedIn({ botSeed }: BoxedInProps = {}) {
         <div className={styles.boardColumn}>
           {renderSeats(SEATS_ABOVE)}
           <Board
+            canvasRef={boardRef}
             scene={scene}
             label={gameCopy.boardLabel(game.table.size)}
             isHolding={held !== null}
@@ -215,11 +229,11 @@ export function BoxedIn({ botSeed }: BoxedInProps = {}) {
               local={{
                 canUndo,
                 canRedo,
-                onUndo: showingEveryone(undo),
-                onRedo: showingEveryone(redo),
+                onUndo: afresh(undo),
+                onRedo: afresh(redo),
                 undoTitle: gameCopy.undoTitle,
                 redoTitle: gameCopy.redoTitle,
-                onNewGame: showingEveryone(newGame),
+                onNewGame: afresh(newGame),
                 finished: over,
               }}
               summary={gameCopy.summary(people, difficulty)}
@@ -229,7 +243,14 @@ export function BoxedIn({ botSeed }: BoxedInProps = {}) {
           <div className={styles.heading}>
             <h2 className={styles.title}>{heading}</h2>
             {focus !== null && (
-              <button type="button" className={styles.quiet} onClick={() => setFocus(null)}>
+              <button
+                type="button"
+                className={styles.quiet}
+                onClick={(event) => {
+                  keepFocus(event)
+                  setFocus(null)
+                }}
+              >
                 {gameCopy.showEveryone}
               </button>
             )}
@@ -259,7 +280,10 @@ export function BoxedIn({ botSeed }: BoxedInProps = {}) {
                 type="button"
                 className={styles.control}
                 data-primary
-                onClick={placeHeld}
+                onClick={(event) => {
+                  keepFocus(event)
+                  placeHeld()
+                }}
                 disabled={placement === null}
               >
                 {gameCopy.place}
@@ -275,7 +299,7 @@ export function BoxedIn({ botSeed }: BoxedInProps = {}) {
               label={heading}
               placeable={isPicking ? placeable : null}
               held={held}
-              onPick={hand.pick}
+              onPick={pick}
             />
           )}
         </section>

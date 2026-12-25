@@ -1,5 +1,5 @@
 import { Rng, pickWeighted } from '../../../utils/rng'
-import { Placement, Position, Reach, cellsOf, legalMoves, place, reachOf } from './board'
+import { Placement, Position, Reach, cellsOf, hasMove, legalMoves, place, reachOf } from './board'
 import { ALL_PIECES, squaresIn } from './pieces'
 
 /** How a bot likes to play. */
@@ -39,7 +39,7 @@ type Weights = {
 const WEIGHTS: Record<Personality, Weights> = {
   [Personality.sprawler]: { size: 3, open: 1.6, block: 0.4, middle: 1.2 },
   [Personality.blocker]: { size: 2.8, open: 0.6, block: 2.6, middle: 0.6 },
-  [Personality.stacker]: { size: 4, open: 0.3, block: 0.2, middle: 0.5 },
+  [Personality.stacker]: { size: 4, open: 0.25, block: 0.15, middle: 0.65 },
 }
 
 /** How many of its own pieces a bot has down before the middle stops mattering. */
@@ -60,11 +60,16 @@ const pieceCount = (position: Position, seat: number): number => {
   return count
 }
 
-/** The other seats holding the fewest squares, so blocking goes after the lead rather than a person. */
+/**
+ * The other seats holding the fewest squares, so blocking goes after the lead rather than a person. Someone
+ * with no moves left cannot be blocked, so they are passed over.
+ */
 function leadersAgainst(position: Position, seat: number): number[] {
-  const left = position.hands.map(squaresIn)
-  const fewest = Math.min(...left.filter((_, other) => other !== seat))
-  return left.flatMap((squares, other) => (other !== seat && squares === fewest ? [other] : []))
+  const rivals = position.hands.flatMap((hand, other) =>
+    other !== seat && hasMove(position, other) ? [{ other, left: squaresIn(hand) }] : []
+  )
+  const fewest = Math.min(...rivals.map(({ left }) => left))
+  return rivals.flatMap(({ other, left }) => (left === fewest ? [other] : []))
 }
 
 /**

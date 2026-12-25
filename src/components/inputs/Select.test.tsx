@@ -57,6 +57,15 @@ describe('Select', () => {
     expect(document.getElementById(activeId!)?.textContent).toBe('FDA')
   })
 
+  it('keeps Escape from closing the dialog around it while its menu is open', () => {
+    render(<Select value="" options={options} onChange={() => {}} ariaLabel="Source" />)
+    const trigger = screen.getByLabelText('Source')
+    fireEvent.click(trigger)
+    // fireEvent returns false when the default action, closing the dialog, was prevented.
+    expect(fireEvent.keyDown(trigger, { key: 'Escape' })).toBe(false)
+    expect(fireEvent.keyDown(trigger, { key: 'Escape' })).toBe(true)
+  })
+
   it('closes on Escape', () => {
     render(<Select value="" options={options} onChange={() => {}} ariaLabel="Source" />)
     const trigger = screen.getByLabelText('Source')

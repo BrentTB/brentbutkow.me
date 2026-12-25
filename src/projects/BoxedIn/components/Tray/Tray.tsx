@@ -15,7 +15,8 @@ interface TrayProps {
   /** The ones that fit somewhere, when it is this player's turn here. Null means only looking. */
   placeable: PieceSet | null
   held: HeldPiece | null
-  onPick: (piece: number) => void
+  /** `byKeyboard` when it was picked with Enter or Space rather than a pointer. */
+  onPick: (piece: number, byKeyboard: boolean) => void
 }
 
 /** A player's pieces. Placed ones leave a faint gap on a wide screen, and drop out of the row on a phone. */
@@ -36,7 +37,8 @@ export function Tray({ seat, hand, label, placeable, held, onPick }: TrayProps) 
             aria-pressed={placeable === null ? undefined : isHeld}
             aria-label={gameCopy.pieceLabel(PIECE_NAMES[piece], isPlaced, isStuck)}
             disabled={isPlaced || placeable === null}
-            onClick={() => onPick(piece)}
+            // A click made by a key press counts no pointer clicks.
+            onClick={(event) => onPick(piece, event.detail === 0)}
           >
             <PieceDrawing
               seat={seat}

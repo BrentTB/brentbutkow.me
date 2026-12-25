@@ -27,7 +27,7 @@ export function useBotTurn({ game, personality, difficulty, seed, play }: BotTur
   const playRef = useRef(play)
   playRef.current = play
 
-  // undefined until a bot first needs it; null where the environment has no workers.
+  // undefined until a bot first needs it; null where there are no workers, or once one has failed.
   const workerRef = useRef<BotWorker | null>()
   useEffect(
     () => () => {
@@ -64,8 +64,18 @@ export function useBotTurn({ game, personality, difficulty, seed, play }: BotTur
     }
 
     if (workerRef.current === undefined) workerRef.current = createBotWorker()
-    if (workerRef.current === null) thinkHere()
-    else workerRef.current.choose(request).then(reply, thinkHere)
+    const worker = workerRef.current
+    if (worker === null) thinkHere()
+    else {
+      worker.choose(request).then(reply, () => {
+        // A worker that failed to load says so once and then never answers, so it gets no second turn.
+        if (workerRef.current === worker) {
+          worker.dispose()
+          workerRef.current = null
+        }
+        thinkHere()
+      })
+    }
 
     return () => {
       cancelled = true

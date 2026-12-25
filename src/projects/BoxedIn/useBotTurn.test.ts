@@ -82,6 +82,17 @@ describe('useBotTurn', () => {
       expect(FakeWorker.last.terminate).toHaveBeenCalled()
     })
 
+    it('does not ask a crashed worker again', async () => {
+      const { play, rerender } = start()
+      FakeWorker.last.onerror?.()
+      await act(() => vi.advanceTimersByTimeAsync(BOT_PAUSE_MS))
+      rerender({ personality: null })
+      rerender({ personality: style.personality })
+      await act(() => vi.advanceTimersByTimeAsync(BOT_PAUSE_MS))
+      expect(play).toHaveBeenCalledTimes(2)
+      expect(FakeWorker.last.posted).toHaveLength(1)
+    })
+
     it('thinks on the page instead when the worker crashes', async () => {
       const { play } = start()
       FakeWorker.last.onerror?.()
