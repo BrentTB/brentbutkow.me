@@ -73,6 +73,7 @@ export default tseslint.config(
     files: [
       '**/projects/NullSpace/engine/**/*.{ts,tsx}',
       '**/projects/PixelWorldSimulator/engine/**/*.{ts,tsx}',
+      '**/projects/BoxedIn/engine/**/*.{ts,tsx}',
     ],
     rules: {
       'no-restricted-properties': [
