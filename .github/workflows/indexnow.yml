@@ -1,0 +1,61 @@
+name: Announce changed pages (IndexNow)
+
+# Vercel reports each deploy to GitHub, so this runs once a production deploy has succeeded.
+# Running it by hand announces every page.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  announce:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the deployed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || 'main' }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Announce every page
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/indexnow.mjs --all
+
+      - name: Announce what changed since the previous production deploy
+        if: github.event_name == 'deployment_status'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOYMENT_ID: ${{ github.event.deployment.id }}
+        run: |
+          set -euo pipefail
+          deployments=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=Production&per_page=30" \
+            --jq ".[] | select(.id < $DEPLOYMENT_ID) | \"\(.id) \(.sha)\"")
+          previous=''
+          while read -r id sha; do
+            [ -n "$id" ] || continue
+            # A deploy that was replaced reads "inactive" now, so look for a success anywhere in its history.
+            succeeded=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq 'any(.[]; .state == "success")')
+            if [ "$succeeded" = true ]; then
+              previous=$sha
+              break
+            fi
+          done <<< "$deployments"
+          if [ -z "$previous" ]; then
+            echo 'No earlier production deploy found, so there is nothing to compare with.' >&2
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/contents/public/sitemap.xml?ref=$previous" \
+            -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/previous-sitemap.xml"
+          node scripts/indexnow.mjs --before "$RUNNER_TEMP/previous-sitemap.xml"
