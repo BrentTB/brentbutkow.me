@@ -86,8 +86,9 @@
   }
 }
 
-/* Upright, the five of them share a line too short for a material's name: the label and Edit take their own. */
-@media (max-width: 480px) {
+/* A phone's width, or the narrow column beside the world when it is on its side, is too short a line for all
+   five: the label and Edit take one of their own, which leaves the slots room for a material's name. */
+@media (max-width: 480px), (orientation: landscape) and (max-height: 600px) {
   .slots {
     flex-wrap: wrap;
   }
@@ -101,6 +102,12 @@
   }
 
   .slot {
-    min-width: 5.5rem;
+    gap: 5px;
+    min-width: 4.5rem;
+    font-size: 0.78rem;
+
+    &:has(.chip) {
+      padding-inline: 8px;
+    }
   }
 }
