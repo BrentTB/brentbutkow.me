@@ -507,7 +507,7 @@ export function RecallRadar() {
       {alertsOpen && (
         <AlertsDialog
           title="Get recall alerts by email"
-          description="One email a day, only when new recalls match your filters."
+          description="A daily email digest, only when new recalls match your filters."
           onClose={() => setAlertsOpen(false)}
         >
           <SubscriptionForm
