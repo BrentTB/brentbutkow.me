@@ -60,7 +60,7 @@
   top: calc(100% + 4px);
   left: 0;
   // Match the control's width so the dropdown stays put as results change (long labels truncate).
-  width: 100%;
+  width: var(--anchor-width);
   // The design cap, tightened to the room the anchor hook reports when that is smaller (a short viewport).
   max-height: min(280px, var(--anchored-max, 280px));
   overflow-y: auto;
