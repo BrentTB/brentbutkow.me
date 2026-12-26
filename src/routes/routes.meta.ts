@@ -69,14 +69,14 @@ export const routesMeta: Record<string, RouteMeta> = {
     tabIcon: '~ed',
     title: 'Education — Brent Butkow',
     description:
-      'The education and academic background of Brent Butkow in software and engineering.',
+      "Brent Butkow's education: a BSc (Eng) in Information Engineering with distinction from the University of the Witwatersrand, and eight matric distinctions.",
     ogImage: '/og/education.png',
   },
   [routePaths.achievements]: {
     tabIcon: '~ac',
     title: 'Achievements — Brent Butkow',
     description:
-      'Awards, recognition, and standout achievements from the studies and career of Brent Butkow.',
+      "Brent Butkow's awards and competition results, including the 2025 Entelect Company Cup and a place in South Africa's team for the 2021 Informatics Olympiad.",
     ogImage: '/og/achievements.png',
   },
   [routePaths.projects]: {
@@ -141,7 +141,7 @@ export const routesMeta: Record<string, RouteMeta> = {
     tabIcon: '~gm',
     title: 'Games — Brent Butkow',
     description:
-      'Browser games and interactive experiments by Brent Butkow, playable right in your browser.',
+      'Browser games by Brent Butkow: defend your ship in Null Space, mess around with materials in Pixel World Simulator, or play Othello and 4×4×4 Tic-Tac-Toe.',
     ogImage: '/og/games.png',
   },
   [nullSpacePath]: {
@@ -249,20 +249,21 @@ export const routesMeta: Record<string, RouteMeta> = {
     tabIcon: '~gs',
     title: 'Gulag Sort — Brent Butkow',
     description:
-      'Gulag Sort — a self-developed sorting algorithm by Brent Butkow, riffing on the joke Stalin sort.',
+      "Gulag Sort is Brent Butkow's own sorting algorithm, based on the Stalin sort joke. Numbers that are out of order go to the gulag, then get merged back in.",
     ogImage: '/og/gulag-sort.png',
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.courseProjects}`]: {
     tabIcon: '~cp',
     title: 'Course Projects — Brent Butkow',
     description:
-      'A collection of software projects Brent Butkow built during school and university.',
+      'Games Brent Butkow built at school and university, including chess with an AI opponent, a Defender-style shooter, and a drawing game inspired by Among Us.',
     ogImage: '/og/course-projects.png',
   },
   [routePaths.contact]: {
     tabIcon: '~ct',
     title: 'Contact — Brent Butkow',
-    description: 'Get in touch with Brent Butkow — email, GitHub, LinkedIn, and more.',
+    description:
+      'Send Brent Butkow a message through the contact form (your name and email are optional), or get in touch by email, LinkedIn or GitHub.',
     ogImage: '/og/contact.png',
   },
   [routePaths.admin]: {
