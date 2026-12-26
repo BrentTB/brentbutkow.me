@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { renderRouteHtml, SPA_FALLBACK_FILE } from './prerender-plugin'
-import { DEFAULT_OG_IMAGE, RouteMeta, SITE_URL } from '../src/routes/routes.meta'
+import { renderNotFoundHtml, renderRouteHtml, SPA_FALLBACK_FILE } from './prerender-plugin'
+import { DEFAULT_OG_IMAGE, RouteMeta, routesMeta, SITE_URL } from '../src/routes/routes.meta'
+import { routePaths } from '../src/routes/routes.paths'
 
 const TEMPLATE = `<!doctype html>
 <html>
@@ -90,12 +91,20 @@ describe('renderRouteHtml', () => {
   })
 })
 
-describe('SPA fallback', () => {
-  it('is where vercel.json rewrites every URL without a prerendered file', () => {
+describe('URLs without a prerendered page', () => {
+  it('rewrites only the dynamic routes to the SPA shell, so unknown URLs get a 404 status', () => {
     const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
       rewrites: { source: string; destination: string }[]
     }
-    const catchAll = vercel.rewrites.find((rewrite) => rewrite.source === '/(.*)')
-    expect(catchAll?.destination).toBe(`/${SPA_FALLBACK_FILE}`)
+    const dynamicPaths = Object.keys(routesMeta).filter((path) => path.includes(':'))
+    expect(vercel.rewrites).toEqual(
+      dynamicPaths.map((source) => ({ source, destination: `/${SPA_FALLBACK_FILE}` }))
+    )
+  })
+
+  it('serves unknown URLs the 404 meta and keeps them out of search', () => {
+    const html = renderNotFoundHtml(TEMPLATE)
+    expect(html).toContain(`<title>${routesMeta[routePaths.notFound].title}</title>`)
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow" />')
   })
 })

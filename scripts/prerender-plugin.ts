@@ -1,7 +1,8 @@
 // Vite build plugin: emits a static index.html per route with that route's title, description,
 // canonical, Open Graph/Twitter tags, robots directive, and JSON-LD (prerender-pages.mjs then renders
 // the app content into each). Vercel serves these files before the SPA rewrite kicks in, so crawlers
-// and social scrapers see the complete route instead of the home-page shell.
+// and social scrapers see the complete route instead of the home-page shell. Also emits the shells for
+// URLs without a page of their own: dynamic routes and unknown URLs.
 //
 // Route metadata comes from src/routes/routes.meta.ts — a pure data module, so importing it
 // here doesn't drag React or SCSS into the build config.
@@ -10,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { routesMeta, RouteMeta, SITE_URL, DEFAULT_OG_IMAGE } from '../src/routes/routes.meta'
+import { routePaths } from '../src/routes/routes.paths'
 
 function escapeHtml(value: string): string {
   return value
@@ -87,10 +89,20 @@ export function renderRouteHtml(template: string, path: string, meta: RouteMeta)
 }
 
 /**
- * The unrendered app shell that vercel.json rewrites every non-file URL to (dynamic routes, 404s). The
- * prerendered home page can't serve that role: its content would flash before the real route renders.
+ * The unrendered app shell that vercel.json rewrites dynamic routes to. The prerendered home page can't
+ * serve that role: its content would flash before the real route renders.
  */
 export const SPA_FALLBACK_FILE = 'spa.html'
+
+/**
+ * Vercel serves this file, with a 404 status, for any URL that has no file or rewrite. It is a shell too,
+ * so the app still renders its own 404 page.
+ */
+const NOT_FOUND_FILE = '404.html'
+
+export function renderNotFoundHtml(template: string): string {
+  return renderRouteHtml(template, routePaths.home, routesMeta[routePaths.notFound])
+}
 
 export function prerenderMeta(): Plugin {
   let isSsrBuild = false
@@ -107,10 +119,11 @@ export function prerenderMeta(): Plugin {
       const outDir = 'dist'
       const template = readFileSync(join(outDir, 'index.html'), 'utf8')
       writeFileSync(join(outDir, SPA_FALLBACK_FILE), template)
+      writeFileSync(join(outDir, NOT_FOUND_FILE), renderNotFoundHtml(template))
       let emitted = 0
       for (const [path, meta] of Object.entries(routesMeta)) {
         // Dynamic and catch-all routes have no single URL to prerender.
-        if (path.includes(':') || path === '*') continue
+        if (path.includes(':') || path === routePaths.notFound) continue
         const html = renderRouteHtml(template, path, meta)
         const dir = path === '/' ? outDir : join(outDir, path)
         mkdirSync(dir, { recursive: true })

@@ -44,7 +44,7 @@ The tab icon is a terminal path (`~bb` on home, `~gs` on Gulag Sort…) that typ
 
 Static routes ship their rendered HTML (crawlers without JS see content and links); the browser hydrates it.
 
-- Build: [scripts/prerender-plugin.ts](scripts/prerender-plugin.ts) (per-route meta + `spa.html` fallback) → [scripts/prerender-renderer.tsx](scripts/prerender-renderer.tsx) (SSR entry) → [scripts/prerender-pages.mjs](scripts/prerender-pages.mjs) (writes content in)
+- Build: [scripts/prerender-plugin.ts](scripts/prerender-plugin.ts) (per-route meta, `spa.html` for dynamic routes, `404.html` for unknown URLs) → [scripts/prerender-renderer.tsx](scripts/prerender-renderer.tsx) (SSR entry) → [scripts/prerender-pages.mjs](scripts/prerender-pages.mjs) (writes content in)
 - HTML composition + lazy-route CSS links: [scripts/prerender-html.ts](scripts/prerender-html.ts)
 - Hydrate vs fresh render: [src/should-hydrate.ts](src/should-hydrate.ts), [src/main.tsx](src/main.tsx)
 - Hydration-safe browser reads: [src/utils/useStoredState.ts](src/utils/useStoredState.ts), [src/components/utils/useMediaQuery.ts](src/components/utils/useMediaQuery.ts), [src/components/footer/useCurrentYear.ts](src/components/footer/useCurrentYear.ts)
@@ -118,5 +118,5 @@ them down with a note, [src/components/CheatHud/CheatRefusal.tsx](src/components
 
 ## External entry points
 
-- Vercel SPA rewrites: [vercel.json](vercel.json)
+- Vercel rewrites: [vercel.json](vercel.json) (dynamic routes only; a new one needs its own entry, or it returns a 404)
 - Analytics (env-gated): `@vercel/analytics`, `@vercel/speed-insights` in [src/App.tsx](src/App.tsx)

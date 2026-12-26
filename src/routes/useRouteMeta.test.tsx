@@ -69,9 +69,10 @@ describe('useRouteMeta', () => {
     )
   })
 
-  it('falls back to the 404 title and canonicalizes an unknown path to home', () => {
+  it('gives an unknown path the 404 title, keeps it out of search and canonicalizes it to home', () => {
     renderHook(() => useRouteMeta(), { wrapper: wrapperFor('/no-such-page') })
     expect(document.title).toBe('[Local] Page not found — Brent Butkow')
+    expect(headContent('meta[name="robots"]', 'content')).toBe('noindex, nofollow')
     expect(headContent('link[rel="canonical"]', 'href')).toBe('https://brentbutkow.me/')
     expect(headContent('meta[property="og:url"]', 'content')).toBe('https://brentbutkow.me/')
   })

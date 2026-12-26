@@ -31,7 +31,7 @@ both providers — it reads `useFunMode` and `useLocation` for its fun-mode page
     `/recall-radar/:source/:recallNumber`). Full runbook: the `new-page` skill.
 - **Pages are prerendered, then hydrated.** `npm run build` renders every static route's HTML
   ([scripts/prerender-pages.mjs](../scripts/prerender-pages.mjs)); [main.tsx](main.tsx) hydrates it
-  (Fun mode and the empty `spa.html` fallback render fresh — [should-hydrate.ts](should-hydrate.ts)).
+  (Fun mode and the empty `spa.html` and `404.html` shells render fresh — [should-hydrate.ts](should-hydrate.ts)).
   **The first render must match the server's**, so never read `localStorage`, `matchMedia`, `window`,
   the clock, or unseeded randomness in a `useState` initializer or during render. Use
   [useStoredState](utils/useStoredState.ts) (storage), [useMediaQuery](components/utils/useMediaQuery.ts)

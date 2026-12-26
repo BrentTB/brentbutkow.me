@@ -275,6 +275,7 @@ export const routesMeta: Record<string, RouteMeta> = {
     tabIcon: '404',
     title: 'Page not found — Brent Butkow',
     description: 'The page you are looking for does not exist.',
+    noindex: true,
   },
 }
 
