@@ -17,7 +17,7 @@ import {
 export const recallRadarCopy = {
   title: 'Recall Radar',
   intro:
-    'Every day this pulls the latest food recalls from the US, Canada, the UK, the EU and South Africa, sorts them by likely cause, and tracks how the numbers change over time.',
+    'Every day this pulls the latest food recalls from the US (FDA, USDA FSIS), Canada (CFIA), the UK (FSA), the EU (RASFF), and South Africa (NCC). Each one is sorted by its likely cause, and the site tracks how recalls trend over time.',
   introFun:
     'What says "free time" like building a tracker of food recalls throughout the US, UK, EU, Canada and South Africa, and then sorting through each one to work out what actually went wrong? But if this helps even one person avoid getting sick, then the time spent is worth it.',
   about:
