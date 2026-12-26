@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
+import { recallRadarLinks } from '../data'
 import { ProjectOverview } from './ProjectOverview'
 
 describe('ProjectOverview', () => {
@@ -13,5 +14,13 @@ describe('ProjectOverview', () => {
     const toggle = screen.getByText('The technical detail')
     expect(toggle.tagName.toLowerCase()).toBe('summary')
     expect(toggle.closest('details')).not.toBeNull()
+  })
+
+  it('links to every data source and the code', () => {
+    render(<ProjectOverview />)
+
+    for (const { label, href } of recallRadarLinks) {
+      expect(screen.getByRole('link', { name: new RegExp(label) }).getAttribute('href')).toBe(href)
+    }
   })
 })

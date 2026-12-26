@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useIsomorphicLayoutEffect } from '../../components/utils/useIsomorphicLayoutEffect'
 import { PageLayout } from '../../components/PageFormatting/PageLayout'
 import { PageHeader } from '../../components/PageFormatting/PageHeader'
-import { SafeLink } from '../../components/utils/SafeLink'
-import { getLinkArrow } from '../../components/utils/link-arrow'
 import { anchorScrollTop } from '../../components/utils/anchor-scroll'
 import { useFunMode } from '../../contexts/useFunMode'
 import { useDebouncedValue } from '../../api/useDebouncedValue'
@@ -31,13 +29,7 @@ import { Outbreaks } from './components/Outbreaks'
 import { SubscriptionForm } from './subscription/SubscriptionForm'
 import { Select } from '../../components/inputs/Select'
 import type { SelectOption } from '../../components/inputs/option.types'
-import {
-  categoryLabels,
-  recallRadarCopy,
-  recallRadarLinks,
-  sortLabels,
-  trendGroupLabels,
-} from './data'
+import { categoryLabels, recallRadarCopy, sortLabels, trendGroupLabels } from './data'
 import { deriveYears, formatNumber, ingestFreshness } from './chart-format'
 import { STATE_GRID_COLS, STATE_GRID_ROWS, stateGrid } from './us-state-grid'
 import { EU_GRID_COLS, EU_GRID_ROWS, euCountryGrid } from './eu-country-grid'
@@ -754,17 +746,6 @@ export function RecallRadar() {
           {view === RecallView.about && (
             <section id="about" className={styles.section}>
               <ProjectOverview />
-              <footer className={styles.footer}>
-                <ul className={styles.links}>
-                  {recallRadarLinks.map((link) => (
-                    <li key={link.href}>
-                      <SafeLink href={link.href}>
-                        {link.label} {getLinkArrow(false)}
-                      </SafeLink>
-                    </li>
-                  ))}
-                </ul>
-              </footer>
             </section>
           )}
         </div>

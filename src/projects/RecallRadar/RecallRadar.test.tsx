@@ -241,7 +241,7 @@ describe('RecallRadar page', () => {
 
     // About tab — the tech-stack write-up + methodology, tucked behind its own tab.
     fireEvent.click(screen.getByRole('tab', { name: 'About' }))
-    expect(screen.getByText('FastAPI')).toBeTruthy()
+    expect(screen.getByText(/^FastAPI,/)).toBeTruthy()
     expect(screen.getByText('How it works')).toBeTruthy()
 
     // similar recalls are lazy — nothing is fetched until a row is expanded

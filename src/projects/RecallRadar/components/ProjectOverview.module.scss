@@ -1,7 +1,26 @@
 @use '../../../styles/shared' as *;
 
 .overview {
-  margin: 24px 0 8px;
+  margin: 8px 0;
+}
+
+// The site's rail layout: what the row is about on the left, the reading on the right.
+.row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  column-gap: 32px;
+  padding: 30px 0;
+  border-top: 1px solid var(--border);
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.55;
 }
 
 .about {
@@ -12,26 +31,15 @@
   line-height: 1.65;
 }
 
-.block {
-  margin-top: 26px;
-  padding-top: 22px;
-  border-top: 1px solid var(--border);
-}
-
-.area {
-  margin: 0 0 14px;
-  font-size: 1.15rem;
-}
-
 .points {
   margin: 0;
   padding-left: 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 80ch;
+  max-width: 74ch;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   line-height: 1.6;
 }
 
@@ -40,18 +48,22 @@
 }
 
 .technical {
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .technicalToggle {
   cursor: pointer;
   width: fit-content;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   color: var(--muted);
-}
 
-.technicalToggle:hover {
-  color: var(--text-secondary);
+  &:hover {
+    color: var(--text-secondary);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
 }
 
 // Space the technical bullets from the toggle when the section is open.
@@ -61,29 +73,46 @@
 
 .stack {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  gap: 12px;
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
 }
 
-.subArea {
-  margin: 0 0 10px;
-  font-size: 0.8rem;
-  color: var(--muted);
+.stackRow {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  column-gap: 20px;
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text);
+  }
 }
 
-.pills {
-  list-style: none;
+.links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 20px;
+  max-width: 640px;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  list-style: none;
+  font-size: 0.94rem;
+
+  a:hover {
+    color: var(--accent);
+  }
 }
 
-.pill {
-  font-size: 0.82rem;
-  padding: 4px 11px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  color: var(--text-secondary);
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+    padding: 24px 0;
+  }
 }

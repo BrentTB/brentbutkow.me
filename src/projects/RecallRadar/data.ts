@@ -31,7 +31,7 @@ export const recallRadarCopy = {
 export const techStack: { area: string; items: string[] }[] = [
   {
     area: 'Frontend',
-    items: ['React 18', 'TypeScript', 'Vite', 'SCSS Modules', 'Hand-rolled SVG charts'],
+    items: ['React 18', 'TypeScript', 'Vite', 'SCSS Modules', 'hand-rolled SVG charts'],
   },
   {
     area: 'Backend',
@@ -39,13 +39,7 @@ export const techStack: { area: string; items: string[] }[] = [
   },
   {
     area: 'Data & infra',
-    items: [
-      'PostgreSQL (Neon)',
-      'openFDA + USDA FSIS + CFIA + UK FSA + EU RASFF + NCC (SA)',
-      'GitHub Actions (daily ingest)',
-      'Render',
-      'Docker',
-    ],
+    items: ['PostgreSQL (Neon)', 'GitHub Actions (daily ingest)', 'Render', 'Docker'],
   },
 ]
 
