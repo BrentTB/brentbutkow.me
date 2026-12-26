@@ -30,8 +30,8 @@ const SEVERITY_OPTIONS: SelectOption[] = [
 ]
 
 export const SUBSCRIPTION_DISCLAIMER =
-  'Recall alerts are best-effort and sent via a free service. Always treat official agency ' +
-  'channels (FDA, FSIS, CFIA, FSA, RASFF, NCC) as the source of truth.'
+  'Alerts can arrive late or not at all, so check the official agency (FDA, FSIS, CFIA, FSA, ' +
+  'RASFF, NCC) for anything important.'
 
 // Copy for the affected-country narrowing, shared with the admin detail view so the two never drift.
 // "European" not "EU": the options follow RASFF and reach beyond the EU-27 (EFTA, the UK, the Balkans).
@@ -172,9 +172,8 @@ export function SubscriptionFields({
         <div className={styles.field}>
           <span className={styles.label}>{AFFECTED_COUNTRIES_LABEL}</span>
           <p className={styles.hint}>
-            Optional. Leave empty for every EU recall, or pick countries to be emailed only recalls
-            that name them — as the notifying country or a destination. Some recalls are attributed
-            to a country only after follow-up.
+            Leave empty for every European recall, or pick countries to only get recalls that name
+            them. Some recalls are only linked to a country later on.
           </p>
           {value.affectedCountries.length > 0 && (
             <div className={styles.chipRow}>

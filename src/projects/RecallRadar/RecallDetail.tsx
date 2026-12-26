@@ -37,7 +37,7 @@ export function RecallDetail() {
     return (
       <PageLayout>
         <PageHeader title="Recall Radar" parentPath={routePaths.recallRadar} />
-        <p className={styles.status}>That recall link looks malformed.</p>
+        <p className={styles.status}>That recall link doesn't look right.</p>
       </PageLayout>
     )
   }

@@ -8,7 +8,7 @@ export const copy = {
   ],
   unsubscribe: 'unsubscribe',
   quiet: 'The unsubscribe link is in the footer. Good luck.',
-  found: 'Found it. It was six pixels tall, grey on white.',
+  found: 'Found it. It was six pixels tall, in grey text on a white background.',
   keyboardFound: 'Tab found it in three presses, because focus does not care about contrast.',
   again: 'Put it back',
 }

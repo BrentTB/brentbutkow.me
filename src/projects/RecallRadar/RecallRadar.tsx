@@ -507,7 +507,7 @@ export function RecallRadar() {
       {alertsOpen && (
         <AlertsDialog
           title="Get recall alerts by email"
-          description="A daily digest when new recalls match your filters. Your current filters pre-fill the form."
+          description="One email a day, only when new recalls match your filters."
           onClose={() => setAlertsOpen(false)}
         >
           <SubscriptionForm
@@ -562,8 +562,8 @@ export function RecallRadar() {
                 <section id="outbreaks" className={styles.section}>
                   <h2 className={styles.sectionTitle}>Outbreaks</h2>
                   <p className={styles.hint}>
-                    Clusters of related recalls, such as a shared pathogen across products,
-                    retailers, or companies. Click one to narrow the recalls below to that incident.
+                    Recalls that look like part of the same incident, like one pathogen turning up
+                    in several products. Click one to see its recalls.
                   </p>
                   <Outbreaks
                     events={visibleOutbreaks}
@@ -636,15 +636,14 @@ export function RecallRadar() {
                       <h2 className={styles.sectionTitle}>
                         Themes{' '}
                         <HelpHint label="What is a theme?">
-                          A theme is a group of recalls that describe similar problems, found
-                          automatically, not from a preset list. Its label is the words that set it
-                          apart (e.g. “listeria · deli · meat”), and a recall joins it when its
-                          description means much the same thing — even if it doesn’t use those exact
-                          words.
+                          Recalls that describe a similar problem. The label is the words that set
+                          the group apart (like "listeria · deli · meat"), but a recall can belong
+                          without using those exact words.
                         </HelpHint>
                       </h2>
                       <p className={styles.hint}>
-                        Auto-discovered topics across recall text. Click one to filter the recalls.
+                        Problems that keep coming up across recalls. Click one to filter the
+                        recalls.
                       </p>
                       <Themes
                         topics={visibleTopics}

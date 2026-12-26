@@ -118,8 +118,8 @@ export function EncodePanel() {
                 <span className={styles.switchLabel}>Spread the data across the whole image</span>
               </label>
               <p className={styles.blurb}>
-                Scatters the change over the whole picture instead of one block. It looks better
-                under "Changes", but makes the saved file a good deal bigger.
+                Spreads the changes over the whole picture instead of one block, but the saved file
+                gets a lot bigger.
               </p>
             </div>
           </ToggleableSection>

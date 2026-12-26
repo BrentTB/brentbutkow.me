@@ -193,7 +193,7 @@ export function useEncoder() {
       if (isStale()) return
       setError(
         cause instanceof CapacityExceededError
-          ? 'This is too big for that image. Try a larger image, a higher density, or a smaller payload.'
+          ? 'This is too big for that image. Try a larger image, a higher density, or hide something smaller.'
           : 'Something went wrong while encoding.'
       )
     } finally {

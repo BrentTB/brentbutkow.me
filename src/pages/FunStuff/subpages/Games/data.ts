@@ -19,8 +19,7 @@ export const games: FunItem[] = [
   {
     title: 'Pixel World Simulator',
     label: 'Sandbox',
-    description:
-      'A pixel sandbox: draw materials, pile them on top of each other, and watch how they react',
+    description: 'Draw materials, pile them on top of each other, and watch how they react',
     link: gamesSubRoutes.pixelWorldSimulator,
     funNote: 'A physics simulator with a resolution 8x lower than even Minecraft.',
   },
@@ -36,7 +35,7 @@ export const games: FunItem[] = [
     title: 'Othello',
     label: 'Board',
     description:
-      'Trap a row of your opponent’s discs and they all flip to your colour. One move can swing the whole board. Play a friend in person or online, or take on the computer, and size it down to a quick 6×6 or up to a longer 10×10',
+      'Trap a row of your opponent’s discs and they all flip to your colour. One move can swing the whole board. Play a friend in person or online, or take on the computer',
     link: gamesSubRoutes.othello,
     funNote:
       'If you can beat the hard bot, honestly, please let me know. This thing haunts my dreams now.',

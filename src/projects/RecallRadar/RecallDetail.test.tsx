@@ -146,7 +146,7 @@ describe('RecallDetail page', () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     renderAt('/projects/recall-radar/epa/F-9') // epa is not a valid source
-    expect(screen.getByText(/malformed/i)).toBeTruthy()
+    expect(screen.getByText(/doesn't look right/i)).toBeTruthy()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })

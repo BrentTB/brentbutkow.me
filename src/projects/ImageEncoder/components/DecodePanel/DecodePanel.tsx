@@ -76,9 +76,7 @@ export function DecodePanel() {
           <p className={styles.lockedTitle}>
             <span aria-hidden="true">🔒</span> This image is locked
           </p>
-          <p className={styles.lockedNote}>
-            Enter the key it was sealed with to read what's inside.
-          </p>
+          <p className={styles.lockedNote}>Enter the key to see what's inside.</p>
           <div className={styles.keyRow}>
             <div className={styles.keyInputWrap}>
               <PasswordInput

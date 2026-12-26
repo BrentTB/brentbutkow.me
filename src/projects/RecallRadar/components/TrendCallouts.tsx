@@ -103,7 +103,7 @@ export function TrendCallouts({ callouts }: TrendCalloutsProps) {
         <div className={styles.chartPanel} id="anomaly-chart">
           <div className={styles.chartHead}>
             <span className={styles.chartTitle}>
-              {open.title ?? open.eyebrow} — recalls per month
+              {open.title ?? open.eyebrow}: recalls per month
             </span>
             <CloseButton onClick={() => setOpenId(null)} label="Close chart" />
           </div>

@@ -16,8 +16,7 @@ export const funStuff: FunItem[] = [
     title: 'Games',
     label: 'Collection',
     hub: pluralize(games.length, 'game', 'games'),
-    description:
-      'Space games, classic games, and other interactive experiments (playable right in your browser)',
+    description: 'Space games, board games, and a pixel world to mess around in',
     link: funStuffSubRoutes.games,
     funNote: 'Mostly built when I should have been doing something else.',
   },
@@ -25,7 +24,7 @@ export const funStuff: FunItem[] = [
     title: 'ASCII Art Studio',
     label: 'Tool',
     description:
-      'Turn a photo, video, or your webcam into live ASCII art, right in your browser. A TypeScript port of my Python vidToAscii tool',
+      "Turn a photo, a video, or your webcam into live ASCII art. It's a TypeScript port of my Python vidToAscii tool",
     link: funStuffSubRoutes.asciiArt,
     funNote: 'Your webcam, but every pixel is a letter. Surprisingly flattering.',
   },
@@ -33,7 +32,7 @@ export const funStuff: FunItem[] = [
     title: 'Image Encoder',
     label: 'Tool',
     description:
-      'Hide a secret message inside a picture by changing its pixel colours, lock it with a key, and reveal it again. It all runs in your browser',
+      'Hide a secret message or file inside a picture, lock it with a key, and get it back out again',
     link: funStuffSubRoutes.imageEncoder,
     funNote:
       "I don't know why you need to hide a secret message in a picture of your cat, but hey, I won't pry.",
@@ -42,7 +41,7 @@ export const funStuff: FunItem[] = [
     title: 'Malicious UX',
     label: 'Exhibit',
     description:
-      'A collection of deliberately hostile interface design, with buttons that run away from your cursor, a setting that switches itself back on when you look away, and a form that quietly eats what you typed',
+      'Interfaces built to work against you, like a button that runs away from your cursor and a setting that switches itself back on when you look away',
     link: funStuffSubRoutes.maliciousUx,
     funNote: "I love collecting these, just please don't use this as design inspiration...",
   },
