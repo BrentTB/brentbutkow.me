@@ -165,7 +165,8 @@ export function materialTexture(material: MaterialId): string | undefined {
   header.setUint32(10, BMP_HEADER_BYTES, true)
   header.setUint32(14, 40, true)
   header.setInt32(18, TEXTURE_COLUMNS, true)
-  header.setInt32(22, TEXTURE_ROWS, true)
+  // Negative means top row first, the order the world is drawn in.
+  header.setInt32(22, -TEXTURE_ROWS, true)
   header.setUint16(26, 1, true)
   header.setUint16(28, 24, true)
 

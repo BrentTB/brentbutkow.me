@@ -38,11 +38,10 @@ describe('Outbreaks', () => {
       />
     )
     expect(screen.getByText('Listeria')).toBeTruthy()
-    expect(
-      screen.getByRole('button', { name: 'Filter to the Listeria outbreak' }).textContent
-    ).toContain('7 recalls')
     expect(screen.queryByText('milk')).toBeNull() // non-outbreaks are hidden
-    fireEvent.click(screen.getByRole('button', { name: 'Filter to the Listeria outbreak' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Filter to the Listeria outbreak, 7 recalls' })
+    )
     expect(onSelect).toHaveBeenCalledWith('listeria-2026-03')
   })
 
@@ -71,7 +70,9 @@ describe('Outbreaks', () => {
         onSortChange={vi.fn()}
       />
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Filter to the Listeria outbreak' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Filter to the Listeria outbreak, 7 recalls' })
+    )
     expect(onSelect).toHaveBeenCalledWith('')
   })
 

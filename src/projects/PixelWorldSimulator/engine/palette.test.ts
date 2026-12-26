@@ -111,7 +111,8 @@ describe('materialTexture', () => {
     const bytes = Uint8Array.from(atob(image), (char) => char.charCodeAt(0))
     const header = new DataView(bytes.buffer)
     expect(header.getInt32(18, true)).toBe(TEXTURE_COLUMNS)
-    expect(header.getInt32(22, true)).toBe(TEXTURE_ROWS)
+    // A positive height would store the bottom row first and draw the swatch upside down.
+    expect(header.getInt32(22, true)).toBe(-TEXTURE_ROWS)
 
     const cell = new Uint8ClampedArray(4)
     writeCellRgb(cell, 0, MaterialId.sand, 0, 1, 0)

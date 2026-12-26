@@ -78,16 +78,11 @@ export function Outbreaks({ events, activeEvent, onSelect, sort, onSortChange }:
                 type="button"
                 className={`${styles.card} ${active ? styles.active : ''}`}
                 aria-pressed={active}
-                aria-label={`Filter to the ${event.dominantEntity ?? 'outbreak'} outbreak`}
+                aria-label={`Filter to the ${event.dominantEntity ?? 'outbreak'} outbreak, ${pluralize(event.recallCount, 'recall', 'recalls')}`}
                 title="Filter to this outbreak"
                 onClick={() => onSelect(active ? '' : event.slug)}
               >
-                <span className={styles.count}>
-                  {event.recallCount}
-                  <span className={styles.visuallyHidden}>
-                    {event.recallCount === 1 ? ' recall' : ' recalls'}
-                  </span>
-                </span>
+                <span className={styles.count}>{event.recallCount}</span>
                 <span className={styles.what}>
                   <span className={styles.entity}>{event.dominantEntity ?? 'Outbreak'}</span>
                   {metaParts.length > 0 && (

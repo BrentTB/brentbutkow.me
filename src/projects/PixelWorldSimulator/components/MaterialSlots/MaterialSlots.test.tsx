@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MaterialId } from '../../pixel-world.types'
@@ -182,5 +183,13 @@ describe('MaterialSlots', () => {
       renderSlots({ slots, editing: true, waiting })
       expect(sizingTexts()).toEqual(atRest)
     }
+  })
+
+  it('turns the held text into width in the stylesheet', () => {
+    const stylesheet = readFileSync(
+      'src/projects/PixelWorldSimulator/components/MaterialSlots/MaterialSlots.module.scss',
+      'utf8'
+    )
+    expect(stylesheet).toMatch(/\.reserve::after \{[^}]*content: attr\(data-reserve\)/)
   })
 })

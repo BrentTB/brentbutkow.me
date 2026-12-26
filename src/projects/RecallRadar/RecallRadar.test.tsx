@@ -227,10 +227,9 @@ describe('RecallRadar page', () => {
     expect(screen.getAllByText('listeria · deli · meat').length).toBeGreaterThan(0)
     // outbreaks section renders its card
     expect(screen.getAllByText('Outbreaks').length).toBeGreaterThan(0) // nav rail + section heading
-    // The outbreak row, whose count and unit are separate elements.
-    expect(screen.getByRole('button', { name: /Filter to the .* outbreak/ }).textContent).toContain(
-      '5 recalls'
-    )
+    expect(
+      screen.getByRole('button', { name: /Filter to the .* outbreak, 5 recalls/ })
+    ).toBeTruthy()
 
     // Recalls tab — the recall feed, its drill-down detail, and the per-recall outbreak badge.
     fireEvent.click(screen.getByRole('tab', { name: /^Recalls/ }))
