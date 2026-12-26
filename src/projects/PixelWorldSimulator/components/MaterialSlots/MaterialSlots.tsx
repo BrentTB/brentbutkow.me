@@ -35,10 +35,17 @@ export function MaterialSlots({
   onAssign,
   onToggleEdit,
 }: MaterialSlotsProps) {
+  const pickingSlot = editing && waiting === null
+
+  // `data-reserve` holds the text each label swaps with, so the row keeps its width whichever is showing.
   return (
     <div className={styles.slots} role="group" aria-label="Favourite materials">
-      <span className={styles.title} aria-live="polite">
-        {editing && waiting === null ? simCopy.slots.editing : simCopy.slots.title}
+      <span
+        className={`${styles.title} ${styles.reserve}`}
+        data-reserve={pickingSlot ? simCopy.slots.title : simCopy.slots.editing}
+        aria-live="polite"
+      >
+        {pickingSlot ? simCopy.slots.editing : simCopy.slots.title}
       </span>
       <button
         type="button"
@@ -46,7 +53,12 @@ export function MaterialSlots({
         aria-label={editing ? 'Cancel editing favourites' : 'Edit favourites'}
         onClick={onToggleEdit}
       >
-        {editing ? simCopy.slots.cancel : simCopy.slots.edit}
+        <span
+          className={styles.reserve}
+          data-reserve={editing ? simCopy.slots.edit : simCopy.slots.cancel}
+        >
+          {editing ? simCopy.slots.cancel : simCopy.slots.edit}
+        </span>
       </button>
 
       {slots.map((material, index) => {
@@ -93,7 +105,12 @@ export function MaterialSlots({
                 aria-hidden="true"
               />
             )}
-            <span className={styles.label}>{isWaiting ? simCopy.slots.waiting : label}</span>
+            <span
+              className={`${styles.label} ${styles.reserve}`}
+              data-reserve={isWaiting ? label : simCopy.slots.waiting}
+            >
+              {isWaiting ? simCopy.slots.waiting : label}
+            </span>
           </button>
         )
       })}

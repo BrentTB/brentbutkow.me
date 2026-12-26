@@ -162,4 +162,25 @@ describe('MaterialSlots', () => {
     renderSlots({ editing: true, waiting: 0 })
     expect(screen.queryByText(simCopy.slots.editing)).toBeNull()
   })
+
+  // Guards the slots jumping sideways when Edit becomes the longer Cancel: every label that swaps its text
+  // also holds the other text, which the stylesheet turns into width.
+  it('gives each label the same set of texts to size itself by, whatever state the row is in', () => {
+    const sizingTexts = () =>
+      [...document.querySelectorAll('[data-reserve]')].map((label) =>
+        [label.textContent, label.getAttribute('data-reserve')].sort()
+      )
+    const slots = [MaterialId.stone, null]
+
+    renderSlots({ slots })
+    const atRest = sizingTexts()
+    expect(atRest).toContainEqual([simCopy.slots.edit, simCopy.slots.cancel].sort())
+    expect(atRest).toHaveLength(slots.length + 2)
+
+    for (const waiting of [null, 0, 1]) {
+      cleanup()
+      renderSlots({ slots, editing: true, waiting })
+      expect(sizingTexts()).toEqual(atRest)
+    }
+  })
 })

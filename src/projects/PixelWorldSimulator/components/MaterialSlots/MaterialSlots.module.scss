@@ -72,6 +72,20 @@
   text-overflow: ellipsis;
 }
 
+/* Keeps a short name beside its swatch when the slot is wider than it needs. */
+.chip + .label {
+  text-align: left;
+}
+
+/* Takes up the width of the text this label swaps with, so pressing Edit never moves the slots. */
+.reserve::after {
+  content: attr(data-reserve);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 @include compact-viewport {
   /* The row is the last five pixels of horizontal overflow: the slots share what is left after the label
      rather than each insisting on its own width. */
