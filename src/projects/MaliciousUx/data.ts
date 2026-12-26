@@ -96,7 +96,7 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
     name: 'The consent you already gave',
     crime: 'One box, already ticked, four paragraphs down.',
     why: 'Most people go with whatever the default happens to be, so a box that starts ticked has answered on their behalf. Untick this one and watch where the agreement ends up instead.',
-    seenAt: 'Every airline that has ever sold insurance.',
+    seenAt: 'Newsletter signups, and every airline that has ever sold insurance.',
   },
   [ExhibitId.swappedLabels]: {
     name: 'Cancel means confirm',
@@ -121,7 +121,7 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
     name: 'The last-step extra',
     crime: 'One box, already ticked, on the screen where you stopped paying attention.',
     why: 'By the time you reach the confirmation the decision feels made, so the total gets glanced at rather than checked. Anything added here is going onto the bill of someone who has already stopped reading.',
-    seenAt: 'Airline checkouts and ticket sites.',
+    seenAt: 'Airline checkouts, ticket sites, and domain registrars.',
   },
   [ExhibitId.healingToggle]: {
     name: 'The setting that heals',
@@ -218,6 +218,6 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
     name: 'The back-button trap',
     crime: 'Leaving takes you back to where you already are.',
     why: 'The back button belongs to your browser, not the site, so people trust it. Filling the history with fake steps breaks the one way out they expect to work.',
-    seenAt: 'Quiz sites and paywalls.',
+    seenAt: 'Content farms, quiz sites, and paywalls.',
   },
 }
