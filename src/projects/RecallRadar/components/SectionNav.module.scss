@@ -20,13 +20,15 @@
     border-color 0.12s ease;
 }
 
-.link:hover {
+.link:not(.on):hover {
   color: var(--text-secondary);
 }
 
 .on {
-  color: var(--text);
+  color: var(--accent);
   border-left-color: var(--accent);
+  // Thickens the rail's hairline beside the current section without nudging its text.
+  box-shadow: inset 1px 0 0 var(--accent);
 }
 
 // Narrow screens: the rail becomes a single-row horizontal strip that sticks just under the control
@@ -77,7 +79,7 @@
   .on {
     border-left: none;
     border-bottom-color: var(--accent);
-    background: none;
+    box-shadow: none;
   }
 }
 
