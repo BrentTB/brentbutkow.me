@@ -227,7 +227,9 @@ describe('RecallRadar page', () => {
     expect(screen.getAllByText('listeria · deli · meat').length).toBeGreaterThan(0)
     // outbreaks section renders its card
     expect(screen.getAllByText('Outbreaks').length).toBeGreaterThan(0) // nav rail + section heading
-    expect(screen.getByText('5 recalls')).toBeTruthy() // the outbreak card
+    expect(
+      screen.getByRole('button', { name: /Filter to the .* outbreak, 5 recalls/ })
+    ).toBeTruthy()
 
     // Recalls tab — the recall feed, its drill-down detail, and the per-recall outbreak badge.
     fireEvent.click(screen.getByRole('tab', { name: /^Recalls/ }))
@@ -238,7 +240,7 @@ describe('RecallRadar page', () => {
 
     // About tab — the tech-stack write-up + methodology, tucked behind its own tab.
     fireEvent.click(screen.getByRole('tab', { name: 'About' }))
-    expect(screen.getByText('FastAPI')).toBeTruthy()
+    expect(screen.getByText(/^FastAPI,/)).toBeTruthy()
     expect(screen.getByText('How it works')).toBeTruthy()
 
     // similar recalls are lazy — nothing is fetched until a row is expanded
@@ -267,7 +269,7 @@ describe('RecallRadar page', () => {
     expect(screen.queryByRole('group', { name: 'US food recalls by state' })).toBeNull()
 
     // The status strip resolves the top affected-country code to a name (IE → Ireland), not a code.
-    expect(screen.getByText(/most in/).textContent).toContain('Ireland')
+    expect(screen.getByText('Most recalls').nextElementSibling?.textContent).toBe('Ireland')
 
     // Tiles label with display names + counts from the affectedCountry facet; a click filters.
     fireEvent.click(screen.getByRole('button', { name: 'Ireland: 5 recalls' }))

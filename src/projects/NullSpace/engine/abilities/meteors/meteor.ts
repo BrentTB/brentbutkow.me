@@ -85,7 +85,7 @@ export const meteor: AbilityDefinition = {
   ultimate: {
     kind: AbilityKind.meteorShower,
     label: 'Meteor Shower',
-    description: 'A center strike plus a ring of meteors around it (upgrade to add more).',
+    description: 'A centre strike plus a ring of meteors around it (upgrade to add more).',
     cost: { stardust: 400, spaceMetal: 15 },
   },
 }

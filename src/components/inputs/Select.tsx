@@ -138,9 +138,6 @@ export function Select({
                     position: 'fixed',
                     top: coords.top,
                     left: coords.left,
-                    // Floor at the trigger width; the stylesheet's `width: max-content` (capped)
-                    // grows it past that to fit the longest option rather than truncating.
-                    minWidth: coords.width,
                     // The stylesheet holds the design cap; this hands it the room where the menu landed, so
                     // its `min()` takes whichever is smaller and a list too long for a short screen scrolls.
                     '--anchored-max': `${coords.maxHeight}px`,

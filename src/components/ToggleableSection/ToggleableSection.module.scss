@@ -1,47 +1,47 @@
+@use '../../styles/shared' as *;
+
+/* A ruled row that opens, like the list rows on the content pages, rather than a boxed panel. */
 .section {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
   overflow: hidden;
-  margin-bottom: 14px;
-  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+
+  /* Stacked sections share the rule between them. */
+  & + & {
+    border-top: 0;
+  }
 }
 
-// Opt-in: don't clip open content, so a child popover stays reachable even when
-// the section is short (the changelog filter menu).
+/* Opt-in: don't clip open content, so a child popover stays reachable even when the section is short
+   (the changelog filter menu). */
 .section.allowOverflow {
   overflow: visible;
 }
 
 .header {
-  width: 100%;
-  padding: 16px 18px;
-  background: transparent;
-  color: var(--text);
-  border: none;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  transition:
-    background 180ms ease,
-    color 180ms ease;
+  width: 100%;
+  padding: 18px 2px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 600;
+  cursor: pointer;
 
-  &:hover,
-  &:focus-visible {
-    background: var(--surface-strong);
+  &:hover .icon {
     color: var(--accent);
+    border-color: var(--border-strong);
   }
-}
 
-.header.open {
-  color: var(--accent);
-  border-bottom: 1px solid var(--border);
+  /* Drawn inside: the section clips, which would cut an outset ring off. */
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
 }
 
 .title {
@@ -50,29 +50,31 @@
 }
 
 .icon {
-  display: flex;
-  align-items: center;
-  font-size: 0.7rem;
-  color: var(--accent);
-  transition: transform 0.3s ease;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  transition:
+    transform 0.3s ease,
+    color 160ms ease,
+    border-color 160ms ease;
 }
 
 .header.open .icon {
-  transform: rotate(90deg);
+  transform: rotate(180deg);
 }
 
 .content {
-  padding: 18px;
-  animation: slideDown 0.3s ease-out;
+  padding: 4px 2px 24px;
+  animation: reveal 0.24s ease-out;
 }
 
-@keyframes slideDown {
+@keyframes reveal {
   from {
     opacity: 0;
-    max-height: 0;
-  }
-  to {
-    opacity: 1;
-    max-height: 1000px;
+    transform: translateY(-6px);
   }
 }

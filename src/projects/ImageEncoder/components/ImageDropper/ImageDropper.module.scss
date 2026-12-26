@@ -1,3 +1,5 @@
+@use '../../../../styles/shared' as *;
+
 .dropper {
   position: relative;
   width: 100%;
@@ -11,7 +13,7 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 450px;
+  min-height: 360px;
   padding: 32px;
   cursor: pointer;
   color: var(--text-secondary);
@@ -42,13 +44,13 @@
 }
 
 .label {
-  font-size: 1rem;
+  font-size: 1.15rem;
+  font-weight: 600;
   color: var(--text);
 }
 
 .hint {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--muted);
 }
 
@@ -83,22 +85,13 @@
 }
 
 .smallBtn {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  @include quiet-pill(0.8rem, 6px 13px);
   color: var(--text);
   background: rgba(11, 12, 15, 0.72);
   backdrop-filter: blur(6px);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  padding: 6px 12px;
-  cursor: pointer;
-  transition:
-    border-color 0.18s ease,
-    background 0.18s ease;
 
   &:hover {
-    border-color: var(--accent);
-    background: rgba(11, 12, 15, 0.85);
+    background: rgba(11, 12, 15, 0.88);
   }
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import { useAnchoredPosition } from './useAnchoredPosition'
+import { ANCHOR_WIDTH, useAnchoredPosition } from './useAnchoredPosition'
 
 // A ref to a real element whose getBoundingClientRect returns the given box.
 function anchorAt(rect: Partial<DOMRect>) {
@@ -39,7 +39,7 @@ describe('useAnchoredPosition', () => {
     const anchor = anchorAt({ top: 100, bottom: 130, left: 20, width: 200 })
     const menu = menuOfHeight(0)
     const { result } = renderHook(() => useAnchoredPosition(anchor, menu, true))
-    expect(result.current).toEqual({ top: 134, left: 20, width: 200, maxHeight: 630 })
+    expect(result.current).toEqual({ top: 134, left: 20, maxHeight: 630 })
   })
 
   it('flips above the anchor when there is no room below', () => {
@@ -47,7 +47,7 @@ describe('useAnchoredPosition', () => {
     const anchor = anchorAt({ top: 700, bottom: 730, left: 10, width: 120 })
     const menu = menuOfHeight(400)
     const { result } = renderHook(() => useAnchoredPosition(anchor, menu, true))
-    expect(result.current).toEqual({ top: 700 - 400 - 4, left: 10, width: 120, maxHeight: 692 })
+    expect(result.current).toEqual({ top: 700 - 400 - 4, left: 10, maxHeight: 692 })
   })
 
   it('re-measures on resize and removes listeners on close', () => {
@@ -62,12 +62,12 @@ describe('useAnchoredPosition', () => {
     const { result, rerender } = renderHook(({ open }) => useAnchoredPosition(anchor, menu, open), {
       initialProps: { open: true },
     })
-    expect(result.current).toEqual({ top: 134, left: 20, width: 200, maxHeight: 630 })
+    expect(result.current).toEqual({ top: 134, left: 20, maxHeight: 630 })
 
     box = { top: 50, bottom: 80, left: 10, width: 120 }
     act(() => window.dispatchEvent(new Event('resize')))
     // 768 tall less the anchor's bottom at 80, less the gap either side.
-    expect(result.current).toEqual({ top: 84, left: 10, width: 120, maxHeight: 680 })
+    expect(result.current).toEqual({ top: 84, left: 10, maxHeight: 680 })
 
     rerender({ open: false })
     expect(result.current).toBeNull()
@@ -99,5 +99,36 @@ describe('useAnchoredPosition', () => {
 
     expect(result.current?.top).toBeGreaterThanOrEqual(0)
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 768 })
+  })
+
+  it('shifts a menu wider than its anchor back onto the screen', () => {
+    const menuWidth = 208
+    const anchor = anchorAt({
+      top: 100,
+      bottom: 130,
+      left: window.innerWidth - 180,
+      width: 150,
+    })
+    const menu = menuOfHeight(0)
+    Object.defineProperty(menu.current, 'offsetWidth', { value: menuWidth })
+
+    const { result } = renderHook(() => useAnchoredPosition(anchor, menu, true))
+
+    expect(result.current!.left).toBeGreaterThanOrEqual(0)
+    expect(result.current!.left + menuWidth).toBeLessThanOrEqual(window.innerWidth)
+  })
+
+  // Guards a menu opening at the left edge of the window: until it has the anchor's width, its
+  // width falls back to one that can span the window, which looks like it needs shifting.
+  it('opens under its anchor when the menu fills the window until it is given a width', () => {
+    const anchor = anchorAt({ top: 100, bottom: 130, left: 400, width: 150 })
+    const menu = menuOfHeight(0)
+    Object.defineProperty(menu.current, 'offsetWidth', {
+      get: () => parseFloat(menu.current.style.getPropertyValue(ANCHOR_WIDTH)) || window.innerWidth,
+    })
+
+    const { result } = renderHook(() => useAnchoredPosition(anchor, menu, true))
+
+    expect(result.current?.left).toBe(400)
   })
 })

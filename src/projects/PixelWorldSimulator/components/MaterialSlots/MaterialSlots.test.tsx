@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MaterialId } from '../../pixel-world.types'
@@ -9,13 +10,19 @@ function renderSlots(overrides: Partial<Parameters<typeof MaterialSlots>[0]> = {
   const props = {
     slots: [null, null] as readonly (MaterialId | null)[],
     waiting: null,
+    editing: false,
     selected: MaterialId.sand,
     onUse: vi.fn(),
     onAssign: vi.fn(),
+    onToggleEdit: vi.fn(),
     ...overrides,
   }
   render(<MaterialSlots {...props} />)
   return props
+}
+
+function slotButtons() {
+  return screen.getAllByRole('button', { name: /^Favourite \d/ })
 }
 
 afterEach(cleanup)
@@ -24,7 +31,7 @@ describe('MaterialSlots', () => {
   it('shows a slot for each material it can hold', () => {
     renderSlots()
 
-    expect(screen.getAllByRole('button')).toHaveLength(2)
+    expect(slotButtons()).toHaveLength(2)
     expect(screen.getByRole('button', { name: /Favourite 1, empty/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Favourite 2, empty/ })).toBeTruthy()
   })
@@ -87,7 +94,7 @@ describe('MaterialSlots', () => {
   it('says which slot is waiting for a material', () => {
     renderSlots({ slots: [null, null], waiting: 1 })
 
-    const slots = screen.getAllByRole('button')
+    const slots = slotButtons()
     expect(slots[1].textContent).toContain(simCopy.slots.waiting)
     expect(slots[0].textContent).toContain(simCopy.slots.empty)
   })
@@ -102,7 +109,7 @@ describe('MaterialSlots', () => {
   it('leaves aria-pressed off an empty slot, which fills rather than toggles', () => {
     renderSlots()
 
-    for (const slot of screen.getAllByRole('button')) {
+    for (const slot of slotButtons()) {
       expect(slot.getAttribute('aria-pressed')).toBeNull()
     }
   })
@@ -125,8 +132,64 @@ describe('MaterialSlots', () => {
   it('marks the slot whose material is on the brush', () => {
     renderSlots({ slots: [MaterialId.stone, MaterialId.sand], selected: MaterialId.sand })
 
-    const slots = screen.getAllByRole('button')
+    const slots = slotButtons()
     expect(slots[0].getAttribute('aria-pressed')).toBe('false')
     expect(slots[1].getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('changes a filled slot on a single press while editing, by touch or keyboard', () => {
+    const props = renderSlots({ slots: [MaterialId.stone, null], editing: true })
+
+    fireEvent.click(slotButtons()[0])
+
+    expect(props.onAssign).toHaveBeenCalledWith(0)
+    expect(props.onUse).not.toHaveBeenCalled()
+  })
+
+  it('takes a double press while editing as one, so the second does not undo the first', () => {
+    const props = renderSlots({ slots: [MaterialId.stone, null], editing: true })
+
+    fireEvent.click(slotButtons()[0], { detail: 1 })
+    fireEvent.click(slotButtons()[0], { detail: 2 })
+
+    expect(props.onAssign).toHaveBeenCalledTimes(1)
+  })
+
+  it('says to pick a slot while editing, until one is waiting', () => {
+    renderSlots({ editing: true })
+    expect(screen.getByText(simCopy.slots.editing)).toBeTruthy()
+
+    cleanup()
+    renderSlots({ editing: true, waiting: 0 })
+    expect(screen.queryByText(simCopy.slots.editing)).toBeNull()
+  })
+
+  // Guards the slots jumping sideways when Edit becomes the longer Cancel: every label that swaps its text
+  // also holds the other text, which the stylesheet turns into width.
+  it('gives each label the same set of texts to size itself by, whatever state the row is in', () => {
+    const sizingTexts = () =>
+      [...document.querySelectorAll('[data-reserve]')].map((label) =>
+        [label.textContent, label.getAttribute('data-reserve')].sort()
+      )
+    const slots = [MaterialId.stone, null]
+
+    renderSlots({ slots })
+    const atRest = sizingTexts()
+    expect(atRest).toContainEqual([simCopy.slots.edit, simCopy.slots.cancel].sort())
+    expect(atRest).toHaveLength(slots.length + 2)
+
+    for (const waiting of [null, 0, 1]) {
+      cleanup()
+      renderSlots({ slots, editing: true, waiting })
+      expect(sizingTexts()).toEqual(atRest)
+    }
+  })
+
+  it('turns the held text into width in the stylesheet', () => {
+    const stylesheet = readFileSync(
+      'src/projects/PixelWorldSimulator/components/MaterialSlots/MaterialSlots.module.scss',
+      'utf8'
+    )
+    expect(stylesheet).toMatch(/\.reserve::after \{[^}]*content: attr\(data-reserve\)/)
   })
 })

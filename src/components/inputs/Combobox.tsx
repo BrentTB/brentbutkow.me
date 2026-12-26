@@ -253,8 +253,6 @@ export function Combobox({
                     position: 'fixed',
                     top: coords.top,
                     left: coords.left,
-                    width: coords.width,
-                    minWidth: coords.width,
                     // The stylesheet holds the design cap; this hands it the room where the menu landed, so
                     // its `min()` takes whichever is smaller and a list too long for a short screen scrolls.
                     '--anchored-max': `${coords.maxHeight}px`,

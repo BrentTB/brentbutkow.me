@@ -10,19 +10,21 @@
   gap: 10px;
   width: 100%;
   min-width: 140px;
-  background: var(--surface-strong);
+  min-height: 36px;
+  background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 8px 12px;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  padding: 6px 14px;
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   cursor: pointer;
   text-align: left;
 }
 
 .trigger:hover:not(:disabled) {
-  border-color: var(--border-strong);
+  background: var(--surface-strong);
+  border-color: var(--border-control-hover);
 }
 
 .trigger:disabled {
@@ -56,7 +58,7 @@
   // trigger's width; capped so it never runs off a narrow viewport. The height fits the site's
   // option lists outright — no scrollbar, so no reserved gutter to leave the menu looking clunky;
   // longer lists scroll past this cap.
-  min-width: 100%;
+  min-width: var(--anchor-width);
   width: max-content;
   max-width: min(440px, 90vw);
   // The design cap, tightened to the room the anchor hook reports when that is smaller (a short viewport).
@@ -87,8 +89,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 0.9rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
   color: var(--text-secondary);
   cursor: pointer;
   white-space: nowrap;

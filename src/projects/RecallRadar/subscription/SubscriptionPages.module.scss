@@ -1,3 +1,5 @@
+@use '../../../styles/shared' as *;
+
 .message {
   max-width: 640px;
   margin: 0 auto;
@@ -21,7 +23,6 @@
 .subEmail {
   margin: 6px 0 32px;
   text-align: center;
-  font-family: var(--font-mono);
   font-size: 0.85rem;
   color: var(--muted);
 }
@@ -37,8 +38,6 @@
   font-size: 0.78rem;
   line-height: 1.5;
   color: var(--muted);
-  border-left: 2px solid var(--border-strong);
-  padding-left: 12px;
 }
 
 .actions {
@@ -48,43 +47,15 @@
 }
 
 .primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  border: none;
-  border-radius: var(--radius);
-  padding: 10px 22px;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.12s ease;
-
-  &:hover:not(:disabled) {
-    background: var(--accent-strong);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: default;
-  }
+  @include primary-pill;
 }
 
 .secondary {
-  background: transparent;
-  color: var(--text-secondary);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  padding: 10px 22px;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition:
-    border-color 0.12s ease,
-    color 0.12s ease;
+  @include bar-button;
 
   &:hover {
-    border-color: var(--danger);
     color: var(--danger);
+    border-color: rgba(var(--danger-rgb), 0.5);
   }
 }
 
@@ -164,40 +135,9 @@
 }
 
 .cta {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-radius: var(--radius);
-  padding: 11px 24px;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 600;
-
-  &:hover {
-    background: var(--accent-strong);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+  @include primary-pill;
 }
 
 .ctaSecondary {
-  background: transparent;
-  color: var(--text-secondary);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  padding: 11px 24px;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-
-  &:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+  @include bar-button;
 }

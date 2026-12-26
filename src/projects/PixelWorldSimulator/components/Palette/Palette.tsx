@@ -3,7 +3,7 @@ import { useMediaQuery } from '../../../../components/utils/useMediaQuery'
 import { MaterialId } from '../../pixel-world.types'
 import { PALETTE_SHEET_QUERY, simCopy } from '../../data'
 import { MATERIALS } from '../../engine/materials'
-import { chipColour } from '../../engine/palette'
+import { materialTexture } from '../../engine/palette'
 import { useFavouriteSlots } from '../../useFavouriteSlots'
 import { MaterialSlots } from '../MaterialSlots/MaterialSlots'
 import { MaterialPicker } from './MaterialPicker'
@@ -30,18 +30,26 @@ type PaletteProps = {
 export function Palette({ selected, onSelect, materialActive = true, beside }: PaletteProps) {
   const { slots, assign } = useFavouriteSlots()
   const [waiting, setWaiting] = useState<number | null>(null)
+  const [editMode, setEditMode] = useState(false)
+  // A slot already waiting is being edited however it was asked for, so Cancel is always there to back out.
+  const editing = editMode || waiting !== null
   const [sheetOpen, setSheetOpen] = useState(false)
   // A sheet where there is no room for the grid, the grid where there is. Rendering both and hiding one with
   // CSS would keep a second copy of every swatch in a page that is short of room to begin with.
   const asSheet = useMediaQuery(PALETTE_SHEET_QUERY)
+
+  const stopEditing = () => {
+    setEditMode(false)
+    setWaiting(null)
+  }
 
   // Picking a material fills a waiting slot rather than only moving the brush, which is what makes a slot
   // something you set by pointing at what you want in it.
   const pick = (material: MaterialId) => {
     if (waiting !== null) {
       assign(waiting, material)
-      setWaiting(null)
     }
+    stopEditing()
     onSelect(material)
   }
 
@@ -59,7 +67,7 @@ export function Palette({ selected, onSelect, materialActive = true, beside }: P
           >
             <span
               className={styles.chip}
-              style={{ background: chipColour(selected) }}
+              style={{ backgroundImage: materialTexture(selected) }}
               aria-hidden="true"
             />
             <span className={styles.currentLabel}>{MATERIALS[selected].label}</span>
@@ -78,6 +86,8 @@ export function Palette({ selected, onSelect, materialActive = true, beside }: P
       <MaterialSlots
         slots={slots}
         waiting={waiting}
+        editing={editing}
+        onToggleEdit={() => (editing ? stopEditing() : setEditMode(true))}
         selected={selected}
         onUse={(index) => {
           const held = slots[index]
@@ -98,7 +108,7 @@ export function Palette({ selected, onSelect, materialActive = true, beside }: P
             setSheetOpen(false)
             // Dropped without a pick: let go of the slot too, or the next material chosen for the brush alone
             // would silently drop into a slot the visitor had walked away from.
-            setWaiting(null)
+            stopEditing()
           }}
         />
       )}

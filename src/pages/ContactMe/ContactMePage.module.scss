@@ -1,3 +1,5 @@
+@use '../../styles/shared' as *;
+
 .layout {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
@@ -12,12 +14,8 @@
 }
 
 .asideTitle {
+  @include control-label;
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
 }
 
 .list {

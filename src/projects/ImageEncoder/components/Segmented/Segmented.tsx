@@ -69,7 +69,6 @@ export function Segmented<T extends string | number>({
             aria-checked={selected}
             disabled={disabled}
             tabIndex={index === focusIndex ? 0 : -1}
-            className={selected ? styles.active : undefined}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
           >

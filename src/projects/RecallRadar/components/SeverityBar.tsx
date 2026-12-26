@@ -11,8 +11,8 @@ type SeverityBarProps = {
 // severity to actually surface the severe recalls.
 export function SeverityBar({ data }: SeverityBarProps) {
   const counts = new Map(data.map((entry) => [entry.label, entry.count]))
-  // Total tracks only the known bands the bar renders, so widths sum to 100% and "N recalls"
-  // matches the segments even if an unrecognised label slips into the data.
+  // Total tracks only the known bands the bar renders, so widths sum to 100% even if an
+  // unrecognised label slips into the data.
   const present = severityOrder
     .map((level) => ({ level, count: counts.get(level) ?? 0 }))
     .filter((segment) => segment.count > 0)
@@ -23,10 +23,7 @@ export function SeverityBar({ data }: SeverityBarProps) {
 
   return (
     <div className={styles.root}>
-      <div className={styles.head}>
-        <span className={styles.title}>Severity mix</span>
-        <span className={styles.total}>{formatNumber(total)} recalls</span>
-      </div>
+      <span className={styles.title}>Severity mix</span>
       <div className={styles.bar} role="img" aria-label="Recall severity distribution">
         {segments.map((segment) => (
           <span

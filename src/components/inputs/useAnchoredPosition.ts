@@ -4,7 +4,6 @@ import { useIsomorphicLayoutEffect } from '../utils/useIsomorphicLayoutEffect'
 type Coords = {
   top: number
   left: number
-  width: number
   /** The tallest the menu may be where it is going, so a list too long for the room scrolls itself. */
   maxHeight: number
 }
@@ -26,6 +25,9 @@ const GAP = 4
  */
 const MIN_ROOM = 96
 
+/** The custom property carrying the anchor's width to the menu's stylesheet. */
+export const ANCHOR_WIDTH = '--anchor-width'
+
 export function useAnchoredPosition(
   anchorRef: RefObject<HTMLElement>,
   menuRef: RefObject<HTMLElement>,
@@ -43,7 +45,12 @@ export function useAnchoredPosition(
       const anchor = anchorRef.current
       if (!anchor) return
       const rect = anchor.getBoundingClientRect()
-      const menuHeight = menuRef.current?.offsetHeight ?? 0
+      const menu = menuRef.current
+      // Set before measuring: a percentage width on a fixed menu is a share of the window, so the
+      // stylesheets size the menu from this instead.
+      menu?.style.setProperty(ANCHOR_WIDTH, `${rect.width}px`)
+      const menuHeight = menu?.offsetHeight ?? 0
+      const menuWidth = menu?.offsetWidth ?? 0
       const spaceBelow = window.innerHeight - rect.bottom
       const spaceAbove = rect.top
       const up = menuHeight + GAP > spaceBelow && spaceAbove > spaceBelow
@@ -52,8 +59,8 @@ export function useAnchoredPosition(
         top: up
           ? Math.max(GAP, rect.top - Math.min(menuHeight, room - GAP) - GAP)
           : rect.bottom + GAP,
-        left: rect.left,
-        width: rect.width,
+        // Shifted left when a menu wider than its anchor would run off the side of the screen.
+        left: Math.max(GAP, Math.min(rect.left, window.innerWidth - menuWidth - GAP)),
         maxHeight: Math.max(MIN_ROOM, room - GAP * 2),
       })
     }

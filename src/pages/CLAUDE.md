@@ -1,6 +1,6 @@
 # src/pages/CLAUDE.md
 
-Page layout language (content-first, NOT card-based). See [src/CLAUDE.md](../CLAUDE.md) for folder conventions and the Fun toggle, [src/styles/CLAUDE.md](../styles/CLAUDE.md) for tokens + `card-base`.
+Page layout language (content-first, NOT card-based). See [src/CLAUDE.md](../CLAUDE.md) for folder conventions and the Fun toggle, [src/styles/CLAUDE.md](../styles/CLAUDE.md) for tokens and the control mixins.
 
 Content pages avoid the "title + subtitle + grid of boxes" template. Keep them editorial:
 

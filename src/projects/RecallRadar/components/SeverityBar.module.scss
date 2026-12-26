@@ -1,38 +1,23 @@
+@use '../../../styles/shared' as *;
+
 .root {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 16px 0 8px;
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
+  margin: 28px 0 8px;
 }
 
 .title {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-}
-
-.total {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--muted);
+  @include control-label;
 }
 
 .bar {
   display: flex;
   width: 100%;
-  height: 10px;
-  border-radius: 999px;
+  height: 22px;
+  gap: 2px;
+  border-radius: 6px;
   overflow: hidden;
-  background: var(--surface-strong);
 }
 
 .segment {
@@ -45,14 +30,14 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 6px 20px;
 }
 
 .legendItem {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.78rem;
+  font-size: 0.88rem;
   color: var(--text-secondary);
 }
 
@@ -63,7 +48,6 @@
 }
 
 .legendCount {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }

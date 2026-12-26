@@ -3,7 +3,7 @@ import { SegmentedToggle } from '../../../../components/inputs/SegmentedToggle'
 import { MaterialId } from '../../pixel-world.types'
 import { MATERIAL_GROUPS, MaterialGroup, simCopy } from '../../data'
 import { MATERIALS } from '../../engine/materials'
-import { chipColour } from '../../engine/palette'
+import { materialTexture } from '../../engine/palette'
 import styles from './Palette.module.scss'
 
 const GROUP_OPTIONS = MATERIAL_GROUPS.map(({ group, label }) => ({ value: group, label }))
@@ -98,17 +98,17 @@ function Swatch({ material, selected, onSelect }: SwatchProps) {
   return (
     <button
       type="button"
-      className={`${styles.swatch} ${isErase ? styles.erase : ''}`}
+      className={isErase ? styles.erase : styles.swatch}
       title={MATERIALS[material].blurb}
       aria-pressed={material === selected}
       onClick={() => onSelect(material)}
     >
       <span
-        className={styles.chip}
-        style={{ background: chipColour(material) }}
+        className={isErase ? styles.chip : styles.sample}
+        style={{ backgroundImage: materialTexture(material) }}
         aria-hidden="true"
       />
-      {MATERIALS[material].label}
+      <span className={styles.swatchLabel}>{MATERIALS[material].label}</span>
     </button>
   )
 }

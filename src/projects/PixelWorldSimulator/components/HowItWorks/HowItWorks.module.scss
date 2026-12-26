@@ -1,5 +1,3 @@
-// Reading matter, not another instrument: the panel deliberately drops the hairline-shell language the tool
-// column and the tally share, because this is the one part of the page you read rather than operate.
 .howItWorks {
   width: 100%;
 }
@@ -33,16 +31,9 @@
   break-inside: avoid;
 }
 
-// Mono and small-caps, matching the section titles in the settings dialog: it is the same voice labelling a
-// group of things, so it should look like the same voice.
 .heading {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent);
+  font-size: 1.02rem;
 }
 
 .paragraph {
@@ -55,17 +46,11 @@
 // The one figure in the panel, and the only place it earns colour: the material swatches are the same ones the
 // palette and the canvas use, so the ladder reads as the sim's own materials rather than as an illustration.
 .ladder {
-  margin: 6px 0 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  margin: 10px 0 0;
 }
 
 .ladderCaption {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 
@@ -102,11 +87,7 @@
   height: 6px;
   min-width: 2px;
   border-radius: 3px;
-  background: linear-gradient(
-    to right,
-    rgba(var(--accent-rgb), 0.5),
-    rgba(var(--accent-rgb), 0.16)
-  );
+  background: rgba(var(--accent-rgb), 0.45);
 }
 
 .density {

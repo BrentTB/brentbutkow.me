@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useDialogChrome } from '../../../../components/utils/useDialogChrome'
 import { Estimate, PDF_FPS_OPTIONS, PDF_MAX_FRAMES } from '../../export/pdf-estimate'
 import styles from './PdfExportDialog.module.scss'
 
@@ -37,20 +38,8 @@ export function PdfExportDialog({
   const [fps, setFps] = useState(12)
   const confirmRef = useRef<HTMLButtonElement>(null)
 
-  // The parent re-renders on every playback tick with a fresh onClose. Reading it
-  // through a ref keeps this effect mount-only, so focus isn't pulled off a
-  // slider mid-drag.
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
-
-  useEffect(() => {
-    confirmRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseRef.current()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  // Focus starts on Download: the first control is the length slider, which arrow keys would move.
+  const { panelRef } = useDialogChrome(onClose, confirmRef)
 
   // A rate is feasible when it fits the frame budget at the chosen length. The
   // lowest rate always fits (length is capped to MAX_LENGTH); if the picked rate
@@ -68,6 +57,7 @@ export function PdfExportDialog({
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
+        ref={panelRef}
         className={styles.panel}
         role="dialog"
         aria-modal="true"
@@ -107,7 +97,7 @@ export function PdfExportDialog({
                   key={option}
                   type="button"
                   disabled={disabled}
-                  className={activeFps === option ? styles.active : ''}
+                  aria-pressed={activeFps === option}
                   onClick={() => setFps(option)}
                   title={disabled ? 'Shorten the clip to use this rate' : undefined}
                 >

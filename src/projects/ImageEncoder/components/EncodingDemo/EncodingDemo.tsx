@@ -206,9 +206,7 @@ export function EncodingDemo() {
       </div>
 
       <p id="demo-message-hint" className={styles.hint}>
-        Type the {digitLabel}s to hide, or nudge a channel with its arrows. Press Encode to watch it
-        in two passes: first it rounds every channel down to a multiple of {base}, then it adds each{' '}
-        {digitLabel} so the remainder carries your message.
+        Type the {digitLabel}s to hide, or change them with + and −.
       </p>
 
       <div className={styles.pixels}>

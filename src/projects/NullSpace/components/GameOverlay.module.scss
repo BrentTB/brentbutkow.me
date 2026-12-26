@@ -12,6 +12,8 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 16px 0;
+  // Takes focus when a menu opens, so the ring would frame the whole game.
+  outline: none;
 }
 
 .content {

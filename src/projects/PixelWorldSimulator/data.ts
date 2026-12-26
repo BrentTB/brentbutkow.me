@@ -296,6 +296,8 @@ export const simCopy = {
     [Tool.heat]: 'Hold to warm things up. Ice melts, wood catches fire.',
     [Tool.chill]: 'Hold to cool things down. Water freezes, lava sets.',
   },
+  fullscreen: 'Full screen',
+  exitFullscreen: 'Exit full screen',
   tools: {
     /** On the group of force buttons. */
     label: 'Tool',
@@ -340,7 +342,12 @@ export const simCopy = {
     /** Shown on the slot that is waiting to be filled, in place of its material. */
     waiting: 'Pick one',
     setHint: 'Press to choose what this slot holds',
-    useHint: 'Draw with this. Press it twice or Shift-press to change it',
+    useHint: 'Draw with this. To change it, press Edit, or press it twice',
+    edit: 'Edit',
+    cancel: 'Cancel',
+    /** Takes the title's place while editing, until a slot is pressed. */
+    editing: 'Pick a slot',
+    changeHint: 'Press to change what this slot holds',
   },
   settings: {
     open: 'Settings',

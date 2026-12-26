@@ -133,7 +133,7 @@ export function RecallFeed({
                           e.preventDefault()
                           onTopicSelect?.(theme.slug === activeTopic ? '' : theme.slug)
                         }}
-                        title={`Theme: ${theme.label} — filter by it`}
+                        title={`Filter by theme: ${theme.label}`}
                       >
                         {theme.label}
                       </button>
@@ -146,7 +146,7 @@ export function RecallFeed({
                           e.preventDefault()
                           onEventSelect?.(cluster.slug === activeEvent ? '' : cluster.slug)
                         }}
-                        title="Part of an outbreak — filter to it"
+                        title="Filter to this outbreak"
                       >
                         ⚠ Outbreak
                       </button>

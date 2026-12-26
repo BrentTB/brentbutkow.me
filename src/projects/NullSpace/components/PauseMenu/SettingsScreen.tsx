@@ -19,7 +19,6 @@ export function SettingsScreen({ gameSpeed, onSetSpeed, onClose }: SettingsScree
             <button
               key={speed}
               type="button"
-              className={`${sharedStyles.segment} ${gameSpeed === speed ? sharedStyles.segmentActive : ''}`}
               aria-pressed={gameSpeed === speed}
               onClick={() => onSetSpeed(speed)}
             >

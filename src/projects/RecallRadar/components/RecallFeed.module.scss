@@ -1,3 +1,5 @@
+@use '../../../styles/shared' as *;
+
 .list {
   list-style: none;
   margin: 0;
@@ -8,9 +10,7 @@
 
 .row {
   padding: 14px 0;
-  // A stronger divider than a hairline: an expanded row carries a lot of detail, so the boundary to
-  // the next recall has to stay obvious.
-  border-top: 2px solid var(--border-strong);
+  border-top: 1px solid var(--border-strong);
   // A URL-restored open row is scrolled to like a #fragment — land it below the sticky bar.
   scroll-margin-top: calc(var(--rr-bar-height, 110px) + 20px);
 }
@@ -93,7 +93,7 @@
   border-radius: 50%;
   // Centre the dot on the title's first line (line-box height minus the dot, halved), so it holds
   // its position when the title grows from one line to several on expand.
-  margin-top: calc((0.92rem * 1.4 - 9px) / 2);
+  margin-top: calc((1rem * 1.4 - 9px) / 2);
 }
 
 // Clickable theme pill — filters by the recall's NMF topic. Shares the title line, so it shrinks
@@ -101,9 +101,7 @@
 .themeChip {
   flex: 0 1 auto;
   min-width: 0;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   padding: 2px 9px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
@@ -128,9 +126,7 @@
 
 .outbreakChip {
   flex: 0 0 auto;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   padding: 2px 9px;
   border-radius: 999px;
   border: 1px solid var(--danger);
@@ -154,9 +150,7 @@
 // class. The "Predicted:" prefix and always-shown confidence % (from the label) do the rest.
 .predictedChip {
   flex: 0 0 auto;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   padding: 2px 9px;
   border-radius: 999px;
   border: 1px dashed rgba(var(--accent-rgb), 0.55);
@@ -168,8 +162,7 @@
 
 .date {
   flex: 0 0 auto;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -190,7 +183,7 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 1rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--text);
@@ -224,7 +217,7 @@
 .reason {
   margin: 0;
   padding-left: 19px;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   color: var(--muted);
   line-height: 1.5;
   display: -webkit-box;
@@ -249,9 +242,7 @@
 
 // Allergen → accent (amber), pathogen → danger (red), hazard → neutral.
 .entityChip {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   padding: 2px 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
@@ -271,7 +262,7 @@
 .detail {
   margin: 14px 0 0;
   padding-top: 14px;
-  border-top: 1px dashed var(--border);
+  border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px 24px;
@@ -293,11 +284,7 @@
 }
 
 .detailTerm {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  @include control-label;
 }
 
 .detailValue {
@@ -330,32 +317,11 @@
   margin: 0;
 }
 
-// The row's primary action, so it reads as a real button (outlined accent) rather than a quiet text
-// link — clicking the title only toggles the row now.
+// The row's main action, so it reads as a button. Clicking the title only toggles the row.
 .detailPageLink a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  @include bar-button;
   color: var(--accent);
-  text-decoration: none;
-  transition:
-    background 0.12s ease,
-    color 0.12s ease;
-}
-
-.detailPageLink a:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.detailPageLink a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  border-color: rgba(var(--accent-rgb), 0.5);
 }
 
 .empty {

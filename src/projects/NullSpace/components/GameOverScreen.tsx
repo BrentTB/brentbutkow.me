@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 import { WAVES_PER_LEVEL } from '../data'
 import { loadPlayerName } from '../engine/world/persistence'
 import { MAX_NAME_LENGTH } from '../leaderboard/score-submission'
@@ -13,6 +13,7 @@ type GameOverScreenProps = {
   wave: number
   onSubmitScore: (name: string) => Promise<boolean>
   onShowLeaderboard: () => void
+  leaderboardButtonRef?: RefObject<HTMLButtonElement>
   onRestart: () => void
 }
 
@@ -33,6 +34,7 @@ export function GameOverScreen({
   wave,
   onSubmitScore,
   onShowLeaderboard,
+  leaderboardButtonRef,
   onRestart,
 }: GameOverScreenProps) {
   const waveInLevel = wave > 0 ? ((wave - 1) % WAVES_PER_LEVEL) + 1 : 0
@@ -89,7 +91,11 @@ export function GameOverScreen({
         <p className={sharedStyles.errorText}>Couldn’t submit — try again.</p>
       )}
 
-      <button className={sharedStyles.secondaryBtn} onClick={onShowLeaderboard}>
+      <button
+        ref={leaderboardButtonRef}
+        className={sharedStyles.secondaryBtn}
+        onClick={onShowLeaderboard}
+      >
         View Leaderboard
       </button>
       <button className={sharedStyles.primaryBtn} onClick={onRestart}>

@@ -20,17 +20,17 @@ export const baseOptions: BaseOption[] = [
   {
     value: Base.binary,
     label: 'Binary',
-    blurb: '1 bit per channel. The gentlest nudge, near impossible to spot.',
+    blurb: '1 bit per channel. Holds the least, but the changes are nearly impossible to spot.',
   },
   {
     value: Base.ternary,
     label: 'Ternary',
-    blurb: 'About 1.5 bits per channel. More room, a little more change.',
+    blurb: 'About 1.5 bits per channel. Holds more, with slightly bigger changes.',
   },
   {
     value: Base.quaternary,
     label: 'Quaternary',
-    blurb: '2 bits per channel. The most room, and the most visible change.',
+    blurb: '2 bits per channel. Holds the most, but the changes are the easiest to spot.',
   },
 ]
 
@@ -41,8 +41,8 @@ export function formatBytes(bytes: number): string {
 
 export const copy = {
   tagline:
-    'Hide a secret message or file inside an image by nudging its colors. Drop in a photo, add your text or a file, and download a picture that looks the same but carries the original content. Everything stays in your browser.',
+    'Hide a secret message or a file inside a photo, and download a picture that looks the same.',
   taglineFun:
-    "Stash a message or a whole file inside an image - it shifts the colors just enough that nothing looks off, but it's all still sitting there in the pixels. Everything runs in your browser.",
+    "Stash a message or a whole file inside an image - it shifts the colours just enough that nothing looks off, but it's all still sitting there in the pixels.",
   privacy: 'Your images, messages, and files never leave your device.',
 }

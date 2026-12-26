@@ -1,9 +1,12 @@
 @use '../../styles/shared' as *;
 
+// Keeps the controls on screen under the world rather than below the fold.
+$world-width-cap: calc(58vh * 16 / 9);
+
 .body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 // Canvas and tools share a row, so reaching for a material group never lands on a tool. Positioned, so the
@@ -19,28 +22,23 @@
   // Positioned so the paused overlay lands on the world and nothing else.
   position: relative;
   display: flex;
-  flex: 1;
+  // Up to the canvas's own cap, so on a short window the sidebar moves up beside the world, not past a gap.
+  flex: 0 1 $world-width-cap;
   justify-content: center;
   // The canvas keeps its own 16:9 shape rather than being stretched to whatever height the row happens to
   // be. Opening the tally beside it makes the row taller, and a stretched flex item overrides its
   // aspect-ratio — which squeezed the world into a tall, narrow strip.
   align-items: flex-start;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-elevated);
 }
 
-// The stack beside the canvas: tools on top, the tally of the world under them. One fixed width for the whole
-// stack, so the full-screen button, the tools and the tally all line up as a single column — and so the canvas
-// beside it does not jump every time a count in the tally grows a digit.
+// The stack beside the canvas: tools on top, the tally of the world under them. It takes the room the world
+// leaves, never less than twelve rems, so a count growing a digit does not move the canvas.
 .sidebar {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   align-self: flex-start;
-  flex: 0 0 auto;
-  width: 12rem;
+  flex: 1 0 12rem;
   gap: 8px;
 }
 
@@ -49,10 +47,10 @@
     flex-direction: column;
   }
 
+  .stage,
   .sidebar {
+    flex: 0 0 auto;
     align-self: stretch;
-    // The column lies down into a row under the canvas, so it takes the page width rather than its own.
-    width: auto;
   }
 
   // The tally is a curiosity, and on a phone it is the first thing that should lose its seat: it costs a
@@ -65,10 +63,10 @@
 .canvas {
   display: block;
   width: 100%;
-  // Matches the grid, so cells stay square at every width. The height cap keeps the palette and
-  // controls on screen beside the canvas rather than below the fold.
+  // Matches the grid, so cells stay square at every width.
   aspect-ratio: 16 / 9;
-  max-width: calc(58vh * 16 / 9);
+  max-width: $world-width-cap;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--bg);
   // The grid is 400 cells wide and drawn 1:1 into the backing store — the browser scales it up, and
@@ -86,10 +84,6 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-
-  :global(html.fun-mode) & {
-    box-shadow: 0 0 28px -6px rgba(var(--accent-rgb), 0.4);
-  }
 }
 
 // Normally no box at all: the palette, the controls and the hint are children of the body directly. Sideways
@@ -100,13 +94,10 @@
 
 .hint {
   margin: 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.02em;
-  // Two lines' worth of room, so a longer tool hint or a note about a link never shifts what is under it.
-  // On a phone the readout is off altogether, so nothing swaps a two-line hint for a one-line reading.
-  min-height: 2.6em;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  // One line held open, so a reading swapping in for the hint never shifts the palette under it.
+  min-height: 1.6em;
 }
 
 // Full screen: the world takes every pixel it can, and the controls keep a strip at the bottom. Scrolling
@@ -138,10 +129,13 @@
   }
 
   .stage {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .sidebar {
+    flex: 0 0 auto;
+    min-width: 12rem;
   }
 
   .canvas {
@@ -152,10 +146,6 @@
     max-width: none;
     max-height: none;
     aspect-ratio: auto;
-    // The world and the controls are both on black, so without an edge the controls read as sitting on
-    // top of the world rather than beside it.
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
   }
 
   .hint {
@@ -206,7 +196,6 @@
 
   .stage {
     min-width: 0;
-    padding: 6px;
   }
 
   .canvas {
@@ -229,7 +218,7 @@
   }
 
   .hint {
-    // Two lines of mono at this width, so the reading swapping in for the hint still doesn't move anything.
-    min-height: 3.4em;
+    // Two lines at this width, so the reading swapping in for the hint still doesn't move anything.
+    min-height: 3.2em;
   }
 }

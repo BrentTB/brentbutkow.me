@@ -1,3 +1,5 @@
+@use '../../../styles/shared' as *;
+
 .form {
   display: flex;
   flex-direction: column;
@@ -21,15 +23,10 @@
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  @include control-label;
 }
 
-// A one-line explainer under a label (e.g. the optional EU-country narrowing). Sentence case, not
-// the mono/uppercase label treatment, so it reads as guidance rather than a field name.
+// A one-line explainer under a label (e.g. the optional EU-country narrowing).
 .hint {
   margin: 0 0 2px;
   font-size: 0.78rem;
@@ -38,22 +35,7 @@
 }
 
 .input {
-  background: var(--surface-strong);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 9px 12px;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-
-  &::placeholder {
-    color: var(--muted);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+  @include field-box;
 
   &[aria-invalid='true'] {
     border-color: var(--danger);
@@ -124,36 +106,11 @@
   font-size: 0.78rem;
   line-height: 1.5;
   color: var(--muted);
-  border-left: 2px solid var(--border-strong);
-  padding-left: 12px;
 }
 
 .submit {
+  @include primary-pill;
   align-self: flex-start;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: none;
-  border-radius: var(--radius);
-  padding: 10px 22px;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.12s ease;
-
-  &:hover:not(:disabled) {
-    background: var(--accent-strong);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: default;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 }
 
 .fieldError {

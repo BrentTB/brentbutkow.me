@@ -9,9 +9,9 @@ export function HowItWorks() {
         <div className={styles.body}>
           <p>
             Every pixel is three numbers: how much red, green, and blue it holds, each from 0 to
-            255. Shift one of those numbers by one or two and the color barely changes, far too
-            little for your eye to notice. The whole trick is hiding a message, or a whole file, in
-            those tiny shifts.
+            255. Shift one of those numbers by one or two and the colour barely changes, far too
+            little for your eye to notice. The trick is to hide a message, or a whole file, in those
+            tiny shifts.
           </p>
 
           <h4>Rounding to hide bits</h4>
@@ -35,12 +35,11 @@ export function HowItWorks() {
           <h4>How the image describes itself</h4>
           <p>
             The first pixels hold a small header: a marker that says a message is present, which
-            base was used, whether it is encrypted, and the message length. That is why reading any
-            image just works. With no marker, the reader knows nothing is hidden and tells you,
-            rather than spitting out noise. When <code>Spread the data across the whole image</code>{' '}
-            is toggled on in settings, the header also carries a small seed that shuffles where the
-            rest of the bytes go, so the changes scatter across the whole picture instead of piling
-            up at the top.
+            base was used, whether it is encrypted, and the message length. If the marker is
+            missing, there is nothing hidden and the page tells you. When{' '}
+            <code>Spread the data across the whole image</code> is toggled on in settings, the
+            header also carries a small seed that shuffles where the rest of the bytes go, so the
+            changes scatter across the whole picture instead of piling up at the top.
           </p>
 
           <h4>The key</h4>
@@ -57,8 +56,6 @@ export function HowItWorks() {
             PNG keeps every pixel exactly as written. A JPEG re-compresses the image and smears
             those tiny shifts, which would wipe the message out. So the output is always a PNG.
           </p>
-
-          <p>All of it runs in your browser. Nothing is uploaded.</p>
         </div>
       </ToggleableSection>
     </div>

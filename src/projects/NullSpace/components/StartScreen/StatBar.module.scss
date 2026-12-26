@@ -1,7 +1,6 @@
+/* The label and the bar sit straight in the parent's two-column grid, so every bar starts on the same line. */
 .statRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: contents;
 }
 
 .statLabel {
@@ -10,11 +9,9 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
-  min-width: 44px;
 }
 
 .statTrack {
-  flex: 1;
   height: 5px;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 2px;

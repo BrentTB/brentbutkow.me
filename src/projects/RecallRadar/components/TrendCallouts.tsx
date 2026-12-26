@@ -72,9 +72,7 @@ export function TrendCallouts({ callouts }: TrendCalloutsProps) {
               {callout.chart ? (
                 <button
                   type="button"
-                  className={`${styles.row} ${styles.anomaly} ${styles.clickable} ${
-                    isOpen ? styles.active : ''
-                  }`}
+                  className={`${styles.row} ${styles.clickable} ${isOpen ? styles.active : ''}`}
                   aria-expanded={isOpen}
                   // Only the open row references the single panel — avoids a dangling idref while
                   // closed and many rows all claiming to control one panel.
@@ -105,7 +103,7 @@ export function TrendCallouts({ callouts }: TrendCalloutsProps) {
         <div className={styles.chartPanel} id="anomaly-chart">
           <div className={styles.chartHead}>
             <span className={styles.chartTitle}>
-              {open.title ?? open.eyebrow} — recalls per month
+              {open.title ?? open.eyebrow}: recalls per month
             </span>
             <CloseButton onClick={() => setOpenId(null)} label="Close chart" />
           </div>

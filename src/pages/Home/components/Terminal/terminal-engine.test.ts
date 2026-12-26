@@ -288,7 +288,7 @@ describe('execute — easter eggs and misc', () => {
     expect(execute('cat education', ctx).output[0]).toBe(
       routesMeta[routePaths.education].description
     )
-    expect(execute('cat fun-stuff/games/null-space', ctx).output[0]).toContain('space-defense')
+    expect(execute('cat fun-stuff/games/null-space', ctx).output[0]).toContain('space-defence')
     expect(execute('cat projects', ctx).output[0]).toContain('Recall Radar')
   })
 

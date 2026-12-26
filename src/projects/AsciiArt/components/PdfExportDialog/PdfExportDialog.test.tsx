@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { PdfExportDialog } from './PdfExportDialog'
 
 const props = () => ({
@@ -8,6 +8,8 @@ const props = () => ({
   onConfirm: vi.fn(),
   onClose: vi.fn(),
 })
+
+afterEach(cleanup)
 
 describe('PdfExportDialog', () => {
   // Guards the length slider dropping its drag: the parent re-renders every
@@ -26,5 +28,19 @@ describe('PdfExportDialog', () => {
     rerender(<PdfExportDialog {...latest} />)
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(latest.onClose).toHaveBeenCalledTimes(1)
+  })
+
+  // Guards Tab walking off Download onto the page behind the dialog.
+  it('keeps Tab inside the dialog at both ends', () => {
+    render(<PdfExportDialog {...props()} />)
+    const slider = screen.getByRole('slider')
+    const download = screen.getByRole('button', { name: 'Download' })
+    expect(document.activeElement).toBe(download)
+
+    fireEvent.keyDown(download, { key: 'Tab' })
+    expect(document.activeElement).toBe(slider)
+
+    fireEvent.keyDown(slider, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(download)
   })
 })

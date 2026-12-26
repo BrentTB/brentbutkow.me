@@ -22,7 +22,6 @@ export function SegmentedToggle<T extends string>({
         <button
           key={option.value}
           type="button"
-          className={`${styles.tab} ${value === option.value ? styles.on : ''}`}
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
         >

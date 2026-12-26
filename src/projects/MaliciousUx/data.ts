@@ -21,7 +21,7 @@ export const pageCopy = {
     "None of this fights a keyboard. If you tab to a control and press enter it'll do whatever its label says, because the cursor is the only thing being punished here (screen readers get the boring version too).",
   closingTitle: 'On the way out',
   closing:
-    'None of these were invented for this page. Every one of them is running on a site you used this week, and somebody signed each one off knowing full well what it did.',
+    "None of these were invented for this page. You've probably run into a few of them this week, and somebody signed each one off knowing full well what it did.",
 } as const
 
 export const wingCopy: Record<Wing, { number: string; title: string; blurb: string }> = {
@@ -90,19 +90,19 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
     name: 'The fleeing No',
     crime: 'Answer the question. Either button works, if you can catch it.',
     why: "A choice you cannot physically click isn't really a choice, but the dialog still logs that it asked you, and whoever reads that log later will see a yes.",
-    seenAt: 'Cookie walls, exit prompts, and anything with a prize wheel attached.',
+    seenAt: 'Cookie walls, and anything with a prize wheel attached.',
   },
   [ExhibitId.buriedConsent]: {
     name: 'The consent you already gave',
     crime: 'One box, already ticked, four paragraphs down.',
     why: 'Most people go with whatever the default happens to be, so a box that starts ticked has answered on their behalf. Untick this one and watch where the agreement ends up instead.',
-    seenAt: 'Newsletter signups, account creation, and every airline that has ever sold insurance.',
+    seenAt: 'Newsletter signups, and every airline that has ever sold insurance.',
   },
   [ExhibitId.swappedLabels]: {
     name: 'Cancel means confirm',
     crime:
       'The dangerous button is dressed up as the safe default, and they trade places as you reach.',
-    why: 'People aim at shape and colour long before they read the word, so swapping the two lets the muscle memory from every honest dialog you have ever used do the work.',
+    why: 'People aim at shape and colour long before they read the word, so swapping the two means your own habits press the wrong button for you.',
     seenAt: 'Cancellation flows, uninstallers, and any screen trying to hang onto your discount.',
   },
   [ExhibitId.doubleNegative]: {
@@ -114,8 +114,8 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
   [ExhibitId.fakeClose]: {
     name: 'The X that is not',
     crime: 'Close the popup and meet the next one.',
-    why: 'The close button is the one control people press without reading anything first, so spending that trust on a second advert costs almost nothing. And unfortunately it works over and over again.',
-    seenAt: 'News sites, mobile games, and anything trying to get you to install an app.',
+    why: 'The close button is the one control people press without reading anything first, so hiding a second advert behind it costs them nothing. And unfortunately it works over and over again.',
+    seenAt: 'Mobile games, and anything trying to get you to install an app.',
   },
   [ExhibitId.paymentAddOn]: {
     name: 'The last-step extra',
@@ -145,12 +145,12 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
     name: 'The rules arrive late',
     crime: 'Meet every requirement and it will think of another one.',
     why: 'The whole policy is sitting there in the code the entire time, and you only ever get shown the part of it you have already walked into. The only way to find out about a rule is to break it first.',
-    seenAt: 'Bank signups, corporate SSO, and password resets at two in the morning.',
+    seenAt: 'Corporate SSO, and password resets at two in the morning.',
   },
   [ExhibitId.digitEater]: {
     name: 'The helpful phone field',
     crime: 'It formats as you type, but it also gets hungry.',
-    why: 'A field that rewrites your input while you are looking down at the keyboard gets to hide its own mistakes, so the number ends up looking perfectly reasonable and reaching nobody.',
+    why: "A field that rewrites your input while you are looking down at the keyboard gets to hide its own mistakes, so you end up with a number that looks fine and doesn't work.",
     seenAt: 'Checkouts and delivery forms.',
   },
   [ExhibitId.unsortedCountries]: {
@@ -163,7 +163,7 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
     name: 'Date of birth, three spinners',
     crime: 'It starts at 1700, so get scrolling.',
     why: 'Every extra second a form takes means fewer people finish it, which is the whole point if the site would rather you gave up before reaching the discount.',
-    seenAt: 'Age gates, insurance quotes, and alcohol delivery.',
+    seenAt: 'Age gates and alcohol delivery.',
   },
   [ExhibitId.selfClearingForm]: {
     name: 'The self-clearing form',
@@ -174,14 +174,14 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
   [ExhibitId.patientReject]: {
     name: 'Patient reject',
     crime: 'Accepting is instant, but rejecting has to sit and think about it first.',
-    why: 'There is no need to hide anything or word it strangely when only one of the two answers respects your time. On paper the options are identical.',
+    why: 'Both options are there, so on paper it looks fair. But one is instant and the other makes you wait, and most people will just accept.',
     seenAt: 'Consent managers, "no thanks" links, and download pages.',
   },
   [ExhibitId.eagerAd]: {
     name: 'The eager advert',
     crime: 'It arrives exactly where you were about to click.',
     why: 'Content that loads late and shoves the layout around gets clicked, and every metric the advertiser looks at will record that click as genuine.',
-    seenAt: 'News articles, recipe blogs, and mobile everything.',
+    seenAt: 'News articles and mobile everything.',
   },
   [ExhibitId.popupGauntlet]: {
     name: 'The reading experience',
@@ -199,7 +199,7 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
     name: 'The unsubscribe funnel',
     crime: 'Five screens stand between you and the exit, and you are told about none of them.',
     why: 'Each screen has a perfectly good excuse on its own - a confirmation, a survey, an offer - and stacked together they turn leaving into something you have to really mean.',
-    seenAt: 'Gyms, streaming services, and anything with a retention team.',
+    seenAt: 'Gyms, and anything with a retention team.',
   },
   [ExhibitId.unsubscribeSlog]: {
     name: 'One at a time, please',
@@ -217,7 +217,7 @@ export const placards: Record<ExhibitId, ExhibitCopy> = {
   [ExhibitId.backButtonTrap]: {
     name: 'The back-button trap',
     crime: 'Leaving takes you back to where you already are.',
-    why: 'Back is a promise the browser makes rather than the site, so filling history with fake steps breaks the one escape route that every user believes they have.',
+    why: 'The back button belongs to your browser, not the site, so people trust it. Filling the history with fake steps breaks the one way out they expect to work.',
     seenAt: 'Content farms, quiz sites, and paywalls.',
   },
 }

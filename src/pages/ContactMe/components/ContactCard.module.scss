@@ -1,3 +1,5 @@
+@use '../../../styles/shared' as *;
+
 .row {
   display: flex;
   align-items: baseline;
@@ -5,13 +7,9 @@
 }
 
 .platform {
+  @include control-label;
   flex: 0 0 auto;
   min-width: 84px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .value {

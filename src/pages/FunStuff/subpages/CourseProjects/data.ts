@@ -27,7 +27,7 @@ export const courseProjects: FunItem[] = [
     title: 'Space Math',
     label: 'Grade 11',
     description:
-      'For a grade 11 project, I created a space-themed math game in Java. The user had to quickly solve math problems, or they would lose health. The user could unlock different skins, backgrounds, and effects, and there was a built in (local) leaderboard',
+      'For a grade 11 project, I created a space-themed maths game in Java. The user had to quickly solve maths problems, or they would lose health. The user could unlock different skins, backgrounds, and effects, and there was a built in (local) leaderboard',
     link: 'https://github.com/BrentTB/space_math',
   },
 ]

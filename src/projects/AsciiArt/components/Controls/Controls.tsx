@@ -94,21 +94,21 @@ export function Controls({
         <span className={styles.sectionLabel}>Look</span>
         <div className={styles.sectionBody}>
           <div className={styles.group}>
-            <span className={styles.label}>Color</span>
+            <span className={styles.label}>Colour</span>
             <div className={styles.segmented}>
               <button
                 type="button"
-                className={options.colorMode === ColorMode.grayscale ? styles.active : ''}
+                aria-pressed={options.colorMode === ColorMode.grayscale}
                 onClick={() => onColorMode(ColorMode.grayscale)}
               >
-                Grayscale
+                Greyscale
               </button>
               <button
                 type="button"
-                className={options.colorMode === ColorMode.color ? styles.active : ''}
+                aria-pressed={options.colorMode === ColorMode.color}
                 onClick={() => onColorMode(ColorMode.color)}
               >
-                Color
+                Colour
               </button>
             </div>
           </div>
@@ -118,14 +118,14 @@ export function Controls({
             <div className={styles.segmented}>
               <button
                 type="button"
-                className={options.background === BackgroundMode.dark ? styles.active : ''}
+                aria-pressed={options.background === BackgroundMode.dark}
                 onClick={() => onBackground(BackgroundMode.dark)}
               >
                 Dark
               </button>
               <button
                 type="button"
-                className={options.background === BackgroundMode.light ? styles.active : ''}
+                aria-pressed={options.background === BackgroundMode.light}
                 onClick={() => onBackground(BackgroundMode.light)}
               >
                 Light
@@ -138,14 +138,14 @@ export function Controls({
             <div className={styles.segmented}>
               <button
                 type="button"
-                className={options.renderMode === RenderMode.normal ? styles.active : ''}
+                aria-pressed={options.renderMode === RenderMode.normal}
                 onClick={() => onRenderMode(RenderMode.normal)}
               >
                 Normal
               </button>
               <button
                 type="button"
-                className={options.renderMode === RenderMode.edges ? styles.active : ''}
+                aria-pressed={options.renderMode === RenderMode.edges}
                 onClick={() => onRenderMode(RenderMode.edges)}
               >
                 Edges
