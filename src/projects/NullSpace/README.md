@@ -1,6 +1,6 @@
 # Null Space
 
-A space defense game where you control the fabric of space itself to protect your ship.
+A space defence game where you control the fabric of space itself to protect your ship.
 
 Your ship flies itself and has no weapons. You protect it: launch meteor strikes, create black holes, and warp reality to keep it alive through increasingly difficult waves of enemies.
 

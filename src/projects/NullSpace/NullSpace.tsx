@@ -173,7 +173,7 @@ export function NullSpace() {
       <div className={styles.pageIntro}>
         <PageHeader title={GAME_NAME} />
         <p className={styles.intro}>
-          A space-defense game where you bend space itself: sling meteors, open black holes, and
+          A space-defence game where you bend space itself: sling meteors, open black holes, and
           warp reality to keep your ship alive. It runs right here in your browser and saves
           locally, so you can pick your run back up later.
         </p>

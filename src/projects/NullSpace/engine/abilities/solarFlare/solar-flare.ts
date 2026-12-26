@@ -26,7 +26,7 @@ const upgrade = makeAbilityUpgrade(AbilityKind.solarFlare)
 const unlockUpgrade = upgrade({
   id: SOLAR_FLARE_UPGRADE_IDS.unlockSolarFlare,
   label: 'Unlock Solar Flare',
-  description: 'Hold to emit a continuous damage beam toward your cursor',
+  description: 'Hold to emit a continuous damage beam towards your cursor',
   tiers: [{ cost: 40, value: 1 }],
 })
 

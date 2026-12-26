@@ -94,6 +94,19 @@ describe('useDialogChrome', () => {
     expect(document.activeElement).toBe(middle)
   })
 
+  it('brings Tab back in from outside the panel, at the matching end', () => {
+    render(<Dialog onClose={vi.fn()} />)
+    const focused = () => document.activeElement as HTMLElement
+
+    focused().blur()
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(focused()).toBe(screen.getByRole('button', { name: 'first' }))
+
+    focused().blur()
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(focused()).toBe(screen.getByRole('button', { name: 'last' }))
+  })
+
   it('gives focus back to whatever opened it', () => {
     const opener = document.createElement('button')
     document.body.append(opener)

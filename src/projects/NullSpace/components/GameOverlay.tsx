@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AbilityKind, GamePhase, ShipKind } from '../engine/types'
 import type { UpgradeId } from '../engine/upgrade-ids'
 import { useGameUIState } from '../useGameUIState'
@@ -11,6 +11,7 @@ import { ShipSelectionScreen } from './StartScreen/ShipSelectionScreen'
 import { UpgradeScreen } from './UpgradeScreen/UpgradeScreen'
 import { GameOverScreen } from './GameOverScreen'
 import { LeaderboardScreen } from './LeaderboardScreen'
+import { MenuDialog } from './MenuDialog'
 
 type GameOverlayProps = {
   onStart: () => void
@@ -64,6 +65,19 @@ export function GameOverlay({
     setShowLeaderboard(false)
   }, [uiState.phase])
 
+  // The button that opened the leaderboard unmounts behind it, so closing hands focus to its replacement.
+  const leaderboardButtonRef = useRef<HTMLButtonElement>(null)
+  const returnToLeaderboardButton = useRef(false)
+  const closeLeaderboard = () => {
+    returnToLeaderboardButton.current = true
+    setShowLeaderboard(false)
+  }
+  useEffect(() => {
+    if (showLeaderboard || !returnToLeaderboardButton.current) return
+    returnToLeaderboardButton.current = false
+    leaderboardButtonRef.current?.focus()
+  }, [showLeaderboard])
+
   // `dying` (ship-explosion) and `warping` (fly into the portal) both play on the
   // canvas — no dark overlay over them, only once they resolve to gameOver/shop.
   if (
@@ -87,69 +101,81 @@ export function GameOverlay({
     onSaveAndExit()
   }
 
+  if (showLeaderboard) {
+    return (
+      <MenuDialog key="leaderboard" label="Leaderboard" onClose={closeLeaderboard}>
+        <LeaderboardScreen onClose={closeLeaderboard} />
+      </MenuDialog>
+    )
+  }
+
+  if (uiState.phase === GamePhase.paused) {
+    const closeSubPage = () => setPauseSubPage(null)
+    if (pauseSubPage === SettingsSubPages.settings) {
+      return (
+        <MenuDialog key="settings" label="Settings" onClose={closeSubPage}>
+          <SettingsScreen gameSpeed={gameSpeed} onSetSpeed={onSetSpeed} onClose={closeSubPage} />
+        </MenuDialog>
+      )
+    }
+    if (pauseSubPage === SettingsSubPages.help) {
+      return (
+        <MenuDialog key="help" label="Help" onClose={closeSubPage}>
+          <HelpScreen onClose={closeSubPage} onReplayTutorial={onReplayTutorial} />
+        </MenuDialog>
+      )
+    }
+    return (
+      <MenuDialog key="paused" label="Paused" onClose={handleResume} focusFirstControl>
+        <PauseMenu
+          onResume={handleResume}
+          onSettings={() => setPauseSubPage(SettingsSubPages.settings)}
+          onHelp={() => setPauseSubPage(SettingsSubPages.help)}
+          onRestart={handleRestart}
+          onSaveAndExit={handleSaveAndExit}
+          canSaveAndExit={hasSave}
+        />
+      </MenuDialog>
+    )
+  }
+
   return (
     <div className={styles.overlay}>
       <div className={styles.content}>
-        {showLeaderboard ? (
-          <LeaderboardScreen onClose={() => setShowLeaderboard(false)} />
-        ) : (
-          <>
-            {uiState.phase === GamePhase.menu && (
-              <MenuScreen
-                onStart={onStart}
-                onContinue={onContinue}
-                hasSave={hasSave}
-                onShowLeaderboard={() => setShowLeaderboard(true)}
-                onReplayTutorial={onReplayTutorial}
-              />
-            )}
-            {uiState.phase === GamePhase.shipSelection && (
-              <ShipSelectionScreen onSelect={onSelectShip} />
-            )}
-            {uiState.phase === GamePhase.paused &&
-              (pauseSubPage === SettingsSubPages.settings ? (
-                <SettingsScreen
-                  gameSpeed={gameSpeed}
-                  onSetSpeed={onSetSpeed}
-                  onClose={() => setPauseSubPage(null)}
-                />
-              ) : pauseSubPage === SettingsSubPages.help ? (
-                <HelpScreen
-                  onClose={() => setPauseSubPage(null)}
-                  onReplayTutorial={onReplayTutorial}
-                />
-              ) : (
-                <PauseMenu
-                  onResume={handleResume}
-                  onSettings={() => setPauseSubPage(SettingsSubPages.settings)}
-                  onHelp={() => setPauseSubPage(SettingsSubPages.help)}
-                  onRestart={handleRestart}
-                  onSaveAndExit={handleSaveAndExit}
-                  canSaveAndExit={hasSave}
-                />
-              ))}
-            {uiState.phase === GamePhase.upgradeScreen && (
-              <UpgradeScreen
-                onPurchase={onPurchaseUpgrade}
-                onPurchaseUltimate={onPurchaseUltimate}
-                onSalvageAbility={onSalvageAbility}
-                onContinue={onFinishUpgrades}
-              />
-            )}
-            {uiState.phase === GamePhase.gameOver && (
-              <GameOverScreen
-                score={uiState.score}
-                highScore={uiState.highScore}
-                isNewHighScore={uiState.isNewHighScore}
-                kills={uiState.kills}
-                level={uiState.level}
-                wave={uiState.wave}
-                onSubmitScore={onSubmitScore}
-                onShowLeaderboard={() => setShowLeaderboard(true)}
-                onRestart={handleRestart}
-              />
-            )}
-          </>
+        {uiState.phase === GamePhase.menu && (
+          <MenuScreen
+            onStart={onStart}
+            onContinue={onContinue}
+            hasSave={hasSave}
+            onShowLeaderboard={() => setShowLeaderboard(true)}
+            leaderboardButtonRef={leaderboardButtonRef}
+            onReplayTutorial={onReplayTutorial}
+          />
+        )}
+        {uiState.phase === GamePhase.shipSelection && (
+          <ShipSelectionScreen onSelect={onSelectShip} />
+        )}
+        {uiState.phase === GamePhase.upgradeScreen && (
+          <UpgradeScreen
+            onPurchase={onPurchaseUpgrade}
+            onPurchaseUltimate={onPurchaseUltimate}
+            onSalvageAbility={onSalvageAbility}
+            onContinue={onFinishUpgrades}
+          />
+        )}
+        {uiState.phase === GamePhase.gameOver && (
+          <GameOverScreen
+            score={uiState.score}
+            highScore={uiState.highScore}
+            isNewHighScore={uiState.isNewHighScore}
+            kills={uiState.kills}
+            level={uiState.level}
+            wave={uiState.wave}
+            onSubmitScore={onSubmitScore}
+            onShowLeaderboard={() => setShowLeaderboard(true)}
+            leaderboardButtonRef={leaderboardButtonRef}
+            onRestart={handleRestart}
+          />
         )}
       </div>
     </div>

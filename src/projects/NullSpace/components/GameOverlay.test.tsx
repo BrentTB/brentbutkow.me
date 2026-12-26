@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { GameOverlay } from './GameOverlay'
@@ -48,9 +49,17 @@ function makeUiState(phase: GameUIState['phase']): GameUIState {
   }
 }
 
+vi.mock('../leaderboard/useLeaderboard', () => ({
+  useLeaderboard: () => ({ data: [], loading: false, error: null }),
+}))
+
 const noop = () => {}
 
-function renderOverlay(phase: GameUIState['phase'], hasSave = false) {
+function renderOverlay(
+  phase: GameUIState['phase'],
+  hasSave = false,
+  overrides: Partial<ComponentProps<typeof GameOverlay>> = {}
+) {
   const props = {
     onStart: noop,
     onContinue: noop,
@@ -67,6 +76,7 @@ function renderOverlay(phase: GameUIState['phase'], hasSave = false) {
     onSetSpeed: noop,
     onReplayTutorial: noop,
     gameSpeed: 1,
+    ...overrides,
   }
   const utils = render(
     <GameUIStateProvider value={makeUiState(phase)}>
@@ -116,6 +126,71 @@ describe('GameOverlay', () => {
 
     expect(screen.queryByText('How to play')).toBeNull()
     expect(screen.queryByText('Paused')).not.toBeNull()
+  })
+})
+
+describe('GameOverlay keyboard', () => {
+  afterEach(() => {
+    cleanup()
+    Reflect.deleteProperty(document, 'fullscreenElement')
+  })
+
+  const escape = () => fireEvent.keyDown(window, { key: 'Escape' })
+  const button = (name: string) => screen.getByRole('button', { name })
+
+  // Guards Tab reaching the HUD buttons behind the pause menu.
+  it('focuses Resume on pause and keeps Tab inside the menu', () => {
+    renderOverlay(GamePhase.paused, true)
+    expect(document.activeElement).toBe(button('Resume'))
+
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(button('Save & Exit'))
+
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(button('Resume'))
+  })
+
+  it('resumes on Escape', () => {
+    const onResume = vi.fn()
+    renderOverlay(GamePhase.paused, false, { onResume })
+    escape()
+    expect(onResume).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves Escape to the browser in real fullscreen', () => {
+    const onResume = vi.fn()
+    renderOverlay(GamePhase.paused, false, { onResume })
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: document.body,
+    })
+    escape()
+    expect(onResume).not.toHaveBeenCalled()
+  })
+
+  it.each(['Settings', 'Help'])('backs out of %s to the pause menu on Escape', (page) => {
+    const onResume = vi.fn()
+    renderOverlay(GamePhase.paused, false, { onResume })
+    fireEvent.click(button(page))
+    // The screen itself, not a control: a long one would open scrolled to its first button.
+    expect(document.activeElement).toBe(screen.getByRole('dialog', { name: page }))
+
+    escape()
+    expect(document.activeElement).toBe(button('Resume'))
+    expect(onResume).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [GamePhase.menu, 'Leaderboard'],
+    [GamePhase.gameOver, 'View Leaderboard'],
+  ])('closes the leaderboard on Escape in %s and returns to its button', (phase, opener) => {
+    renderOverlay(phase)
+    fireEvent.click(button(opener))
+    expect(screen.queryByRole('dialog', { name: 'Leaderboard' })).not.toBeNull()
+
+    escape()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(button(opener))
   })
 })
 

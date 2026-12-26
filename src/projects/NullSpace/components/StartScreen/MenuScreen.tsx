@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import { GAME_NAME } from '../../data'
 import { loadTutorialSeen } from '../../engine/world/persistence'
 import sharedStyles from '../OverlayShared.module.scss'
@@ -8,6 +9,7 @@ type MenuScreenProps = {
   onContinue: () => void
   hasSave: boolean
   onShowLeaderboard: () => void
+  leaderboardButtonRef?: RefObject<HTMLButtonElement>
   onReplayTutorial: () => void
 }
 
@@ -16,6 +18,7 @@ export function MenuScreen({
   onContinue,
   hasSave,
   onShowLeaderboard,
+  leaderboardButtonRef,
   onReplayTutorial,
 }: MenuScreenProps) {
   const [tutorialSeen] = useStoredState(loadTutorialSeen, false)
@@ -36,7 +39,11 @@ export function MenuScreen({
       >
         {hasSave ? 'New Game' : 'Start Game'}
       </button>
-      <button className={sharedStyles.secondaryBtn} onClick={onShowLeaderboard}>
+      <button
+        ref={leaderboardButtonRef}
+        className={sharedStyles.secondaryBtn}
+        onClick={onShowLeaderboard}
+      >
         Leaderboard
       </button>
       {/* Replay the tutorial — hidden for first-timers, whose Start Game already

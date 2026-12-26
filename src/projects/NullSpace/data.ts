@@ -614,6 +614,10 @@ export const CHANGELOG: ChangelogEntry[] = [
         'The menu buttons and the game speed picker now match the rest of the site.',
         'The stat bars on the ship select screen line up now, so ships are easier to compare.',
       ],
+      fixes: [
+        'Escape now resumes from the pause menu and backs out of Settings, Help, and the leaderboard. In full screen, Escape still leaves full screen, so use P to resume.',
+        'Pausing puts keyboard focus on Resume, and Tab stays in the menu instead of landing on the ability buttons behind it.',
+      ],
     },
   },
   {
@@ -701,7 +705,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-06-23',
     changes: {
       fixes: [
-        'Time spent paused no longer counts toward your run duration on the leaderboard — only actual play-time is recorded.',
+        'Time spent paused no longer counts towards your run duration on the leaderboard — only actual play-time is recorded.',
       ],
     },
   },
@@ -733,7 +737,7 @@ export const CHANGELOG: ChangelogEntry[] = [
         'End-of-sector loot now flies to your ship during the warp instead of being silently auto-collected, so you can actually see it get picked up.',
       ],
       architecture: [
-        "Unified every boss's depth-scaling count math (worm segments, Dreadnought generators, Phase Shifter rings) behind one shared helper.",
+        "Unified every boss's depth-scaling count maths (worm segments, Dreadnought generators, Phase Shifter rings) behind one shared helper.",
       ],
     },
   },
@@ -778,7 +782,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-06-21',
     changes: {
       features: [
-        'A shop now opens right before every boss — your last chance to spend the Stardust you earned fighting toward it, instead of walking into the fight with a full wallet and nowhere to spend it. It comes with a cryptic anomaly warning: enough for a veteran to know what is coming, enough for a newcomer to know to gear up.',
+        'A shop now opens right before every boss — your last chance to spend the Stardust you earned fighting towards it, instead of walking into the fight with a full wallet and nowhere to spend it. It comes with a cryptic anomaly warning: enough for a veteran to know what is coming, enough for a newcomer to know to gear up.',
       ],
       ui: [
         'Redrew the Void Worm boss head — an angled, heavy-browed glare over a gaping fanged maw, in place of the old round-eyed face.',
@@ -856,7 +860,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: {
       features: [
         'Asteroids: drifting rocks that damage everyone, bounce off each other, and shatter into smaller ones when destroyed. Shoot them, fling them with telekinesis, or pull them into a black hole; they only drop loot if you engaged them. They appear from sector 2 onward.',
-        'Wandering black hole: a neutral gravity well that drifts across the sector, dragging your ship, enemies, allies, and asteroids toward its core and burning everything caught in it. Slingshot away to escape its pull.',
+        'Wandering black hole: a neutral gravity well that drifts across the sector, dragging your ship, enemies, allies, and asteroids towards its core and burning everything caught in it. Slingshot away to escape its pull.',
       ],
       balance: [
         'The wandering black hole now pulls much harder but deals far less damage: its job is to trap you, not kill you. It also winks in small and swells to full size over a couple of seconds instead of showing a warning ring.',
@@ -887,7 +891,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       features: [
         'Calamities: neutral space disasters that endanger everyone: your ship, the enemies, and your allies alike.',
         'Mines reworked - they now detonate once on contact (no more lurking forever) and blast everything nearby, and enemies steer around them. Shove an enemy into one with a black hole or telekinesis.',
-        'New Shockwave calamity: a telegraphed ring that erupts and sweeps the sector, hitting hardest at its centre and fading toward the edge.',
+        'New Shockwave calamity: a telegraphed ring that erupts and sweeps the sector, hitting hardest at its centre and fading towards the edge.',
       ],
       fixes: [
         'Enemies now arc smoothly around mines instead of charging straight in and circling them.',
@@ -1040,7 +1044,7 @@ export const CHANGELOG: ChangelogEntry[] = [
         'Saves from before the endless-world update are cleared. The world model changed, so older runs can no longer be continued.',
       ],
       architecture: [
-        'Replaced the bounded corridor with a fixed-size torus: one toroidal-math layer (wrap, shortest-delta, nearest-image) now feeds distance, aim, and collision, with all rendering wrapping through a single camera chokepoint.',
+        'Replaced the bounded corridor with a fixed-size torus: one toroidal-maths layer (wrap, shortest-delta, nearest-image) now feeds distance, aim, and collision, with all rendering wrapping through a single camera chokepoint.',
       ],
     },
   },
@@ -1123,7 +1127,7 @@ export const CHANGELOG: ChangelogEntry[] = [
         'All the new animation honours your "reduce motion" system setting: flicker, bob, and the screen pulse damp down (the death sequence still plays out, just calmer).',
       ],
       architecture: [
-        'A SpriteAnimation primitive (multi-frame, pre-rasterized) backs the enemy disintegration; everything else is procedural (sine/tint/particles) driven by a cosmetic render clock kept out of the deterministic game state. Player death adds a GamePhase.dying that runs an advanceDeathSequence tick (mirroring the warp cutscene) before flipping to gameOver.',
+        'A SpriteAnimation primitive (multi-frame, pre-rasterised) backs the enemy disintegration; everything else is procedural (sine/tint/particles) driven by a cosmetic render clock kept out of the deterministic game state. Player death adds a GamePhase.dying that runs an advanceDeathSequence tick (mirroring the warp cutscene) before flipping to gameOver.',
       ],
     },
   },
@@ -1155,12 +1159,12 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-06-13',
     changes: {
       features: [
-        'Sector corridors: each level is now a finite corridor your ship flies up toward a portal. Clear the sector, then warp through to a fresh one. Boss sectors put the boss at the gate as the final blockade.',
+        'Sector corridors: each level is now a finite corridor your ship flies up towards a portal. Clear the sector, then warp through to a fresh one. Boss sectors put the boss at the gate as the final blockade.',
         'Your ship now auto-pilots up the corridor and hunts the nearest enemy, closing in to orbit and strafe it rather than sitting still. Clear a sector and you warp to a fresh corridor, then refit at the shop. Progress is gated by clearing waves, so the slingshot stays a pure dodge/positioning tool and can never skip a level.',
         'Hazard mines sit mid-corridor on some sectors: dash across the gap (Escape Mode passes through unharmed).',
       ],
       ui: [
-        'The level bar is now a sector progress bar: a ship marker advances toward the portal as waves clear (a boss marker caps boss sectors).',
+        'The level bar is now a sector progress bar: a ship marker advances towards the portal as waves clear (a boss marker caps boss sectors).',
         'New auto-pilot framing: the ship threads sector after sector on its own; you guard the path ahead (start-screen and help copy updated).',
       ],
       balance: [
@@ -1185,7 +1189,7 @@ export const CHANGELOG: ChangelogEntry[] = [
         'Rocket → Fireworks: the rocket bursts into three rockets, each bursting into three more, a cascading cluster. Upgrade Finale to add a rocket to every second-wave burst.',
         'Black Hole → Event Horizon: a wider, stronger well that zaps enemies at the core and banishes them far from your ship. Upgrade Spaghettification to drag them in harder.',
         'Solar Flare → Solar Plague: the beam still burns enemies directly, but now also sets them ablaze: the fire keeps dealing damage over time and leaps between enemies that touch. Upgrade Wildfire to make it jump further.',
-        'Telekinesis → Singularity: pulls enemies into a crushing core that hurts more the more it holds, then detonates on release: the longer you hold (up to 2s), the bigger the blast. Its core darkens toward deep purple as the blast charges. Upgrade Collapse to make it bigger still.',
+        'Telekinesis → Singularity: pulls enemies into a crushing core that hurts more the more it holds, then detonates on release: the longer you hold (up to 2s), the bigger the blast. Its core darkens towards deep purple as the blast charges. Upgrade Collapse to make it bigger still.',
       ],
       architecture: [
         'Effects can spawn child effects (Fireworks’ cascading rockets), hold abilities can fire a release burst (Singularity’s detonation), and enemies carry a generic fire status driven by a new burning system (Solar Plague). Gravity-pull, radial-force, force-field rendering, and solar beam-damage helpers are now shared between base abilities and their ultimates.',
@@ -1221,7 +1225,7 @@ export const CHANGELOG: ChangelogEntry[] = [
         'Bosses declare their movement behaviour on their BossDefinition and bosses always die as bosses: the per-kind movement/death tables in entity-creator now cover only regular enemies.',
         'Boss runtime state is a kind-tagged discriminated union: each boss declares its own state type in its own file (the Dreadnought’s drone timer, the worm’s attack cycle, the shifter’s teleport cycle) and TypeScript narrows it without casts.',
         'Upgrade ids live next to the upgrades they belong to: every ability/weapon file owns its id block and engine/upgrade-ids.ts assembles the global UpgradeId: adding content no longer edits a central 70-entry enum.',
-        'Ultimates build their upgrade math through composeUltimateUpgrades: the base ability’s full upgrade patch flows through automatically, so a base gaining a new upgradable field can never be silently dropped by its ultimate.',
+        'Ultimates build their upgrade maths through composeUltimateUpgrades: the base ability’s full upgrade patch flows through automatically, so a base gaining a new upgradable field can never be silently dropped by its ultimate.',
         'Shared geometry helpers: ringPositions (generator/swarm/meteor rings), clampToWorld (boss movement and teleport targeting), and bossPhase (the two-phase HP threshold) replace three near-identical copies.',
         'Dev-console state manipulation moved out of the React hook into engine/dev-tools.ts, and slingshot press/drag/release decoding into input/sling-gesture.ts: both pure and unit-tested; a guard test also keeps WEAPON_ORDER covering every ability.',
         'Each ability/weapon file binds its upgrades once via makeAbilityUpgrade / makeLoadoutUpgrade, so every upgrade declares only id/label/description/tiers. The repeated category + weapon fields (and the copy-paste risk of a stale weapon tag) are gone.',
@@ -1236,8 +1240,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       features: [
         'Ultimate abilities, upgraded variants of your weapons, forged with a new currency: the Singularity Shard. Every boss you defeat drops one (it floats free and homes to your ship automatically).',
         'Buy an ultimate from a weapon’s shop page once you own the base weapon. It costs stardust + space metal + Singularity Shards, and the shard price climbs with each ultimate you buy this run (1, then 2, then 3 …). The ultimate replaces its base in your hotbar (keeping the same slot).',
-        'Meteorite → Comet Shower: a single tap rains meteorites: one dead-center on your aim, the rest scattered and staggered around it. Upgrade Comet Count for more meteorites, or Comet Cadence to make them fall in quicker succession.',
-        'Meteor → Meteor Shower: a center hit plus a ring of meteors that land together a beat later. The Meteor Count upgrade adds another to the ring, closing the angle between them.',
+        'Meteorite → Comet Shower: a single tap rains meteorites: one dead-centre on your aim, the rest scattered and staggered around it. Upgrade Comet Count for more meteorites, or Comet Cadence to make them fall in quicker succession.',
+        'Meteor → Meteor Shower: a centre hit plus a ring of meteors that land together a beat later. The Meteor Count upgrade adds another to the ring, closing the angle between them.',
         'New Power upgrades: Life Regen (slowly heal ship HP), Stardust Yield (multiply the Stardust earned from kills), Metal Detector (raise the chance enemies drop Space Metal), and Energy Siphon (gain more power from each kill).',
       ],
       ui: [
@@ -1516,7 +1520,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-06-04',
     changes: {
       features: [
-        'Telekinesis now applies a radial force that pushes enemies away from your cursor (was drag-based). Set TELEKINESIS.mode to "pull" in abilityData.ts to flip behavior.',
+        'Telekinesis now applies a radial force that pushes enemies away from your cursor (was drag-based). Set TELEKINESIS.mode to "pull" in abilityData.ts to flip behaviour.',
       ],
       fixes: [
         'Telekinesis now needs 1 second of power to start and shuts off the instant power runs out.',
@@ -1565,7 +1569,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       features: [
         'New ability: Helper. Click to summon a ranged ally that fights for 20 seconds. No cap; stack them.',
         'New ability: Telekinesis. Hold to create a force field at your cursor; drag to push enemies away with distance-based falloff.',
-        'New ability: Solar Flare. Hold toward enemies for a continuous damage beam; power drains every 0.25s while active.',
+        'New ability: Solar Flare. Hold towards enemies for a continuous damage beam; power drains every 0.25s while active.',
         'Enemies now target and shoot at Helper allies.',
       ],
       fixes: [
@@ -1642,7 +1646,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       ],
       fixes: [
         'Wave delay no longer freezes in-flight meteors / homing power orbs: only enemy spawning is gated',
-        'Game now opens with the camera already centered on your ship: no "rush across space" on first load or restart.',
+        'Game now opens with the camera already centred on your ship: no "rush across space" on first load or restart.',
         'Bombers now explode when they reach your ship: the on-death AoE fires on every death, not just when shot down.',
         'Swarm enemies now weave in sync with the game-speed setting and freeze cleanly when paused: driven by game time, not the wall clock.',
       ],
@@ -1675,13 +1679,13 @@ export const CHANGELOG: ChangelogEntry[] = [
       features: [
         'New enemy: Swarm. Tiny, fast, zigzag movement, spawn in packs of 5-8',
         'New enemy: Bomber. Slow, bulky, explodes on death dealing AoE damage to the ship',
-        'Power orbs: enemies now drop blue orbs that magnetically arc toward your ship to restore power',
+        'Power orbs: enemies now drop blue orbs that magnetically arc towards your ship to restore power',
         'Space metal: rare gold hexagonal drops that must be clicked to collect (premium currency)',
       ],
       ui: ['Space metal counter in the HUD'],
       architecture: [
         'Unified effect system replaces per-ability arrays',
-        'Data-driven movement behaviors (chase, keep-range, zigzag) replace hardcoded enemy if/else',
+        'Data-driven movement behaviours (chase, keep-range, zigzag) replace hardcoded enemy if/else',
         'Ability creation uses a factory map instead of branching logic',
       ],
     },
@@ -1691,7 +1695,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-06-02',
     changes: {
       features: [
-        'Enemies trickle in near the ship with randomized order and timing, instead of all spawning at the map edge at once',
+        'Enemies trickle in near the ship with randomised order and timing, instead of all spawning at the map edge at once',
       ],
       ui: [
         'Level progress bar at the top of the HUD: fills as enemies spawn, with milestone dots per wave',
@@ -1727,7 +1731,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: {
       features: [
         'New enemy: Shooter. Ranged enemy that fires projectiles at your ship',
-        'New ability: Black Hole. Pulls enemies in a spiral, deals damage over time (more at center)',
+        'New ability: Black Hole. Pulls enemies in a spiral, deals damage over time (more at centre)',
         'Dual attack system: Meteorite (cheap/fast) and Meteor (expensive/powerful)',
         'Ship upgrades: Hull Plating (max HP) and Auto-Turret (damage)',
         'Power regen upgrade',
@@ -1748,7 +1752,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-05-31',
     changes: {
       features: [
-        'Initial release: playable space defense game',
+        'Initial release: playable space defence game',
         'Ship auto-flies and auto-attacks enemies',
         'Meteor strike ability (click to launch)',
         'Power system for abilities with passive regen',

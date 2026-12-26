@@ -46,11 +46,14 @@ export function useDialogChrome(
       if (inside === undefined || inside.length === 0) return
       const first = inside[0]
       const last = inside[inside.length - 1]
+      const active = document.activeElement
+      // Focus on the backdrop, or on nothing after a click there, enters the panel from either end.
+      const adrift = active === panelRef.current || !panelRef.current?.contains(active)
 
-      if (!event.shiftKey && document.activeElement === last) {
+      if (!event.shiftKey && (adrift || active === last)) {
         event.preventDefault()
         first.focus()
-      } else if (event.shiftKey && document.activeElement === first) {
+      } else if (event.shiftKey && (adrift || active === first)) {
         event.preventDefault()
         last.focus()
       }
