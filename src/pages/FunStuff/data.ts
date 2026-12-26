@@ -33,7 +33,7 @@ export const funStuff: FunItem[] = [
     title: 'Image Encoder',
     label: 'Tool',
     description:
-      'Hide a secret message inside a picture by changing its pixel colors, lock it with a key, and reveal it again. It all runs in your browser',
+      'Hide a secret message inside a picture by changing its pixel colours, lock it with a key, and reveal it again. It all runs in your browser',
     link: funStuffSubRoutes.imageEncoder,
     funNote:
       "I don't know why you need to hide a secret message in a picture of your cat, but hey, I won't pry.",
@@ -65,8 +65,7 @@ export const funStuff: FunItem[] = [
   {
     title: 'Course Projects - GitHub',
     label: 'Source',
-    description:
-      'A collection of software projects I created while in School and University in GitHub',
+    description: 'A collection of software projects I created at school and university',
     link: funStuffSubRoutes.courseProjects,
     funNote: 'Proof that I did, in fact, do my homework.',
   },

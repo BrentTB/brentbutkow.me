@@ -18,7 +18,7 @@ export const projects: Project[] = [
     href: '/projects/recall-radar',
     funNote: "Reads food recall notices from over 5 countries every day, so you don't have to.",
     blurb:
-      'A live US, UK, EU, Canada and South Africa food-recall dashboard. Full-stack: a Python/FastAPI service ingests FDA, USDA, NCC, CFIA, FSA, and RASFF data daily, classifies each recall with an ML model, and serves it to this React + TypeScript frontend.',
+      'A live US, UK, EU, Canada and South Africa food-recall dashboard. Full-stack: a Python/FastAPI service ingests FDA, USDA, NCC, CFIA, FSA, and RASFF data daily, sorts each recall by cause, uses an ML model to predict a severity class where the regulator gives none, and serves it all to this React + TypeScript frontend.',
   },
   {
     name: 'Nimble Toolbox',

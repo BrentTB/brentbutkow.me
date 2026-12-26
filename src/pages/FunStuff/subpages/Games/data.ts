@@ -12,7 +12,7 @@ export const games: FunItem[] = [
     title: 'Null Space',
     label: 'Arcade',
     description:
-      'A space defense game where you control the fabric of space itself: launch meteors, create black holes, and warp reality to protect your ship',
+      'A space defence game where you control the fabric of space itself: launch meteors, create black holes, and warp reality to protect your ship',
     link: gamesSubRoutes.nullSpace,
     funNote: 'Not to be confused with "zero space", which is how much legroom I get on planes.',
   },

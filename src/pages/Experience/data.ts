@@ -20,17 +20,17 @@ export const experience: Experience[] = [
     companyLink: 'https://entelect.co.za/',
     period: 'Jan 2025 - Mar 2026',
     description: [
-      'Joined Entelect as a Software Engineer through their Graduate Program, starting out on AWS cloud infrastructure and DevOps before shifting into full-stack web development later on',
+      'Joined Entelect as a Software Engineer through their Graduate Programme, starting out on AWS cloud infrastructure and DevOps before shifting into full-stack web development later on',
     ],
     skills: ['AWS', 'Terraform', 'Jenkins', 'React', 'TypeScript', 'IaC'],
     funNote: 'Went from writing infrastructure to writing websites, so now I can break both.',
 
     experienceProjects: [
       {
-        company: 'Entelect Graduate Program / Bootcamp',
+        company: 'Entelect Graduate Programme / Bootcamp',
         period: 'Jan 2025 - Mar 2025',
         description: [
-          'An intensive 10-week program focused on full-stack development, software engineering principles, and industry best practices',
+          'An intensive 10-week programme focused on full-stack development, software engineering principles, and industry best practices',
           'Consulted with mock clients, designed databases, and developed client and admin websites for a mock e-commerce (comic book) platform',
         ],
         skills: [

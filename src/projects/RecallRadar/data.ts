@@ -19,7 +19,7 @@ export const recallRadarCopy = {
   intro:
     'A live view of US, Canadian, UK, EU & South African food-safety recalls. Each day this pulls the latest reports from the US (FDA, USDA FSIS), Canada (CFIA), the UK (FSA), the EU (RASFF), and South Africa (NCC), sorts them by likely cause, and tracks the trend over time.',
   introFun:
-    'What says "free time" like building a tracker of food recalls throughout the US, UK, EU, Canada and South Africa, and then sorting through each one to work out what actually went wrong. But if this helps even one person avoid getting sick, then the time spent is worth it.',
+    'What says "free time" like building a tracker of food recalls throughout the US, UK, EU, Canada and South Africa, and then sorting through each one to work out what actually went wrong? But if this helps even one person avoid getting sick, then the time spent is worth it.',
   methodology:
     "Sources: US openFDA + USDA FSIS, the Canadian Food Inspection Agency, UK Food Standards Agency alerts, the EU's Rapid Alert System for Food and Feed (RASFF), and South Africa's National Consumer Commission notices. Each recall's cause comes from matching its own wording against a curated gazetteer of regulated allergens and named pathogens.",
   about:
@@ -46,7 +46,7 @@ export const techStack: { area: string; items: string[] }[] = [
 export const methodologyPoints: string[] = [
   'Data comes from the US (FDA openFDA + USDA FSIS), Canada (Canadian Food Inspection Agency), the UK (Food Standards Agency), the EU (RASFF, the Rapid Alert System for Food and Feed, via the official DG SANTE API), and South Africa (National Consumer Commission, plus a few curated Woolworths/Shoprite/NRCS recalls the NCC feed misses), re-ingested daily via a GitHub Actions cron.',
   'Allergens, pathogens, and physical hazards are pulled from each reason text with a curated gazetteer — the FDA, CFIA, and UK regulated allergen lists, plus named pathogens. The hazard it finds also sets the cause, so the pathogen in "raw milk cheese recalled for E. coli" decides the category rather than the ingredient. Deterministic and fully explainable.',
-  'Severity is a transparent 0–100 composite (no model): the regulator\'s classification anchors it, lifted with diminishing returns by the named hazard (a lethal pathogen, a high-risk allergen), whether the notice reports harm actually occurred, and how widely the product was distributed. It rates the assessed hazard, not the realised outcome — recall notices carry no reliable death or illness counts — so "highest severity" ranks by danger, not by body count, and breaks ties toward larger outbreaks.',
+  'Severity is a transparent 0–100 composite (no model): the regulator\'s classification anchors it, lifted with diminishing returns by the named hazard (a lethal pathogen, a high-risk allergen), whether the notice reports harm actually occurred, and how widely the product was distributed. It rates the assessed hazard, not the realised outcome — recall notices carry no reliable death or illness counts — so "highest severity" ranks by danger, not by body count, and breaks ties towards larger outbreaks.',
   'Trend callouts come from a robust z-score (median + MAD) over the monthly counts — a flag means a month is unusual versus its own recent history, never a forecast. We surface the most significant from the last ~2 years, newest first. A statsmodels STL decomposition validates the detector offline against seasonality.',
   'The Outlook looks the other way: a short-horizon projection of overall monthly volume from a self-built multiplicative seasonal model (a 12-month seasonal index plus a linear trend, fit in log space so a seasonal swing scales with the level; pure numpy computed on read) with a ±band from recent forecast error — shown as the dashed bars on the chart. A statsmodels Holt-Winters backtest validates it offline. It is a projection, not a promise, and a short or sparse history shows no forecast at all.',
   'The dashboard flags when the last successful ingest is more than two days old.',
@@ -57,7 +57,7 @@ export const methodologyPoints: string[] = [
 export const methodologySimple: string[] = [
   'Every day we pull the latest food recalls from the US (FDA, USDA), Canada (CFIA), the UK (FSA), the EU (RASFF), and South Africa (NCC).',
   'Each recall is sorted automatically by its likely cause: an undeclared allergen, a pathogen, a foreign object, and so on.',
-  "We rate how serious each one looks — from low to severe, based on its regulatory class, the hazard named, whether harm was reported, and how far it spread. That's an estimate of risk, not a count of who was harmed. We also group recalls that look related or part of the same outbreak.",
+  "We rate how serious each one looks — from low to critical, based on its regulatory class, the hazard named, whether harm was reported, and how far it spread. That's an estimate of risk, not a count of who was harmed. We also group recalls that look related or part of the same outbreak.",
   'We chart the monthly trend, point out unusually busy months, and project the months ahead.',
   "It's all built from the public recall notices, and the page shows when the data was last refreshed.",
 ]
@@ -66,7 +66,7 @@ export const categoryLabels: Record<RecallCategory, string> = {
   [RecallCategory.allergen]: 'Undeclared allergen',
   [RecallCategory.pathogen]: 'Pathogen',
   [RecallCategory.foreignMaterial]: 'Foreign material',
-  [RecallCategory.mislabeling]: 'Mislabeling',
+  [RecallCategory.mislabeling]: 'Mislabelling',
   [RecallCategory.contaminant]: 'Contaminant',
   [RecallCategory.other]: 'Other',
 }

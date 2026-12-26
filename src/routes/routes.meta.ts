@@ -148,18 +148,18 @@ export const routesMeta: Record<string, RouteMeta> = {
     tabIcon: '~ns',
     title: 'Null Space — Brent Butkow',
     description:
-      'Null Space — a browser space-defense game where you bend space itself: launch meteors, open black holes, and warp reality to protect your ship.',
+      'Null Space — a browser space-defence game where you bend space itself: launch meteors, open black holes, and warp reality to protect your ship.',
     ogImage: '/og/null-space.png',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'VideoGame',
       name: 'Null Space',
       url: `${SITE_URL}${nullSpacePath}`,
-      genre: 'Space defense',
+      genre: 'Space defence',
       gamePlatform: 'Web browser',
       playMode: 'SinglePlayer',
       description:
-        'A browser space-defense game where you bend space itself: launch meteors, open black holes, and warp reality to protect your ship.',
+        'A browser space-defence game where you bend space itself: launch meteors, open black holes, and warp reality to protect your ship.',
       author: { '@type': 'Person', name: 'Brent Butkow', url: SITE_URL },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
@@ -235,7 +235,7 @@ export const routesMeta: Record<string, RouteMeta> = {
     tabIcon: '~ie',
     title: 'Image Encoder — Brent Butkow',
     description:
-      'Image Encoder — hide a secret message inside a picture by nudging its pixel colors, optionally lock it with a key, and reveal it again. Steganography that runs entirely in your browser.',
+      'Image Encoder — hide a secret message inside a picture by nudging its pixel colours, optionally lock it with a key, and reveal it again. Steganography that runs entirely in your browser.',
     ogImage: '/og/image-encoder.png',
   },
   [`${routePaths.funStuff}${funStuffSubRoutes.maliciousUx}`]: {

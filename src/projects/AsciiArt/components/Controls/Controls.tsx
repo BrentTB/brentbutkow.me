@@ -94,21 +94,21 @@ export function Controls({
         <span className={styles.sectionLabel}>Look</span>
         <div className={styles.sectionBody}>
           <div className={styles.group}>
-            <span className={styles.label}>Color</span>
+            <span className={styles.label}>Colour</span>
             <div className={styles.segmented}>
               <button
                 type="button"
                 aria-pressed={options.colorMode === ColorMode.grayscale}
                 onClick={() => onColorMode(ColorMode.grayscale)}
               >
-                Grayscale
+                Greyscale
               </button>
               <button
                 type="button"
                 aria-pressed={options.colorMode === ColorMode.color}
                 onClick={() => onColorMode(ColorMode.color)}
               >
-                Color
+                Colour
               </button>
             </div>
           </div>

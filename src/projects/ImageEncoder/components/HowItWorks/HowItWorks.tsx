@@ -9,7 +9,7 @@ export function HowItWorks() {
         <div className={styles.body}>
           <p>
             Every pixel is three numbers: how much red, green, and blue it holds, each from 0 to
-            255. Shift one of those numbers by one or two and the color barely changes, far too
+            255. Shift one of those numbers by one or two and the colour barely changes, far too
             little for your eye to notice. The whole trick is hiding a message, or a whole file, in
             those tiny shifts.
           </p>

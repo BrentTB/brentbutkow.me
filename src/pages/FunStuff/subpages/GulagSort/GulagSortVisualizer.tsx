@@ -91,7 +91,7 @@ export function GulagSortVisualizer() {
             <button
               onClick={reset}
               disabled={gulags.length === 0}
-              aria-label="Reset the visualization and clear the numbers"
+              aria-label="Reset the visualisation and clear the numbers"
             >
               Reset
             </button>
