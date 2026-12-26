@@ -14,6 +14,11 @@
   white-space: nowrap;
 }
 
+.edit {
+  @include bar-button(0 12px);
+  margin-right: 4px;
+}
+
 /* Dashed while empty: an outline says "something goes here" without pretending to be a material. */
 .slot {
   @include bar-button(0 14px);
@@ -36,6 +41,12 @@
     box-shadow: 0 0 0 1px var(--accent);
     color: var(--text);
   }
+}
+
+/* Every slot is up for changing: the accent edge says a press picks this one rather than drawing with it. */
+.slot.editable {
+  border-color: var(--accent);
+  color: var(--text);
 }
 
 /* Waiting for a material: the accent border says the next swatch pressed lands here. */
@@ -72,5 +83,24 @@
 
   .title {
     flex: 0 0 auto;
+  }
+}
+
+/* Upright, the five of them share a line too short for a material's name: the label and Edit take their own. */
+@media (max-width: 480px) {
+  .slots {
+    flex-wrap: wrap;
+  }
+
+  .title {
+    flex: 1 1 calc(100% - 80px);
+  }
+
+  .edit {
+    margin-right: 0;
+  }
+
+  .slot {
+    min-width: 5.5rem;
   }
 }

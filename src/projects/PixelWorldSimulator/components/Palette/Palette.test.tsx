@@ -162,6 +162,34 @@ describe('Palette', () => {
     expect(screen.queryByRole('button', { name: /Favourite 1, Gravel/ })).toBeNull()
   })
 
+  it('changes a filled slot through Edit, then goes back to drawing with it', () => {
+    const onSelect = renderPalette(MaterialId.sand)
+    fireEvent.click(screen.getByRole('button', { name: /Favourite 1, empty/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Gravel/ }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit favourites' }))
+    fireEvent.click(screen.getByRole('button', { name: /Favourite 1, Gravel/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Dirt/ }))
+
+    const slot = screen.getByRole('button', { name: 'Favourite 1, Dirt' })
+    expect(screen.getByRole('button', { name: 'Edit favourites' })).toBeTruthy()
+
+    onSelect.mockClear()
+    fireEvent.click(slot)
+    expect(onSelect).toHaveBeenCalledWith(MaterialId.dirt)
+  })
+
+  it('leaves the slots as they were when editing is cancelled', () => {
+    renderPalette(MaterialId.sand)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit favourites' }))
+    fireEvent.click(screen.getByRole('button', { name: /Favourite 1, empty/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel editing favourites' }))
+    fireEvent.click(screen.getByRole('button', { name: /Gravel/ }))
+
+    expect(screen.getByRole('button', { name: /Favourite 1, empty/ })).toBeTruthy()
+  })
+
   it('explains each material on its swatch', () => {
     render(<Palette selected={MaterialId.sand} onSelect={vi.fn()} />)
 
@@ -262,6 +290,21 @@ describe('Palette on a phone', () => {
     expect(
       screen.queryByRole('button', { name: `Favourite 1, ${MATERIALS[MaterialId.dirt].label}` })
     ).toBeNull()
+  })
+
+  it('opens the picker for a filled slot pressed while editing', () => {
+    asPhone()
+    renderPalette()
+    fireEvent.click(screen.getByRole('button', { name: /Favourite 1/ }))
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(MATERIALS[MaterialId.ash].label) })
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit favourites' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Favourite 1/ }))
+
+    expect(screen.getByRole('dialog')).toBeTruthy()
   })
 
   it('keeps the grid inline where there is room for it', () => {
