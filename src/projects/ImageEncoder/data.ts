@@ -20,17 +20,17 @@ export const baseOptions: BaseOption[] = [
   {
     value: Base.binary,
     label: 'Binary',
-    blurb: 'Holds the least, but the changes are nearly impossible to spot.',
+    blurb: '1 bit per channel. Holds the least, but the changes are nearly impossible to spot.',
   },
   {
     value: Base.ternary,
     label: 'Ternary',
-    blurb: 'Holds more, with slightly bigger changes.',
+    blurb: 'About 1.5 bits per channel. Holds more, with slightly bigger changes.',
   },
   {
     value: Base.quaternary,
     label: 'Quaternary',
-    blurb: 'Holds the most, but the changes are the easiest to spot.',
+    blurb: '2 bits per channel. Holds the most, but the changes are the easiest to spot.',
   },
 ]
 
