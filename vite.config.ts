@@ -16,6 +16,10 @@ export default defineConfig({
   define: {
     // The footer's prerendered copyright year; see src/components/footer/useCurrentYear.ts.
     'import.meta.env.VITE_BUILD_YEAR': JSON.stringify(String(new Date().getFullYear())),
+    // The end of the build month, as a month index; see src/pages/Timeline/useCurrentMonth.ts.
+    'import.meta.env.VITE_BUILD_MONTH': JSON.stringify(
+      String(new Date().getFullYear() * 12 + new Date().getMonth() + 1)
+    ),
   },
   test: {
     environment: 'jsdom',

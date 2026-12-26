@@ -23,7 +23,7 @@ type HeroAction = {
   external?: boolean
 }
 
-type ExperienceProject = {
+export type ExperienceProject = {
   company: string
   period: string
   description: string[]

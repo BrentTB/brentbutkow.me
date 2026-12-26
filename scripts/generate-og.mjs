@@ -37,6 +37,7 @@ const cards = [
   { variant: 'pixel-world-simulator', out: 'public/og/pixel-world-simulator.png' },
   { variant: 'experience', out: 'public/og/experience.png' },
   { variant: 'education', out: 'public/og/education.png' },
+  { variant: 'timeline', out: 'public/og/timeline.png' },
   { variant: 'achievements', out: 'public/og/achievements.png' },
   { variant: 'projects', out: 'public/og/projects.png' },
   { variant: 'fun-stuff', out: 'public/og/fun-stuff.png' },
