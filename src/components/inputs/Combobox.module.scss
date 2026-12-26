@@ -1,6 +1,8 @@
 .root {
   position: relative;
   display: inline-block;
+  // The width a caller asks for gives way to a narrower container, such as a dialog on a phone.
+  max-width: 100%;
 }
 
 .input {

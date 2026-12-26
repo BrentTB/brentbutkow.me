@@ -100,4 +100,21 @@ describe('useAnchoredPosition', () => {
     expect(result.current?.top).toBeGreaterThanOrEqual(0)
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 768 })
   })
+
+  it('shifts a menu wider than its anchor back onto the screen', () => {
+    const menuWidth = 208
+    const anchor = anchorAt({
+      top: 100,
+      bottom: 130,
+      left: window.innerWidth - 180,
+      width: 150,
+    })
+    const menu = menuOfHeight(0)
+    Object.defineProperty(menu.current, 'offsetWidth', { value: menuWidth })
+
+    const { result } = renderHook(() => useAnchoredPosition(anchor, menu, true))
+
+    expect(result.current!.left).toBeGreaterThanOrEqual(0)
+    expect(result.current!.left + menuWidth).toBeLessThanOrEqual(window.innerWidth)
+  })
 })

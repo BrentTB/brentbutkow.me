@@ -52,7 +52,11 @@ export function useAnchoredPosition(
         top: up
           ? Math.max(GAP, rect.top - Math.min(menuHeight, room - GAP) - GAP)
           : rect.bottom + GAP,
-        left: rect.left,
+        // Shifted left when a menu wider than its anchor would run off the side of the screen.
+        left: Math.max(
+          GAP,
+          Math.min(rect.left, window.innerWidth - (menuRef.current?.offsetWidth ?? 0) - GAP)
+        ),
         width: rect.width,
         maxHeight: Math.max(MIN_ROOM, room - GAP * 2),
       })
