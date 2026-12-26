@@ -104,7 +104,7 @@
   grid-column: 2;
   grid-row: 1 / span 2;
   width: 38px;
-  height: 22px;
+  height: 23px;
   margin-top: 1px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
@@ -113,18 +113,40 @@
     background 0.18s ease,
     border-color 0.18s ease;
 
-  // A cell of the world, pushed to the lit end when the setting is on.
+  // A diamond built from the world's cells, five across at 3px each so every step lands on a whole pixel.
+  // It rolls to the lit end when the setting is on.
   &::after {
     content: '';
     position: absolute;
     top: 3px;
     left: 3px;
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
     background: var(--muted);
-    border-radius: 3px;
+    clip-path: polygon(
+      40% 0,
+      60% 0,
+      60% 20%,
+      80% 20%,
+      80% 40%,
+      100% 40%,
+      100% 60%,
+      80% 60%,
+      80% 80%,
+      60% 80%,
+      60% 100%,
+      40% 100%,
+      40% 80%,
+      20% 80%,
+      20% 60%,
+      0 60%,
+      0 40%,
+      20% 40%,
+      20% 20%,
+      40% 20%
+    );
     transition:
-      transform 0.18s ease,
+      transform 0.24s ease,
       background 0.18s ease;
   }
 }
@@ -134,7 +156,7 @@
   background: rgba(var(--accent-rgb), 0.24);
 
   &::after {
-    transform: translateX(16px);
+    transform: translateX(15px) rotate(90deg);
     background: var(--accent);
   }
 }
