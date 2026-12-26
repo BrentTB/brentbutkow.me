@@ -13,6 +13,8 @@ Styling & polish. See [src/CLAUDE.md](../CLAUDE.md) for the Fun toggle (CSS hook
   filled button in a group), `quiet-pill` (small secondary actions), `segmented-pills` (single-select groups, lit by
   `aria-checked` or `aria-pressed`), `field-box` (inputs), `tool-bar` (the panel a page's controls sit in) and
   `control-label`. It also has `focus-ring`, the `compact-viewport`/`compact-landscape` breakpoints and the keyframes.
+- **Controls take `--border-control`** (hover: `--border-control-hover`), so their edges stay visible on the near-black
+  page. `--border` and `--border-strong` are for rules and panels.
 - **Control labels are sentence case in the body font.** No tracked uppercase mono labels, mono button text, or cards
   with a tinted fill and a coloured left edge. Mono is for paths, codes, dates in rails and things that really are code.
   Group with a hairline rule before reaching for a box. Exempt on purpose: Null Space's in-game HUD and the Malicious UX

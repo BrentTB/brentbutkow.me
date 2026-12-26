@@ -19,14 +19,14 @@
   @include bar-button(0 14px);
   min-width: 5.5rem;
   border-style: dashed;
-  border-color: var(--border-strong);
-  color: var(--muted);
+  border-color: var(--border-control);
+  color: var(--text-secondary);
 
   /* Filled: a solid edge, because now it is a material rather than a space for one. */
   &:has(.chip) {
     padding-left: 10px;
     border-style: solid;
-    border-color: var(--border);
+    border-color: var(--border-control);
     color: var(--text-secondary);
   }
 

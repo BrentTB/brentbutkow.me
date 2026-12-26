@@ -4,8 +4,11 @@
   --bg-elevated: #101218;
   --surface: rgba(255, 255, 255, 0.025);
   --surface-strong: rgba(255, 255, 255, 0.05);
-  --border: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --border: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  /* The edge of anything you can press or type into: strong enough to find on the near-black page. */
+  --border-control: rgba(255, 255, 255, 0.3);
+  --border-control-hover: rgba(255, 255, 255, 0.5);
   /* Translucent ink glass for panels over the Fun-mode glyph field (navbar, footer, etc.) — the
      glyphs blur through it, and it stays dark enough to keep text readable. */
   --fun-surface: rgba(11, 12, 15, 0.6);
@@ -25,8 +28,8 @@
 
   /* ── Text ────────────────────────────────────────────────── */
   --text: #f3efe7;
-  --text-secondary: #cdc9c0;
-  --muted: #8d8a82;
+  --text-secondary: #dedad1;
+  --muted: #a3a097;
 
   /* ── Elevation ───────────────────────────────────────────── */
   --shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.75);

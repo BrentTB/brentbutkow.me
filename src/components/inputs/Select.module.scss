@@ -13,7 +13,7 @@
   min-height: 36px;
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   padding: 6px 14px;
   font-family: var(--font-body);
@@ -24,7 +24,7 @@
 
 .trigger:hover:not(:disabled) {
   background: var(--surface-strong);
-  border-color: var(--border-strong);
+  border-color: var(--border-control-hover);
 }
 
 .trigger:disabled {
