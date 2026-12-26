@@ -1,11 +1,9 @@
+@use '../../../../styles/shared' as *;
+
 .demo {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: clamp(16px, 3vw, 22px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  gap: 20px;
 }
 
 .controls {
@@ -22,11 +20,7 @@
 }
 
 .controlLabel {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted);
+  @include control-label;
 }
 
 .message {
@@ -62,35 +56,8 @@
 }
 
 .randomizeCode {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-strong);
-  color: var(--text);
+  @include bar-button(0 13px);
   font-size: 1.05rem;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    border-color 150ms ease,
-    color 150ms ease,
-    transform 0.1s;
-
-  &:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(1px);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
 }
 
 // The ⟳ glyph renders low in its line box; nudge it up so it optically centers.
@@ -115,8 +82,7 @@
   margin: 0;
   padding: 0 0 0 18px;
   list-style: decimal;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.85rem;
   line-height: 1.5;
   color: var(--muted);
 
@@ -141,57 +107,11 @@
 }
 
 .randomizeButton {
-  padding: 9px 16px;
-  background: var(--surface-strong);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  cursor: pointer;
-  transition:
-    border-color 150ms ease,
-    color 150ms ease,
-    transform 0.1s;
-
-  &:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(1px);
-  }
+  @include bar-button;
 }
 
 .playButton {
-  padding: 9px 18px;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    background 150ms ease,
-    transform 0.1s;
-
-  &:hover:not(:disabled) {
-    background: var(--accent-strong);
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(1px);
-  }
-}
-
-.randomizeButton:disabled,
-.playButton:disabled {
-  opacity: 0.5;
-  cursor: default;
+  @include primary-pill;
 }
 
 .hint {
@@ -219,11 +139,7 @@
 }
 
 .pixelLabel {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--muted);
+  @include control-label;
 }
 
 .channels {

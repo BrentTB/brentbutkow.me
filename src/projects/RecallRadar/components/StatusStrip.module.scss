@@ -1,68 +1,49 @@
+@use '../../../styles/shared' as *;
+
+/* The headline of the dashboard: how many recalls, large, with the facts that qualify it alongside. */
 .strip {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 16px;
-  padding: 13px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(233, 184, 114, 0.05), transparent 60%);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--muted);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
 }
 
-.live {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--accent);
-  letter-spacing: 0.04em;
-}
-
-.blip {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(233, 184, 114, 0.6);
-  animation: blip-pulse 2.4s infinite;
-}
-
-@keyframes blip-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(233, 184, 114, 0.5);
-  }
-  70% {
-    box-shadow: 0 0 0 7px rgba(233, 184, 114, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(233, 184, 114, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blip {
-    animation: none;
-  }
+.lead {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
 }
 
 .count {
-  font-size: 1.15rem;
+  margin-right: 6px;
   color: var(--text);
+  font-size: clamp(2.2rem, 5vw, 3rem);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
-.item b {
-  color: var(--text-secondary);
-  font-weight: 600;
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin: 0;
 }
 
-.sep {
-  color: var(--border-strong);
+.fact {
+  dt {
+    @include control-label;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.98rem;
+  }
 }
 
-.stale {
+.stale dd {
   color: var(--accent);
 }

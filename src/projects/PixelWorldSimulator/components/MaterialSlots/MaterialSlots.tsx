@@ -1,7 +1,7 @@
 import { MaterialId } from '../../pixel-world.types'
 import { simCopy } from '../../data'
 import { MATERIALS } from '../../engine/materials'
-import { chipColour } from '../../engine/palette'
+import { materialTexture } from '../../engine/palette'
 import styles from './MaterialSlots.module.scss'
 
 type MaterialSlotsProps = {
@@ -58,7 +58,7 @@ export function MaterialSlots({ slots, waiting, selected, onUse, onAssign }: Mat
             {material !== null && (
               <span
                 className={styles.chip}
-                style={{ background: chipColour(material) }}
+                style={{ backgroundImage: materialTexture(material) }}
                 aria-hidden="true"
               />
             )}

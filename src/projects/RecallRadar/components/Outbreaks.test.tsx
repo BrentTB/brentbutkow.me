@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Outbreaks } from './Outbreaks'
+import { formatDate } from '../chart-format'
 import { EventSort } from '../recall.types'
 import type { EventOut } from '../recall.types'
 
@@ -37,10 +38,26 @@ describe('Outbreaks', () => {
       />
     )
     expect(screen.getByText('Listeria')).toBeTruthy()
-    expect(screen.getByText('7 recalls')).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Filter to the Listeria outbreak' }).textContent
+    ).toContain('7 recalls')
     expect(screen.queryByText('milk')).toBeNull() // non-outbreaks are hidden
     fireEvent.click(screen.getByRole('button', { name: 'Filter to the Listeria outbreak' }))
     expect(onSelect).toHaveBeenCalledWith('listeria-2026-03')
+  })
+
+  it('shows a one-day outbreak as a single date, not a range from it to itself', () => {
+    const day = '2026-03-01'
+    render(
+      <Outbreaks
+        events={[event({ firstDate: day, lastDate: day })]}
+        activeEvent=""
+        onSelect={vi.fn()}
+        sort={EventSort.recent}
+        onSortChange={vi.fn()}
+      />
+    )
+    expect(screen.getByText(formatDate(day))).toBeTruthy()
   })
 
   it('clears the filter when the active outbreak is clicked again', () => {
@@ -108,7 +125,7 @@ describe('Outbreaks', () => {
         onSortChange={vi.fn()}
       />
     )
-    expect(screen.getByText(/2 companies · 4 states/)).toBeTruthy()
+    expect(screen.getByText(/2 companies, 4 states/)).toBeTruthy()
   })
 
   it('singularizes a count of one for both company and state', () => {
@@ -121,7 +138,7 @@ describe('Outbreaks', () => {
         onSortChange={vi.fn()}
       />
     )
-    expect(screen.getByText(/1 company · 1 state/)).toBeTruthy()
+    expect(screen.getByText(/1 company, 1 state/)).toBeTruthy()
   })
 
   it('orders by the sort prop and reports a sort change on toggle', () => {

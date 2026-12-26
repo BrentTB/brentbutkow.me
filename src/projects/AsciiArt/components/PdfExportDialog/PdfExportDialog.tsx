@@ -107,7 +107,7 @@ export function PdfExportDialog({
                   key={option}
                   type="button"
                   disabled={disabled}
-                  className={activeFps === option ? styles.active : ''}
+                  aria-pressed={activeFps === option}
                   onClick={() => setFps(option)}
                   title={disabled ? 'Shorten the clip to use this rate' : undefined}
                 >

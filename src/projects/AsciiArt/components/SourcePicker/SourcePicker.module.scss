@@ -1,3 +1,5 @@
+@use '../../../../styles/shared' as *;
+
 .picker {
   display: flex;
   flex-direction: column;
@@ -8,37 +10,18 @@
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   justify-content: flex-start;
 }
 
 .button {
-  font-family: var(--font-body);
-  font-size: 0.95rem;
+  @include bar-button(0 18px);
+  min-height: 40px;
   color: var(--text);
-  background: var(--surface-strong);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  padding: 10px 18px;
-  cursor: pointer;
-  transition:
-    border-color 0.18s ease,
-    background 0.18s ease,
-    transform 0.18s ease;
-
-  &:hover {
-    border-color: var(--accent);
-    background: rgba(var(--accent-rgb), 0.12);
-  }
-
-  &:active {
-    transform: translateY(1px);
-  }
 }
 
 .reset {
-  color: var(--text-secondary);
-  background: transparent;
+  color: var(--muted);
 }
 
 .hiddenInput {

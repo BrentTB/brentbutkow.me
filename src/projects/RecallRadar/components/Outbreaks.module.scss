@@ -1,106 +1,99 @@
+@use '../../../styles/shared' as *;
+
 .root {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .controls {
   display: flex;
-  justify-content: flex-end;
 }
 
-// Positions the reveal under the grid — ShowMoreToggle owns the button's appearance.
+/* Positions the reveal under the list. ShowMoreToggle owns the button's appearance. */
 .moreToggle {
   align-self: flex-start;
-  margin-top: 2px;
 }
 
-// Compact cards — denser than a full card grid, with a red left-rail + faint warm tint + ⚠ so
-// outbreaks read as the alert area, but as their own visual block (not another row).
+/* A ruled ledger in two columns: the number of recalls leads each line, since it is what ranks them. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  list-style: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  column-gap: 36px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: 2.6rem 1fr auto;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  text-align: left;
-  padding: 11px 13px;
-  border: 1px solid var(--border);
-  border-left: 3px solid rgba(var(--danger-rgb), 0.55);
-  border-radius: var(--radius);
-  background: rgba(var(--danger-rgb), 0.05);
+  height: 100%;
+  padding: 12px 4px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
   color: var(--text);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
+  transition: background 160ms ease;
+
+  &:hover {
+    background: var(--surface-strong);
+  }
+
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
 }
 
-.card:hover {
-  border-color: var(--border-strong);
-}
-
-.card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-// Selected = amber (the app's active-filter colour), but keep the red left-rail as the outbreak mark.
 .active {
-  border-color: var(--accent);
-  border-left-color: var(--danger);
+  border-top-color: var(--accent);
   background: rgba(var(--accent-rgb), 0.1);
 }
 
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.title {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-}
-
-.warn {
-  flex: 0 0 auto;
+.count {
   color: var(--danger);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
 }
 
 .entity {
-  font-weight: 600;
-  white-space: nowrap;
   overflow: hidden;
+  font-weight: 600;
   text-overflow: ellipsis;
-}
-
-.count {
-  flex: 0 0 auto;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--danger);
   white-space: nowrap;
 }
 
-.meta {
-  font-size: 0.76rem;
-  color: var(--text-secondary);
+.meta,
+.span {
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 
 .span {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--muted);
+  text-align: right;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

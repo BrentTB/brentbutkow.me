@@ -1,3 +1,5 @@
+@use '../../styles/shared' as *;
+
 .status {
   margin: 32px 0;
   color: var(--muted);
@@ -6,10 +8,6 @@
 
 .detail {
   margin: 8px 0 40px;
-  padding: 24px 26px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 
 .metaRow {
@@ -18,8 +16,7 @@
   align-items: center;
   column-gap: 24px;
   row-gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--muted);
   // Clips the leading divider of each wrapped row (see below). The row's own content never
   // overflows, so hidden is safe here.
@@ -94,8 +91,7 @@
 }
 
 .entityChip {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   padding: 3px 10px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -112,11 +108,7 @@
 }
 
 .partOfLabel {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  @include control-label;
 }
 
 .linkChip {
@@ -155,11 +147,7 @@
 }
 
 .factTerm {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  @include control-label;
 }
 
 .factValue {

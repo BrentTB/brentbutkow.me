@@ -1,5 +1,7 @@
-// Sits over the world rather than beside it: the switches change how every cell is drawn, so the world
-// stays visible behind them while you flip one.
+@use '../../../../styles/shared' as *;
+
+// Down the side of the world rather than over it: the switches change how every cell is drawn, so the world
+// stays visible while you flip one.
 .backdrop {
   position: fixed;
   inset: 0;
@@ -7,105 +9,80 @@
   // Fullscreen API is unavailable — under it, the dialog opened behind the world.
   z-index: 70;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(4, 5, 8, 0.62);
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.4);
 }
 
-// Opaque, unlike the panels in the sidebar: those wash over a dark page, while this one sits over a lit
-// world and every material behind it showed through the text.
+// Opaque, unlike the panels in the sidebar: those wash over a dark page, while this one can sit over a lit
+// world.
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: min(26rem, 100%);
-  padding: 18px;
+  width: min(400px, 100%);
+  height: 100dvh;
+  padding: 18px 22px;
+  overflow-y: auto;
+  border-left: 1px solid var(--border-strong);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow);
+  animation: panel-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-// The same small upper-case the tool column and the slot row label themselves with.
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
 .title {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  margin: 0 0 14px;
+  font-size: 1.05rem;
 }
 
 // Grouped rather than one flat list: the second pair changes the world and the first only changes the picture
 // of it. A fieldset is the markup that says so to a screen reader as well as to the eye.
 .section {
   margin: 0;
-  padding: 0;
+  padding: 0 0 14px;
   border: 0;
+  border-top: 1px solid var(--border);
 }
 
-// A hairline running out from the label to the panel edge, so the group reads as one block without a box
-// around it. The rule is the grouping; the words only name it.
+// Floated, which takes the legend off the fieldset's border and into its content.
 .sectionTitle {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  @include control-label;
+  float: left;
   width: 100%;
-  margin-bottom: 5px;
-  padding: 0;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-
-  &::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border-strong);
-  }
+  padding: 16px 0 6px;
 }
 
 .rows {
+  clear: both;
   display: flex;
   flex-direction: column;
-  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-// Switch in the first column spanning both rows, name over hint in the second.
+// Name over hint in the first column, the switch at the row's end.
 .row {
   display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 11px;
+  grid-template-columns: 1fr auto;
+  column-gap: 18px;
   row-gap: 3px;
   align-items: start;
-  padding: 9px 10px;
-  border-radius: var(--radius);
+  padding: 10px 0;
   cursor: pointer;
-  transition: background 0.18s ease;
-
-  &:hover {
-    background: rgba(var(--accent-rgb), 0.08);
-  }
 }
 
-// Nothing here can be pressed, so nothing here should look pressable: no hover, no pointer, and the whole
+// Nothing here can be pressed, so nothing here should look pressable: no pointer, and the whole
 // row dimmed. The switch is dimmed further and its track hollowed out, so it reads as unwired rather than
 // merely off — off is a state you chose, and this is one you cannot.
 .rowLocked {
   cursor: not-allowed;
   opacity: 0.45;
-
-  &:hover {
-    background: none;
-  }
 
   .switch {
     border-style: dashed;
@@ -124,13 +101,14 @@
 
 .switch {
   position: relative;
+  grid-column: 2;
   grid-row: 1 / span 2;
-  width: 30px;
-  height: 17px;
+  width: 38px;
+  height: 22px;
   margin-top: 1px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 9px;
+  border-radius: 999px;
   transition:
     background 0.18s ease,
     border-color 0.18s ease;
@@ -139,10 +117,10 @@
   &::after {
     content: '';
     position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 11px;
-    height: 11px;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
     background: var(--muted);
     border-radius: 3px;
     transition:
@@ -153,10 +131,10 @@
 
 .check:checked + .switch {
   border-color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.2);
+  background: rgba(var(--accent-rgb), 0.24);
 
   &::after {
-    transform: translateX(13px);
+    transform: translateX(16px);
     background: var(--accent);
   }
 }
@@ -167,49 +145,54 @@
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  grid-row: 1;
+  font-size: 0.94rem;
   color: var(--text);
 }
 
 .hint {
-  font-size: 0.76rem;
-  line-height: 1.45;
+  grid-row: 2;
+  font-size: 0.82rem;
+  line-height: 1.5;
   color: var(--muted);
 }
 
+// At the foot of the panel, where a thumb is on a phone.
 .actions {
+  position: sticky;
+  bottom: 0;
   display: flex;
   justify-content: flex-end;
+  margin-top: auto;
 }
 
 .done {
-  padding: 8px 18px;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.04em;
-  color: var(--text);
-  background: rgba(var(--accent-rgb), 0.16);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background 0.18s ease;
+  @include primary-pill;
+}
 
-  &:hover {
-    background: rgba(var(--accent-rgb), 0.26);
+@include compact-viewport {
+  .backdrop {
+    align-items: flex-end;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  .panel {
+    width: 100%;
+    height: auto;
+    max-height: 86dvh;
+    border-left: 0;
+    border-top: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
   .switch,
-  .switch::after,
-  .row,
-  .done {
+  .switch::after {
     transition: none;
   }
 }

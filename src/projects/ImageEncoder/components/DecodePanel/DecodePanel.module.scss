@@ -8,9 +8,11 @@
 }
 
 .locked {
-  @include card-base;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  padding: 20px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
 }
 
 .lockedTitle {
@@ -36,33 +38,16 @@
 }
 
 .primary {
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--on-accent);
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: 11px 22px;
-  cursor: pointer;
-  transition:
-    background 0.18s ease,
-    opacity 0.18s ease;
-
-  &:hover:not(:disabled) {
-    background: var(--accent-strong);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
+  @include primary-pill;
+  min-height: 42px;
 }
 
 .reveal {
-  @include card-base;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
-  padding: 20px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
 }
 
 .revealHead {
@@ -85,34 +70,16 @@
 }
 
 .badge {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   color: var(--accent);
   background: rgba(var(--accent-rgb), 0.1);
   border: 1px solid rgba(var(--accent-rgb), 0.3);
-  border-radius: 6px;
-  padding: 3px 9px;
+  border-radius: 999px;
+  padding: 3px 10px;
 }
 
 .copyBtn {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
-  background: var(--surface-strong);
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  padding: 4px 12px;
-  cursor: pointer;
-  transition:
-    color 0.18s ease,
-    border-color 0.18s ease;
-
-  &:hover {
-    color: var(--text);
-    border-color: var(--accent);
-  }
+  @include quiet-pill(0.8rem);
 }
 
 .message {
@@ -168,7 +135,6 @@
 }
 
 .fileSize {
-  font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--muted);
 }

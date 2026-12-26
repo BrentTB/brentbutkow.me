@@ -62,7 +62,7 @@ export function SimControls({
 
         <button
           type="button"
-          className={styles.button}
+          className={styles.step}
           onClick={onStep}
           disabled={!isPaused}
           aria-label="Step one frame"
@@ -75,7 +75,6 @@ export function SimControls({
             <button
               key={label}
               type="button"
-              className={styles.speed}
               aria-pressed={speed === rate}
               onClick={() => onSpeed(rate)}
             >
@@ -89,7 +88,6 @@ export function SimControls({
         value={PRESET_PROMPT}
         options={presetOptions}
         ariaLabel="Load a preset"
-        triggerClassName={styles.presetTrigger}
         onChange={(value) => {
           const chosen = PRESETS.find(({ preset }) => preset === value)
           if (chosen) onLoad(chosen.preset)

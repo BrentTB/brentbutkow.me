@@ -71,7 +71,7 @@ Pages are de-carded — hairline rows, not boxes. Two atoms cover most cases.
 Atomic colors, fonts, spacing live in CSS custom properties — never hard-code.
 
 - Tokens: [src/index.scss](src/index.scss) `:root` (deep-ink palette + warm-gold `--accent`)
-- Mixins + Fun-mode keyframes: [src/styles/\_shared.scss](src/styles/_shared.scss) (`card-base`, `float`)
+- Mixins for buttons, pills, fields and toolbars: [src/styles/\_shared.scss](src/styles/_shared.scss)
 - Use via `@use '../../styles/shared' as *;`
 
 ## Null Space (canvas game inside the portfolio)

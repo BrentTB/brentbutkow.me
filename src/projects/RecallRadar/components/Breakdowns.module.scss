@@ -1,14 +1,15 @@
+@use '../../../styles/shared' as *;
+
 .grid {
   display: grid;
   // Narrower min column + a wider column gap than row gap: more leaderboards fit per row, and the
   // borderless lists get horizontal breathing room to separate without card outlines. The 160px min
   // keeps two columns side by side on phones rather than collapsing to one tall stack.
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 20px 28px;
+  gap: 32px 28px;
 }
 
-// Each leaderboard is a borderless group — a hairline-ruled title over its rows — so the whole set
-// reads as one clean column of lists rather than a wall of boxes.
+// Each leaderboard is a title over its rows, with no box around it.
 .card {
   display: flex;
   flex-direction: column;
@@ -17,13 +18,9 @@
 
 .title {
   margin: 0;
-  padding-bottom: 5px;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
+  padding-bottom: 8px;
+  font-size: 0.94rem;
+  letter-spacing: 0;
 }
 
 .rows {
@@ -32,7 +29,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 3px;
 }
 
 // The theme list is long, so break it into columns to halve its height. Multi-column (not grid) so
@@ -56,7 +53,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 3px 8px;
+  padding: 4px 8px;
   background: transparent;
   border: none;
   border-radius: 4px;
@@ -101,15 +98,15 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
 }
 
 .rowCount {
   position: relative;
   z-index: 1;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .empty {

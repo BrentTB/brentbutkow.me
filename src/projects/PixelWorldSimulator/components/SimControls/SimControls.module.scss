@@ -1,182 +1,87 @@
 @use '../../../../styles/shared' as *;
 
 .controls {
+  @include tool-bar;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  padding: 10px 12px;
 }
 
 .button {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
-  color: var(--text);
-  background: var(--surface-strong);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  padding: 8px 16px;
-  cursor: pointer;
-  transition:
-    border-color 0.18s ease,
-    background 0.18s ease;
-
-  &:hover:not(:disabled) {
-    border-color: var(--accent);
-    background: rgba(var(--accent-rgb), 0.12);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    color: var(--muted);
-    background: var(--surface);
-    border-color: var(--border);
-    cursor: not-allowed;
-  }
-
-  // A held mode, not a press: the accent border reads the same way an active palette swatch does.
-  &[aria-pressed='true'] {
-    color: var(--text);
-    border-color: var(--accent);
-    background: rgba(var(--accent-rgb), 0.16);
-  }
+  @include bar-button;
 }
 
-// Match the shared dropdown to the mono control row it sits in, rather than the site's body font.
-.presetTrigger {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
-}
-
-// Play, step and speed read as one instrument: a single hairline shell, dividers between the parts.
+/* Play, step and speed: how time runs, kept together at the head of the bar. */
 .transport {
   display: flex;
-  align-items: stretch;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--surface-strong);
-  overflow: hidden;
-
-  .button,
-  .play {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-  }
-
-  > * + * {
-    border-left: 1px solid var(--border);
-  }
-}
-
-// The primary control on the page, so it gets the accent fill rather than another outlined button.
-.play {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  padding: 8px 14px;
-  color: var(--on-accent);
-  background: var(--accent);
-  border: 0;
-  cursor: pointer;
-  transition: background 0.18s ease;
-
-  &:hover {
-    background: var(--accent-strong);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+  gap: 6px;
+  margin-right: 6px;
 }
 
-.transport .play {
-  color: var(--on-accent);
-  background: var(--accent);
+/* The page's main control, so it is the one filled button in the bar. */
+.play {
+  @include primary-pill(0);
+  width: 40px;
+  min-height: 40px;
+}
 
-  &:hover {
-    background: var(--accent-strong);
-  }
+.step {
+  @include bar-button(0);
+  width: 36px;
 }
 
 .speeds {
-  display: flex;
-  align-items: stretch;
+  @include segmented-pills(0.82rem, 4px 11px);
 
-  > * + * {
-    border-left: 1px solid var(--border);
-  }
-}
-
-.speed {
-  padding: 8px 12px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--muted);
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  transition:
-    color 0.18s ease,
-    background 0.18s ease;
-
-  &:hover {
-    color: var(--text);
-    background: rgba(var(--accent-rgb), 0.1);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  &[aria-pressed='true'] {
-    color: var(--text);
-    background: rgba(var(--accent-rgb), 0.18);
+  button {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 .slider {
+  @include control-label;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
 
   input[type='range'] {
     accent-color: var(--accent);
-    min-width: 120px;
+    width: 120px;
   }
 }
 
 .readout {
-  min-width: 66px;
-  text-transform: none;
-  letter-spacing: 0.02em;
+  min-width: 4rem;
   color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
-// Kept at arm's length from everything else, so reaching for a speed or the brush cannot wipe the world.
-// Pushed to the end of whatever row it lands on: when the controls wrap, it should still be the far corner
-// rather than the first thing under the transport.
+/* Kept at arm's length from everything else, so reaching for a speed or the brush cannot wipe the world.
+   When the controls wrap, it stays the far corner rather than the first thing under the transport. */
 .clear {
   margin-left: auto;
+
+  &:hover:not(:disabled) {
+    color: var(--danger);
+    border-color: rgba(var(--danger-rgb), 0.5);
+  }
 }
 
 @include compact-viewport {
-  // The slider takes its own line last, which puts Clear back on the row with the preset menu instead of
-  // stranded under the brush width.
+  .speeds {
+    flex-wrap: nowrap;
+
+    button {
+      padding-inline: 8px;
+    }
+  }
+
+  /* The slider takes its own line last, which puts Clear back on the row with the preset menu instead of
+     stranded under the brush width. */
   .slider {
     order: 2;
     margin-left: 0;
@@ -184,29 +89,25 @@
 
     input[type='range'] {
       flex: 1;
-      // A range input will not shrink past the width the browser gives it by default, so in a narrow column
-      // the row came out two pixels wider than the column and left it scrollable sideways by exactly that.
+      /* A range input will not shrink past the width the browser gives it by default, so in a narrow column
+         the row came out two pixels wider than the column and left it scrollable sideways by exactly that. */
       min-width: 0;
     }
   }
 }
 
-// The share control carries its own outcome: a visitor who presses it and looks straight back at the world
-// should still know whether it worked, without reading the line underneath.
+/* The share control carries its own outcome: a visitor who presses it and looks straight back at the world
+   should still know whether it worked, without reading the line underneath. */
 .share {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-
   &[data-outcome='copied'] {
     color: var(--success);
     border-color: var(--success);
     background: rgba(var(--success-rgb), 0.14);
   }
 
-  // The link is good, it just is not on the clipboard (inBar), or the world came from a link the visitor
-  // opened rather than one they copied (loaded): informational, so accent rather than success or danger.
-  // Only inBar carries a glyph; loaded stays a bare accent so it never claims a copy that did not happen.
+  /* The link is good, it just is not on the clipboard (inBar), or the world came from a link the visitor
+     opened rather than one they copied (loaded): informational, so accent rather than success or danger.
+     Only inBar carries a glyph; loaded stays a bare accent so it never claims a copy that did not happen. */
   &[data-outcome='inBar'],
   &[data-outcome='loaded'] {
     color: var(--accent);
@@ -220,34 +121,38 @@
     background: rgba(var(--danger-rgb), 0.14);
   }
 
-  // Hover must not paint over the answer the button is currently giving.
+  /* Hover must not paint over the answer the button is currently giving. */
   &:hover:not([data-outcome='idle']) {
     border-color: currentColor;
   }
 }
 
-// A tick, a cross or a warning beside the label, so the state does not rest on colour alone.
+/* A tick, a cross or a warning beside the label, so the state does not rest on colour alone. */
 .mark {
   font-size: 0.78rem;
   line-height: 1;
+
+  &:empty {
+    display: none;
+  }
 }
 
-// Play, step and five speeds come to 348px. Upright on a phone that fits; sideways the column holding them is
-// 248px and the last two speeds were simply off the end of it. Only there do they drop to their own line
-// inside the same shell, still reading as one instrument, sharing the width between them.
+/* Sideways on a phone the column is 248px, too narrow for one line, so the speeds take their own and share
+   its width. */
 @include compact-landscape {
   .transport {
     flex-wrap: wrap;
+    width: 100%;
+    margin-right: 0;
   }
 
   .speeds {
     flex: 1 0 100%;
-    border-top: 1px solid var(--border);
-  }
+    flex-wrap: nowrap;
 
-  .speed {
-    flex: 1;
-    padding-inline: 6px;
-    text-align: center;
+    button {
+      flex: 1;
+      padding-inline: 4px;
+    }
   }
 }

@@ -4,9 +4,9 @@
 .stepper {
   display: inline-flex;
   align-items: stretch;
-  background: var(--surface-strong);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 999px;
 }
 
 .arrow {
@@ -26,11 +26,11 @@
 }
 
 .arrow:first-child {
-  border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px);
+  border-radius: 999px 0 0 999px;
 }
 
 .arrow:last-child {
-  border-radius: 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0;
+  border-radius: 0 999px 999px 0;
 }
 
 .arrow:hover:not(:disabled) {
@@ -52,8 +52,9 @@
 // radius (the pill provides those) and add side dividers. Scoped under .stepper so it beats the
 // component's own .trigger rule regardless of stylesheet order.
 .stepper .yearTrigger {
-  min-width: 140px;
+  min-width: 96px;
   height: 100%;
+  min-height: 34px;
   justify-content: center;
   gap: 5px;
   padding: 6px 10px;
@@ -62,7 +63,6 @@
   border-right: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
-  font-family: var(--font-mono);
   font-size: 0.9rem;
 }
 

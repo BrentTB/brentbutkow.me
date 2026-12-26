@@ -1,9 +1,7 @@
+@use '../../../styles/shared' as *;
+
 .overview {
   margin: 24px 0 8px;
-  padding: 24px 26px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 
 .about {
@@ -22,11 +20,7 @@
 
 .area {
   margin: 0 0 14px;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--accent);
+  font-size: 1.15rem;
 }
 
 .points {
@@ -52,9 +46,7 @@
 .technicalToggle {
   cursor: pointer;
   width: fit-content;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -75,9 +67,7 @@
 
 .subArea {
   margin: 0 0 10px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 

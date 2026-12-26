@@ -227,7 +227,10 @@ describe('RecallRadar page', () => {
     expect(screen.getAllByText('listeria · deli · meat').length).toBeGreaterThan(0)
     // outbreaks section renders its card
     expect(screen.getAllByText('Outbreaks').length).toBeGreaterThan(0) // nav rail + section heading
-    expect(screen.getByText('5 recalls')).toBeTruthy() // the outbreak card
+    // The outbreak row, whose count and unit are separate elements.
+    expect(screen.getByRole('button', { name: /Filter to the .* outbreak/ }).textContent).toContain(
+      '5 recalls'
+    )
 
     // Recalls tab — the recall feed, its drill-down detail, and the per-recall outbreak badge.
     fireEvent.click(screen.getByRole('tab', { name: /^Recalls/ }))
@@ -267,7 +270,7 @@ describe('RecallRadar page', () => {
     expect(screen.queryByRole('group', { name: 'US food recalls by state' })).toBeNull()
 
     // The status strip resolves the top affected-country code to a name (IE → Ireland), not a code.
-    expect(screen.getByText(/most in/).textContent).toContain('Ireland')
+    expect(screen.getByText('Most recalls').nextElementSibling?.textContent).toBe('Ireland')
 
     // Tiles label with display names + counts from the affectedCountry facet; a click filters.
     fireEvent.click(screen.getByRole('button', { name: 'Ireland: 5 recalls' }))

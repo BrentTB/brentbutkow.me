@@ -60,13 +60,13 @@ export function GulagSortVisualizer() {
     <div className={styles.visualizer}>
       <div className={styles.controls}>
         <div className={styles.inputGroup}>
-          <label htmlFor="numbers-input">Enter numbers (comma-separated):</label>
+          <label htmlFor="numbers-input">Numbers, separated by commas</label>
           <input
             id="numbers-input"
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={`e.g.: ${PLACEHOLDER_NUMBERS}`}
+            placeholder={PLACEHOLDER_NUMBERS}
             disabled={isAnimating}
           />
         </div>
@@ -96,25 +96,25 @@ export function GulagSortVisualizer() {
               Reset
             </button>
           </div>
-          <div className={`${styles.buttonGroup} ${styles.buttonGroupRight}`}>
+          <div className={styles.buttonGroupRight} role="group" aria-label="Speed">
             <button
               onClick={setSpeedSlow}
               disabled={isAnimating}
-              className={animationSpeedMultiplier === ANIMATION_SPEED.SLOW ? styles.active : ''}
+              aria-pressed={animationSpeedMultiplier === ANIMATION_SPEED.SLOW}
             >
               Slow
             </button>
             <button
               onClick={setSpeedMedium}
               disabled={isAnimating}
-              className={animationSpeedMultiplier === ANIMATION_SPEED.MEDIUM ? styles.active : ''}
+              aria-pressed={animationSpeedMultiplier === ANIMATION_SPEED.MEDIUM}
             >
               Medium
             </button>
             <button
               onClick={setSpeedFast}
               disabled={isAnimating}
-              className={animationSpeedMultiplier === ANIMATION_SPEED.FAST ? styles.active : ''}
+              aria-pressed={animationSpeedMultiplier === ANIMATION_SPEED.FAST}
             >
               Fast
             </button>
@@ -132,7 +132,7 @@ export function GulagSortVisualizer() {
               {gulags.map((gulag, gulagIdx) => (
                 <div key={gulagIdx} className={styles.gulagRow}>
                   <div className={styles.gulagLabel}>
-                    {gulagIdx === 0 ? 'Main List' : `Gulag ${gulagIdx}`}
+                    {gulagIdx === 0 ? 'Main list' : `Gulag ${gulagIdx}`}
                   </div>
                   <div className={styles.blocksContainer}>
                     {gulag.map((block) => {

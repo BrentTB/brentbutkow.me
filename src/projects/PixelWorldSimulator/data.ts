@@ -296,6 +296,8 @@ export const simCopy = {
     [Tool.heat]: 'Hold to warm things up. Ice melts, wood catches fire.',
     [Tool.chill]: 'Hold to cool things down. Water freezes, lava sets.',
   },
+  fullscreen: 'Full screen',
+  exitFullscreen: 'Exit full screen',
   tools: {
     /** On the group of force buttons. */
     label: 'Tool',

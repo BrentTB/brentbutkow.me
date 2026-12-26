@@ -1,11 +1,11 @@
+@use '../../../../styles/shared' as *;
+
 .visualizer {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: clamp(16px, 3vw, 24px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
 }
 
 .controls {
@@ -20,38 +20,12 @@
   gap: 8px;
 
   label {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
-    color: var(--muted);
+    @include control-label;
   }
 
   input {
-    padding: 10px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-size: 0.9rem;
+    @include field-box;
     font-family: var(--font-mono);
-    background-color: var(--bg-elevated);
-    color: var(--text);
-    transition:
-      border-color 150ms ease,
-      box-shadow 150ms ease;
-
-    &::placeholder {
-      color: var(--muted);
-    }
-
-    &:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
-    }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
   }
 }
 
@@ -69,56 +43,16 @@
   flex-wrap: wrap;
 
   button {
-    padding: 9px 16px;
-    background: var(--surface-strong);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    cursor: pointer;
-    transition:
-      border-color 150ms ease,
-      color 150ms ease,
-      background 150ms ease,
-      transform 0.1s;
-
-    &:hover:not(:disabled) {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    &:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    // Active speed selection.
-    &.active {
-      background: rgba(var(--accent-rgb), 0.15);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    @include bar-button(0 16px);
   }
 
-  // Primary action.
   button.startButton {
-    background: var(--accent);
-    color: var(--on-accent);
-    border-color: transparent;
-
-    &:hover:not(:disabled) {
-      background: var(--accent-strong);
-      color: var(--on-accent);
-    }
+    @include primary-pill(0 22px);
   }
 }
 
 .buttonGroupRight {
+  @include segmented-pills;
   margin-left: auto;
 }
 
@@ -129,12 +63,14 @@
     align-items: stretch;
   }
 
-  .buttonGroup {
+  .buttonGroup,
+  .buttonGroupRight {
     width: 100%;
     flex-wrap: nowrap;
   }
 
-  .buttonGroup button {
+  .buttonGroup button,
+  .buttonGroupRight button {
     flex: 1;
   }
 
@@ -151,7 +87,6 @@
 
 .placeholder {
   color: var(--muted);
-  font-family: var(--font-mono);
   font-size: 0.9rem;
   text-align: center;
   padding: 24px 0;
@@ -186,11 +121,7 @@
 }
 
 .gulagLabel {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted);
+  @include control-label;
 }
 
 .blocksContainer {
@@ -235,9 +166,7 @@
   animation: none;
 }
 
-// Fun mode: the input and gulag containers use the dark ink surface, which reads
-// as stark near-black boxes over the light-blue water — swap to the glass panel.
-:global(html.fun-mode) .inputGroup input,
+// Fun mode: the gulag rows turn to glass, so the glyph field shows through.
 :global(html.fun-mode) .blocksContainer {
   background: var(--fun-surface);
 }

@@ -50,7 +50,7 @@ export function VideoControls({ playback, onTogglePlay, onSeek, onRate }: VideoC
           <button
             type="button"
             key={speed}
-            className={speed === rate ? styles.activeSpeed : ''}
+            aria-pressed={speed === rate}
             onClick={() => onRate(speed)}
           >
             {speed}×

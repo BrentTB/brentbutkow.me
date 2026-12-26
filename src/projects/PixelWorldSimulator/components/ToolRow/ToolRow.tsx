@@ -1,6 +1,7 @@
 import { useMediaQuery } from '../../../../components/utils/useMediaQuery'
 import { Tool } from '../../pixel-world.types'
 import { PALETTE_SHEET_QUERY, simCopy } from '../../data'
+import { GearIcon } from '../../../../components/gameStage/GearIcon'
 import { ToolButtons } from './ToolButtons'
 import styles from './ToolRow.module.scss'
 
@@ -37,10 +38,13 @@ export function ToolRow({
           <button
             type="button"
             className={styles.expand}
-            aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
+            aria-label={isFullscreen ? simCopy.exitFullscreen : simCopy.fullscreen}
             onClick={onToggleFullscreen}
           >
             {isFullscreen ? <CollapseIcon /> : <ExpandIcon />}
+            <span className={styles.expandLabel} aria-hidden="true">
+              {isFullscreen ? simCopy.exitFullscreen : simCopy.fullscreen}
+            </span>
           </button>
         )}
 
@@ -58,25 +62,6 @@ export function ToolRow({
 
       {!besidePalette && <ToolButtons selected={selected} onSelect={onSelect} />}
     </div>
-  )
-}
-
-/**
- * A rim with six stubby teeth. Teeth any longer or thinner and it reads as a sun at this size, which is
- * the wrong idea entirely.
- */
-function GearIcon() {
-  return (
-    <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false">
-      <path
-        d="M11 7h2M1 7h2M9 10.46l1 1.74M4 1.8l1 1.74M5 10.46l-1 1.74M10 1.8l-1 1.74"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-      />
-      <circle cx="7" cy="7" r="4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="7" cy="7" r="1.3" fill="currentColor" />
-    </svg>
   )
 }
 

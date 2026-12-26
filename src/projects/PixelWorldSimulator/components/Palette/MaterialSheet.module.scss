@@ -1,3 +1,5 @@
+@use '../../../../styles/shared' as *;
+
 // Anchored to the bottom, where a thumb already is, rather than centred like the settings dialog: this is a
 // sheet you reach into and leave, not a panel you read.
 .backdrop {
@@ -34,28 +36,11 @@
 
 .title {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: 1.05rem;
 }
 
 .close {
-  padding: 7px 14px;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--text);
-  background: var(--surface-strong);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+  @include bar-button;
 }
 
 // The swatch grid scrolls, the header above it does not: a long group must not push the way out off screen.

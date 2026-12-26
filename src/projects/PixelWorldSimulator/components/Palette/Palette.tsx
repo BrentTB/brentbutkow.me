@@ -3,7 +3,7 @@ import { useMediaQuery } from '../../../../components/utils/useMediaQuery'
 import { MaterialId } from '../../pixel-world.types'
 import { PALETTE_SHEET_QUERY, simCopy } from '../../data'
 import { MATERIALS } from '../../engine/materials'
-import { chipColour } from '../../engine/palette'
+import { materialTexture } from '../../engine/palette'
 import { useFavouriteSlots } from '../../useFavouriteSlots'
 import { MaterialSlots } from '../MaterialSlots/MaterialSlots'
 import { MaterialPicker } from './MaterialPicker'
@@ -59,7 +59,7 @@ export function Palette({ selected, onSelect, materialActive = true, beside }: P
           >
             <span
               className={styles.chip}
-              style={{ background: chipColour(selected) }}
+              style={{ backgroundImage: materialTexture(selected) }}
               aria-hidden="true"
             />
             <span className={styles.currentLabel}>{MATERIALS[selected].label}</span>

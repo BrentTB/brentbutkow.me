@@ -2,7 +2,15 @@ import { describe, it, expect } from 'vitest'
 import { MaterialId, SimSettings } from '../pixel-world.types'
 import { AMBIENT_TEMPERATURE, DEFAULT_SETTINGS } from '../data'
 import { MATERIALS } from './materials'
-import { chipColour, isEmissive, materialCss, writeCellRgb, writeHeatTint } from './palette'
+import {
+  TEXTURE_COLUMNS,
+  TEXTURE_ROWS,
+  isEmissive,
+  materialCss,
+  materialTexture,
+  writeCellRgb,
+  writeHeatTint,
+} from './palette'
 
 describe('writeCellRgb', () => {
   it('writes an opaque colour within jitter range of the material', () => {
@@ -97,11 +105,22 @@ describe('materialCss', () => {
   })
 })
 
-describe('chipColour', () => {
-  it('gives a material its swatch colour, and Erase none', () => {
-    expect(chipColour(MaterialId.sand)).toBe(materialCss(MaterialId.sand))
-    // Erase carries no colour of its own, so a slot or swatch holding it shows an empty chip.
-    expect(chipColour(MaterialId.empty)).toBeUndefined()
+describe('materialTexture', () => {
+  it('holds the same cells the world draws, blue first as a bitmap stores them', () => {
+    const image = materialTexture(MaterialId.sand)?.match(/base64,([^"]+)/)?.[1] ?? ''
+    const bytes = Uint8Array.from(atob(image), (char) => char.charCodeAt(0))
+    const header = new DataView(bytes.buffer)
+    expect(header.getInt32(18, true)).toBe(TEXTURE_COLUMNS)
+    expect(header.getInt32(22, true)).toBe(TEXTURE_ROWS)
+
+    const cell = new Uint8ClampedArray(4)
+    writeCellRgb(cell, 0, MaterialId.sand, 0, 1, 0)
+    const second = header.getUint32(10, true) + 3
+    expect([...bytes.slice(second, second + 3)]).toEqual([cell[2], cell[1], cell[0]])
+  })
+
+  it('gives Erase none, since it draws nothing', () => {
+    expect(materialTexture(MaterialId.empty)).toBeUndefined()
   })
 })
 

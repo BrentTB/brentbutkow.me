@@ -1,19 +1,15 @@
-// Indented with a left rail so the neighbours read as nested under the recall you expanded, not as
-// more top-level rows in the list.
+@use '../../../styles/shared' as *;
+
+// Indented to the title's text, so the neighbours read as nested under the recall you expanded.
 .root {
-  margin: 14px 0 0 6px;
-  padding: 14px 0 0 16px;
-  border-top: 1px dashed var(--border);
-  border-left: 2px solid var(--border);
+  margin: 14px 0 0;
+  padding: 14px 0 0 19px;
+  border-top: 1px solid var(--border);
 }
 
 .heading {
+  @include control-label;
   margin: 0 0 8px;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
 }
 
 .list {
@@ -65,8 +61,7 @@ a.product:hover {
 
 .sim {
   flex: 0 0 auto;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--accent);
 }
 
@@ -77,23 +72,20 @@ a.product:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
 .date {
   flex: 0 0 auto;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
 .status {
   margin: 14px 0 0;
   padding-top: 14px;
-  border-top: 1px dashed var(--border);
+  border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.82rem;
 }

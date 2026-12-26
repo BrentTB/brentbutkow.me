@@ -28,7 +28,14 @@ const SORT_OPTIONS: { value: EventSort; label: string }[] = [
   { value: EventSort.biggest, label: 'Biggest' },
 ]
 
-// The high-signal clusters (pathogen-driven, multi-recall) as clickable cards. Clicking one filters
+// An outbreak reported on a single day shows that day once, not as a range from it to itself.
+function dateSpan({ firstDate, lastDate }: EventOut): string | null {
+  if (!firstDate || !lastDate) return null
+  if (firstDate === lastDate) return formatDate(firstDate)
+  return `${formatDate(firstDate)} – ${formatDate(lastDate)}`
+}
+
+// The high-signal clusters (pathogen-driven, multi-recall) as clickable rows. Clicking one filters
 // the recall list + trend to that incident's recalls (its stable slug rides the URL).
 export function Outbreaks({ events, activeEvent, onSelect, sort, onSortChange }: OutbreaksProps) {
   const isMobile = useMediaQuery('(max-width: 600px)')
@@ -59,10 +66,7 @@ export function Outbreaks({ events, activeEvent, onSelect, sort, onSortChange }:
       <ul className={styles.grid}>
         {shown.map((event) => {
           const active = event.slug === activeEvent
-          const span =
-            event.firstDate && event.lastDate
-              ? `${formatDate(event.firstDate)} – ${formatDate(event.lastDate)}`
-              : null
+          const span = dateSpan(event)
           // Canada carries no company or geography data, so omit a zero count rather than show "0".
           const metaParts: string[] = []
           if (event.companyCount > 0)
@@ -78,20 +82,18 @@ export function Outbreaks({ events, activeEvent, onSelect, sort, onSortChange }:
                 title="Filter to this outbreak"
                 onClick={() => onSelect(active ? '' : event.slug)}
               >
-                <span className={styles.head}>
-                  <span className={styles.title}>
-                    <span className={styles.warn} aria-hidden="true">
-                      ⚠
-                    </span>
-                    <span className={styles.entity}>{event.dominantEntity ?? 'Outbreak'}</span>
-                  </span>
-                  <span className={styles.count}>
-                    {pluralize(event.recallCount, 'recall', 'recalls')}
+                <span className={styles.count}>
+                  {event.recallCount}
+                  <span className={styles.visuallyHidden}>
+                    {event.recallCount === 1 ? ' recall' : ' recalls'}
                   </span>
                 </span>
-                {metaParts.length > 0 && (
-                  <span className={styles.meta}>{metaParts.join(' · ')}</span>
-                )}
+                <span className={styles.what}>
+                  <span className={styles.entity}>{event.dominantEntity ?? 'Outbreak'}</span>
+                  {metaParts.length > 0 && (
+                    <span className={styles.meta}>{metaParts.join(', ')}</span>
+                  )}
+                </span>
                 {span && <span className={styles.span}>{span}</span>}
               </button>
             </li>

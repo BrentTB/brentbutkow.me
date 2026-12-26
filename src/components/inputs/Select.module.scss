@@ -10,18 +10,20 @@
   gap: 10px;
   width: 100%;
   min-width: 140px;
-  background: var(--surface-strong);
+  min-height: 36px;
+  background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 8px 12px;
+  border-radius: 999px;
+  padding: 6px 14px;
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   cursor: pointer;
   text-align: left;
 }
 
 .trigger:hover:not(:disabled) {
+  background: var(--surface-strong);
   border-color: var(--border-strong);
 }
 
@@ -87,8 +89,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 0.9rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
   color: var(--text-secondary);
   cursor: pointer;
   white-space: nowrap;

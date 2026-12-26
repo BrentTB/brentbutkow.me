@@ -21,7 +21,18 @@ export function ToggleableSection({ title, children, allowOverflow }: Toggleable
         aria-expanded={isOpen}
       >
         <span className={styles.title}>{title}</span>
-        <span className={styles.icon}>▶</span>
+        <span className={styles.icon} aria-hidden="true">
+          <svg viewBox="0 0 12 12" width="12" height="12" focusable="false">
+            <path
+              d="M2.5 4.5 6 8l3.5-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
       </button>
       {isOpen && <div className={styles.content}>{children}</div>}
     </div>

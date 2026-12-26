@@ -11,9 +11,8 @@ type StatusStripProps = {
   freshness?: { label: string; stale: boolean } | null
 }
 
-// A live-console status line: the running recall count plus the headline facts (leading-cause share,
-// the region with the most recalls, sync freshness). Replaces the old four-card grid — same
-// information, a fraction of the vertical weight, and it reads like instrumentation, not a dashboard.
+// The dashboard's headline: the running recall count, then the facts that qualify it (leading cause and
+// its share, the region with the most recalls, sync freshness).
 export function StatusStrip({
   total,
   topCategoryLabel,
@@ -23,43 +22,31 @@ export function StatusStrip({
 }: StatusStripProps) {
   return (
     <div className={styles.strip}>
-      <span className={styles.live}>
-        <span className={styles.blip} aria-hidden="true" />
-        LIVE
-      </span>
-      <span className={styles.item}>
+      <p className={styles.lead}>
         <span className={styles.count}>{formatNumber(total)}</span> recalls tracked
-      </span>
-      {topCategoryLabel && topCategoryPct !== undefined && (
-        <>
-          <span className={styles.sep} aria-hidden="true">
-            /
-          </span>
-          <span className={styles.item}>
-            {topCategoryLabel}-led <b>{topCategoryPct}%</b>
-          </span>
-        </>
-      )}
-      {topRegion && (
-        <>
-          <span className={styles.sep} aria-hidden="true">
-            /
-          </span>
-          <span className={styles.item}>
-            most in <b>{topRegion}</b>
-          </span>
-        </>
-      )}
-      {freshness && (
-        <>
-          <span className={styles.sep} aria-hidden="true">
-            /
-          </span>
-          <span className={`${styles.item} ${freshness.stale ? styles.stale : ''}`}>
-            {freshness.label}
-          </span>
-        </>
-      )}
+      </p>
+      <dl className={styles.facts}>
+        {topCategoryLabel && topCategoryPct !== undefined && (
+          <div className={styles.fact}>
+            <dt>Top cause</dt>
+            <dd>
+              {topCategoryLabel}, {topCategoryPct}%
+            </dd>
+          </div>
+        )}
+        {topRegion && (
+          <div className={styles.fact}>
+            <dt>Most recalls</dt>
+            <dd>{topRegion}</dd>
+          </div>
+        )}
+        {freshness && (
+          <div className={`${styles.fact} ${freshness.stale ? styles.stale : ''}`}>
+            <dt>Data</dt>
+            <dd>{freshness.label}</dd>
+          </div>
+        )}
+      </dl>
     </div>
   )
 }

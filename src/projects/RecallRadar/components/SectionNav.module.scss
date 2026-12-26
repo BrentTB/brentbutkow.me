@@ -7,17 +7,14 @@
   align-self: start;
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
 
 .link {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.88rem;
   color: var(--muted);
   text-decoration: none;
   padding: 6px 10px;
-  border-left: 2px solid transparent;
-  border-radius: 0 4px 4px 0;
+  border-left: 1px solid var(--border);
   transition:
     color 0.12s ease,
     border-color 0.12s ease;
@@ -28,9 +25,8 @@
 }
 
 .on {
-  color: var(--accent);
+  color: var(--text);
   border-left-color: var(--accent);
-  background: var(--surface);
 }
 
 // Narrow screens: the rail becomes a single-row horizontal strip that sticks just under the control

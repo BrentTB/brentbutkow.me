@@ -1,3 +1,5 @@
+@use '../../../../styles/shared' as *;
+
 .picker {
   width: 100%;
 }
@@ -39,7 +41,6 @@
 }
 
 .promptHint {
-  font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--muted);
 }
@@ -91,29 +92,13 @@
 }
 
 .size {
-  font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--muted);
 }
 
 .replace {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  background: var(--surface-strong);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  padding: 6px 12px;
-  cursor: pointer;
+  @include quiet-pill(0.8rem);
   flex-shrink: 0;
-  transition:
-    color 0.18s ease,
-    border-color 0.18s ease;
-
-  &:hover {
-    color: var(--text);
-    border-color: var(--accent);
-  }
 }
 
 .input {

@@ -141,21 +141,6 @@ export function PixelWorldSimulator() {
         {/* Everything that is not the world. `display: contents` normally, so this wrapper changes nothing —
             on a phone held sideways it becomes the column beside the world instead. */}
         <div className={styles.deck}>
-          {/* Picking a material means you want to draw it, so it takes the brush back off a force tool. */}
-          <Palette
-            selected={material}
-            onSelect={(picked) => {
-              setMaterial(picked)
-              setTool(Tool.paint)
-            }}
-            // Outlined while a material is what the pointer lays down, and quiet under a force tool. Exactly
-            // one of this and the tool row is ever the control doing the work.
-            materialActive={tool === Tool.paint}
-            // One line for the two choices that decide what the pointer does. The tool column keeps the view
-            // buttons; the forces come down here where the chip is.
-            beside={touchOnly ? <ToolButtons selected={tool} onSelect={setTool} /> : undefined}
-          />
-
           <SimControls
             isPaused={sim.isPaused}
             speed={sim.speed}
@@ -181,6 +166,21 @@ export function PixelWorldSimulator() {
               (link.note ?? hintFor(tool, touchOnly))
             )}
           </p>
+
+          {/* Picking a material means you want to draw it, so it takes the brush back off a force tool. */}
+          <Palette
+            selected={material}
+            onSelect={(picked) => {
+              setMaterial(picked)
+              setTool(Tool.paint)
+            }}
+            // Outlined while a material is what the pointer lays down, and quiet under a force tool. Exactly
+            // one of this and the tool row is ever the control doing the work.
+            materialActive={tool === Tool.paint}
+            // One line for the two choices that decide what the pointer does. The tool column keeps the view
+            // buttons; the forces come down here where the chip is.
+            beside={touchOnly ? <ToolButtons selected={tool} onSelect={setTool} /> : undefined}
+          />
         </div>
 
         {/* Inside the element that goes full screen, so the dialog is still there in full screen. */}

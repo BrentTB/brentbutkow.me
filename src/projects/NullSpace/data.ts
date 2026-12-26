@@ -607,6 +607,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.17.2',
+    date: '2026-12-26',
+    changes: {
+      ui: ['The menu buttons and the game speed picker now match the rest of the site.'],
+    },
+  },
+  {
     version: '1.17.1',
     date: '2026-07-26',
     changes: {

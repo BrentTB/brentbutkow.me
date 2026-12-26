@@ -142,7 +142,40 @@ export function materialCss(material: MaterialId): string {
   return `rgb(${r} ${g} ${b})`
 }
 
-/** Chip background for a material tile, or nothing for Erase, which carries no colour of its own. */
-export function chipColour(material: MaterialId): string | undefined {
-  return material === MaterialId.empty ? undefined : materialCss(material)
+/** The texture is a small block of cells, repeated. Wider than tall, like the tile it fills. */
+export const TEXTURE_COLUMNS = 8
+export const TEXTURE_ROWS = 6
+
+const BMP_HEADER_BYTES = 54
+
+/**
+ * A block of a material exactly as the world draws it, speckle and all, as a CSS background image. A 24-bit
+ * bitmap because the format is a fixed header and raw pixels: no canvas needed, so it renders the same in the
+ * prerendered page as in the browser.
+ */
+export function materialTexture(material: MaterialId): string | undefined {
+  if (material === MaterialId.empty) return undefined
+
+  // Rows in a bitmap are padded to four bytes.
+  const stride = Math.ceil((TEXTURE_COLUMNS * 3) / 4) * 4
+  const bytes = new Uint8Array(BMP_HEADER_BYTES + stride * TEXTURE_ROWS)
+  const header = new DataView(bytes.buffer)
+  bytes.set([0x42, 0x4d])
+  header.setUint32(2, bytes.length, true)
+  header.setUint32(10, BMP_HEADER_BYTES, true)
+  header.setUint32(14, 40, true)
+  header.setInt32(18, TEXTURE_COLUMNS, true)
+  header.setInt32(22, TEXTURE_ROWS, true)
+  header.setUint16(26, 1, true)
+  header.setUint16(28, 24, true)
+
+  const cell = new Uint8ClampedArray(4)
+  for (let y = 0; y < TEXTURE_ROWS; y++) {
+    for (let x = 0; x < TEXTURE_COLUMNS; x++) {
+      writeCellRgb(cell, 0, material, 0, x, y)
+      // Bitmaps store blue first.
+      bytes.set([cell[2], cell[1], cell[0]], BMP_HEADER_BYTES + y * stride + x * 3)
+    }
+  }
+  return `url("data:image/bmp;base64,${btoa(String.fromCharCode(...bytes))}")`
 }
