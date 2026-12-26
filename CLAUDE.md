@@ -83,8 +83,7 @@ The judgment calls `cr` flags most often (ranked from every past review + fix co
 before declaring done:
 
 1. **Tests.** The #1 miss — flagged in 10 of 15 past reviews. Not just hooks/engine: a component that
-   gained an interactive branch or a `scripts/` module needs one too. Fixed a bug → add a regression
-   test that **fails without the fix** (verify by reverting). Added a `GameState` field → add a
+   gained an interactive branch or a `scripts/` module needs one too. Added a `GameState` field → add a
    save→load round-trip test (the `...state` spread silently drops locally-mutated fields). Assert
    against **imported constants**, not hardcoded copies of their values; a test that only proves
    "doesn't throw" proves nothing.
@@ -140,9 +139,7 @@ npm test              # vitest run (test:watch to watch)
   to staged files; CI runs the full suite on every PR.
 - **Hard rule: every custom hook (`useX`) ships with a colocated unit test, added/updated in the same change.**
   DOM/context hooks (`useFunMode`, `useRouteMeta`) use `renderHook` with a provider/router wrapper — see their tests.
-- **Hard rule: every bug fix includes a regression test in the same change.** It must fail without the
-  fix and pass with it — before committing, revert the fix and re-run `npm test` to confirm it fails.
-  Name it so a future reader knows what it guards. See `updateGameState — state field round-trip persistence`
+- **A regression test's name says what it guards.** See `updateGameState — state field round-trip persistence`
   in [game-loop.test.ts](src/projects/NullSpace/engine/game-loop.test.ts) (guards stale
   `...state` spread losing locally-mutated state — TypeScript can't catch it).
 
@@ -171,10 +168,6 @@ This repo is a showcase — code should look as polished as the UI.
 - **Clean up effects**: cancel `requestAnimationFrame`, remove listeners, clear timeouts on unmount (see
   [useGlyphField.ts](src/components/effects/GlyphField/useGlyphField.ts), [useCopyToClipboard.ts](src/components/CodeSection/useCopyToClipboard.ts)).
 - **External links via [SafeLink](src/components/utils/SafeLink.tsx)** (auto `target="_blank"` + `rel="noopener noreferrer"`); internal links use Router `Link`.
-- **Comments lean + present-tense.** Say what the code does now and why — never how it used to work, never
-  narrate a change ("no longer…", "previously…"). Self-explanatory code gets no comment. One tight line over a paragraph.
-  - Bad: `// One ripple per press — covers mouse and touch. Dragging a finger no longer spams a stream of ripples...`
-  - Good: `// One ripple per press — covers mouse and touch.`
 - **Named exports only — no `default`.** New files use named exports. Migrate existing defaults
   opportunistically as files are touched — don't churn unrelated files just to convert.
 - **No re-export shims when refactoring.** Moving/renaming a file or symbol? Update every call site to
