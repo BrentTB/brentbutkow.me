@@ -79,6 +79,13 @@ export const routesMeta: Record<string, RouteMeta> = {
       'Awards, recognition, and standout achievements from the studies and career of Brent Butkow.',
     ogImage: '/og/achievements.png',
   },
+  [routePaths.timeline]: {
+    tabIcon: '~tl',
+    title: 'Timeline — Brent Butkow',
+    description:
+      'The jobs, studies and awards of Brent Butkow on one timeline, from high school in 2016 until today.',
+    ogImage: '/og/timeline.png',
+  },
   [routePaths.projects]: {
     tabIcon: '~pr',
     title: 'Projects — Brent Butkow',

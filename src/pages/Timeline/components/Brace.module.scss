@@ -1,0 +1,61 @@
+// Strokes use currentColor, so the entry kind sets one colour for the whole brace.
+$stroke: 1.5px;
+// Where the spine runs inside the brace's box; matches CURL in engine/layout.ts.
+$spine-x: 8px;
+
+.curlTop,
+.curlBottom,
+.tip svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: $stroke;
+}
+
+.curlTop,
+.curlBottom {
+  position: absolute;
+  left: 0;
+}
+
+.curlTop {
+  top: 0;
+}
+
+.curlBottom {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+
+.spine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+.tip {
+  position: absolute;
+  left: 0;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: $spine-x - $stroke * 0.5;
+    width: $stroke;
+    // Longer than any brace; the spine clips it.
+    height: 10000px;
+    background: currentColor;
+  }
+
+  &::before {
+    bottom: 100%;
+  }
+
+  &::after {
+    top: 100%;
+  }
+}

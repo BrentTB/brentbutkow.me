@@ -6,6 +6,7 @@ export const routePaths = {
   experience: '/experience',
   education: '/education',
   achievements: '/achievements',
+  timeline: '/timeline',
   projects: '/projects',
   recallRadar: '/projects/recall-radar',
   recallRadarConfirm: '/projects/recall-radar/confirm',

@@ -1,0 +1,231 @@
+// Horizontal layout: achievements | fan of lines | axis | brace lanes | jobs and degrees.
+// The drawn columns are fixed widths set by Timeline.tsx; the two text columns share the rest.
+.timeline {
+  --left: calc((100% - var(--fan) - var(--axis) - var(--lanes)) * 0.44);
+  --axis-x: calc(var(--left) + var(--fan));
+  --lanes-x: calc(var(--axis-x) + var(--axis));
+
+  position: relative;
+
+  &[data-single-column] {
+    --left: 0px;
+  }
+}
+
+// The first paint of the prerendered page always has two sides. On a phone it waits, hidden, for the
+// one-column layout rather than flashing squashed columns.
+@media (max-width: 860px) {
+  .timeline:not([data-single-column]) {
+    visibility: hidden;
+  }
+}
+
+// Braces rest slightly dimmed and come up to full strength with their label. The dimming is in the
+// stroke colour, not opacity, because a travelling brace has its label inside it.
+.work {
+  --stroke: var(--accent);
+}
+
+.education {
+  --stroke: var(--text-secondary);
+}
+
+.work,
+.education {
+  color: color-mix(in srgb, var(--stroke) 75%, transparent);
+  transition: color 150ms ease;
+
+  &.active {
+    color: var(--stroke);
+  }
+}
+
+// A project is a finer, fainter version of its job.
+.project {
+  stroke-width: 1px;
+  color: color-mix(in srgb, var(--stroke) 50%, transparent);
+}
+
+.axis {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--axis-x);
+  width: var(--axis);
+}
+
+.ruler {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.year {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+
+  // Month ticks along the line, counted up from January at the bottom.
+  &::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - 3px);
+    width: 7px;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+      to top,
+      transparent 0 calc(var(--month) - 1px),
+      var(--border-strong) calc(var(--month) - 1px) var(--month)
+    );
+  }
+
+  // January: the full-width line between two years.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    bottom: 0;
+    height: 1px;
+    background: var(--muted);
+  }
+}
+
+.yearNumber {
+  position: relative;
+  z-index: 1;
+  padding: 5px 4px;
+  background: var(--bg);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+}
+
+.today {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, calc(-100% - 6px));
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
+// Shows how long the hovered entry lasted, right across to what was won along the way.
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: currentColor;
+  opacity: 0.08;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.fan,
+.leaders {
+  position: absolute;
+  top: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.fan {
+  left: var(--left);
+  color: var(--muted);
+
+  path {
+    opacity: 0.55;
+    transition: opacity 150ms ease;
+  }
+
+  .active {
+    color: var(--text);
+    opacity: 1;
+  }
+}
+
+.leaders {
+  left: var(--lanes-x);
+
+  // Cuts a gap in any brace the line has to cross.
+  .halo {
+    stroke: var(--bg);
+    stroke-width: 9px;
+  }
+}
+
+.brace {
+  position: absolute;
+  left: calc(var(--lanes-x) + var(--lane-x));
+  right: 0;
+}
+
+.entries {
+  position: static;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  position: absolute;
+}
+
+.moment {
+  left: 0;
+  width: var(--left);
+  text-align: right;
+
+  [data-single-column] & {
+    left: calc(var(--lanes-x) + var(--lanes));
+    right: 0;
+    width: auto;
+    text-align: left;
+
+    // One column has no fan of lines, so each achievement carries a short one of its own.
+    &::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 13px;
+      width: 8px;
+      height: 1.5px;
+      background: var(--muted);
+    }
+  }
+}
+
+.span {
+  left: calc(var(--lanes-x) + var(--lanes));
+  right: 0;
+}
+
+.travelling {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.track {
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.traveller {
+  position: sticky;
+  top: 38vh;
+  pointer-events: auto;
+}

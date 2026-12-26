@@ -10,6 +10,8 @@ import type { Award } from '../../data/data.types'
 import { TrophyIcon } from '../icons/TrophyIcon'
 
 type DetailCardProps = {
+  /** Anchor for links straight to this row. */
+  id?: string
   title: string
   subtitle: string
   subtitleLink?: string
@@ -28,6 +30,7 @@ type DetailCardProps = {
 }
 
 export function DetailCard({
+  id,
   title,
   subtitle,
   subtitleLink,
@@ -68,7 +71,7 @@ export function DetailCard({
   const cardClass = [styles.card, nested ? styles.nested : '', className].filter(Boolean).join(' ')
 
   return (
-    <article className={cardClass}>
+    <article id={id} className={cardClass}>
       <span className={styles.period}>{period}</span>
       <div className={styles.body}>
         <header className={styles.header}>

@@ -6,4 +6,6 @@ interface ImportMetaEnv {
   readonly VITE_API_URL?: string
   /** Set by vite.config.ts `define` — the year the bundle was built. */
   readonly VITE_BUILD_YEAR: string
+  /** Set by vite.config.ts `define` — the end of the build month, as `year * 12 + month`. */
+  readonly VITE_BUILD_MONTH: string
 }
