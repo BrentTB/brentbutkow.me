@@ -113,7 +113,7 @@ Canvas space-defence game. Use the `null-space-change` skill before changing it.
 
 ### Pixel World Simulator
 
-Falling-sand sandbox. Design notes: [pixel-world-simulator.md](docs/specs/pixel-world-simulator.md).
+Falling-sand sandbox.
 
 - One tick, and why its steps run in that order: [tick.ts](src/projects/PixelWorldSimulator/engine/tick.ts)
 - Materials: [materials.ts](src/projects/PixelWorldSimulator/engine/materials.ts); how they react: [reactions.ts](src/projects/PixelWorldSimulator/engine/reactions.ts)
