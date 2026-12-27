@@ -1,122 +1,141 @@
 # CONCEPTS
 
-Hand-curated cross-reference: idea → entry-point files. Pairs with [CLAUDE.md](CLAUDE.md) (rules). Use this to find _where_ a concept lives before opening source.
+Where each part of the site lives: a line on what it is, then the files to open first. Rules and how-tos
+belong in the `CLAUDE.md` files and skills, not here. Add an entry when a new area would be hard to find by name.
 
-## Dual personality (Professional ↔ Fun)
+## Site-wide
 
-The site flips between recruiter-ready and playful. Not a flag — a system with three patterns (conditional render, swapped copy, CSS reactions).
+### Professional ↔ Fun mode
 
-- State: [src/contexts/FunModeProvider.tsx](src/contexts/FunModeProvider.tsx), [src/contexts/useFunMode.ts](src/contexts/useFunMode.ts) (`useFunMode` hook)
-- Persistence + CSS bridge: [src/modes/fun-mode.ts](src/modes/fun-mode.ts) (localStorage + `html.fun-mode` class)
-- Toggle UI: [src/components/ModeToggle.tsx](src/components/ModeToggle.tsx)
-- Conditional content example: [src/pages/Home/HomePage.tsx](src/pages/Home/HomePage.tsx) (jokes)
-- Swapped copy example: [src/pages/Home/data.ts](src/pages/Home/data.ts) (`subtitle` vs `subtitleFun`)
-- CSS reaction pattern: `:global(html.fun-mode) & { ... }` inside any `*.module.scss`
+One toggle flips the whole site. How to use it: [src/CLAUDE.md](src/CLAUDE.md).
 
-## Routing as single source of truth
+- State: [FunModeProvider.tsx](src/contexts/FunModeProvider.tsx), read with [useFunMode.ts](src/contexts/useFunMode.ts)
+- Saving it and the `html.fun-mode` class: [fun-mode.ts](src/modes/fun-mode.ts)
+- Toggle: [ModeToggle.tsx](src/components/ModeToggle.tsx)
 
-Nav, router, doc-title and 404 all derive from the route table. To add a page, follow the `new-page` skill.
+### Routing and page metadata
 
-- Paths: [src/routes/routes.paths.ts](src/routes/routes.paths.ts) (`routePaths`); SEO meta: [src/routes/routes.meta.ts](src/routes/routes.meta.ts) (`routesMeta`)
-- Config: [src/routes/routes.config.tsx](src/routes/routes.config.tsx) — exports `routes`
-- Renderer: [src/routes/Router.tsx](src/routes/Router.tsx)
-- Head/SEO sync (title, description, canonical, OG): [src/routes/useRouteMeta.ts](src/routes/useRouteMeta.ts)
-- Nav reuses config: [src/components/navbar/Navbar.tsx](src/components/navbar/Navbar.tsx) (filters `dontShowInNavbar`)
+Nav, router, titles, social tags and the 404 page all come from one route table. To add a page, use the `new-page` skill.
 
-## Search engine announcements (IndexNow)
+- Paths: [routes.paths.ts](src/routes/routes.paths.ts); titles and descriptions: [routes.meta.ts](src/routes/routes.meta.ts); components: [routes.config.tsx](src/routes/routes.config.tsx)
+- Head tags in the browser: [useRouteMeta.ts](src/routes/useRouteMeta.ts)
+- Hosting: [vercel.json](vercel.json). A route with a `:param` needs its own rewrite there, or it returns a 404
+- Social cards: [generate-og.mjs](scripts/generate-og.mjs) (use the `og-card` skill)
 
-After each production deploy, Bing and the other IndexNow engines are sent the URLs whose sitemap entry changed. An edited page is only announced if its `<lastmod>` changed. Google doesn't use IndexNow.
+### Prerendering
 
-- Trigger: [.github/workflows/indexnow.yml](.github/workflows/indexnow.yml) (runs on Vercel's production deployment status; run it by hand to send every page)
-- Runner: [scripts/indexnow.mjs](scripts/indexnow.mjs); logic: [scripts/indexnow-urls.ts](scripts/indexnow-urls.ts)
-- Key: `public/<key>.txt`, public by design (engines fetch it to confirm the request came from this site)
+The build writes each static page's HTML, and the browser hydrates it. Rules for hydration-safe code: [src/CLAUDE.md](src/CLAUDE.md).
 
-## Animated favicon
+- Per-page head tags, plus `spa.html` (dynamic routes) and `404.html` (unknown URLs): [prerender-plugin.ts](scripts/prerender-plugin.ts)
+- Page content: [prerender-pages.mjs](scripts/prerender-pages.mjs), using [prerender-renderer.tsx](scripts/prerender-renderer.tsx) and [prerender-html.ts](scripts/prerender-html.ts)
+- Hydrate or render fresh: [should-hydrate.ts](src/should-hydrate.ts)
 
-The tab icon is a terminal path (`~bb` on home, `~gs` on Gulag Sort…) that types itself over on navigation, plays an idle animation every few seconds, and shows a zzz loop while the tab is in the background.
+### Telling Bing about changed pages (IndexNow)
 
-- Each page's path: `tabIcon` in [src/routes/routes.meta.ts](src/routes/routes.meta.ts) (at most 3 characters)
-- Frames and animations (pure data): [src/favicon/favicon-timeline.ts](src/favicon/favicon-timeline.ts); what plays when: [src/favicon/favicon-player.ts](src/favicon/favicon-player.ts)
-- Canvas drawing: [src/favicon/favicon-renderer.ts](src/favicon/favicon-renderer.ts); wiring (timers, visibility, reduced motion): [src/favicon/useAnimatedFavicon.ts](src/favicon/useAnimatedFavicon.ts), called in `Router`
-- Static `~bb` files in `public/` (what crawlers and Safari see): `npm run generate:favicons` ([scripts/generate-favicons.mjs](scripts/generate-favicons.mjs)) draws them with the same renderer
+After a production deploy, every URL whose [sitemap](public/sitemap.xml) entry changed is sent to Bing and the other IndexNow engines. An edited page is only sent if its `<lastmod>` changed. Google doesn't take part.
 
-## Prerendering + hydration
+- Trigger: [indexnow.yml](.github/workflows/indexnow.yml) (run it by hand to send every page)
+- Script: [indexnow.mjs](scripts/indexnow.mjs); logic: [indexnow-urls.ts](scripts/indexnow-urls.ts)
+- `public/<key>.txt` is the key. It is public by design
 
-Static routes ship their rendered HTML (crawlers without JS see content and links); the browser hydrates it.
+### Layout and styling
 
-- Build: [scripts/prerender-plugin.ts](scripts/prerender-plugin.ts) (per-route meta, `spa.html` for dynamic routes, `404.html` for unknown URLs) → [scripts/prerender-renderer.tsx](scripts/prerender-renderer.tsx) (SSR entry) → [scripts/prerender-pages.mjs](scripts/prerender-pages.mjs) (writes content in)
-- HTML composition + lazy-route CSS links: [scripts/prerender-html.ts](scripts/prerender-html.ts)
-- Hydrate vs fresh render: [src/should-hydrate.ts](src/should-hydrate.ts), [src/main.tsx](src/main.tsx)
-- Hydration-safe browser reads: [src/utils/useStoredState.ts](src/utils/useStoredState.ts), [src/components/utils/useMediaQuery.ts](src/components/utils/useMediaQuery.ts), [src/components/footer/useCurrentYear.ts](src/components/footer/useCurrentYear.ts)
-- Guard: [scripts/prerender-hydration.test.tsx](scripts/prerender-hydration.test.tsx)
+- Page layout rules: [src/pages/CLAUDE.md](src/pages/CLAUDE.md); row components: [DetailCard.tsx](src/components/cards/DetailCard.tsx), [ArticleOrLinkCard.tsx](src/components/cards/ArticleOrLinkCard.tsx)
+- Styling rules: [src/styles/CLAUDE.md](src/styles/CLAUDE.md); tokens and the film grain: [index.scss](src/index.scss); mixins: [\_shared.scss](src/styles/_shared.scss)
+- Fun-mode background: [GlyphField.tsx](src/components/effects/GlyphField/GlyphField.tsx), tuned in [config.ts](src/components/effects/GlyphField/engine/config.ts)
 
-## Content/JSX separation
+### Backend calls
 
-Pages render structure; content lives next to them in `data.ts`, typed centrally.
+The backend is a separate repo.
 
-- Shared types: [src/data/data.types.ts](src/data/data.types.ts)
-- Pattern: each `src/pages/<page>/` has `<Page>.tsx` + `data.ts` + `<Page>.module.scss`
+- Base URL and every route: [api.ts](src/api/api.ts); loading data in a component: [useApiResource.ts](src/api/useApiResource.ts)
+- Private dashboard at `/admin`: [AdminPage.tsx](src/pages/Admin/AdminPage.tsx)
 
-## Editorial page layout (not card grids)
+## Playful extras
 
-Pages are de-carded — hairline rows, not boxes. Two atoms cover most cases.
+Every easter egg is listed in [EASTER_EGGS.md](EASTER_EGGS.md).
 
-- Timeline rows (Experience, Education): [src/components/cards/DetailCard.tsx](src/components/cards/DetailCard.tsx)
-- Link rows (Achievements, Fun Stuff, Contact): [src/components/cards/ArticleOrLinkCard.tsx](src/components/cards/ArticleOrLinkCard.tsx)
-- Page header (title only, no subtitle): [src/components/PageFormatting/PageHeader.tsx](src/components/PageFormatting/PageHeader.tsx)
-- Class-collision gotcha: don't set layout on page-level `.card` — put it on an inner wrapper (see ContactCard)
+### Home terminal
 
-## Design tokens & shared SCSS
+- Commands and Tab completion, without React: [terminal-engine.ts](src/pages/Home/components/Terminal/terminal-engine.ts)
+- Input, history and side effects: [useTerminal.ts](src/pages/Home/components/Terminal/useTerminal.ts)
 
-Atomic colors, fonts, spacing live in CSS custom properties — never hard-code.
+### Visitor trophies
 
-- Tokens: [src/index.scss](src/index.scss) `:root` (deep-ink palette + warm-gold `--accent`)
-- Mixins for buttons, pills, fields and toolbars: [src/styles/\_shared.scss](src/styles/_shared.scss)
-- Use via `@use '../../styles/shared' as *;`
+Trophies a visitor earns by using the site, kept in `localStorage`. Brent's own awards are in [Achievements/data.ts](src/pages/Achievements/data.ts).
 
-## Null Space (canvas game inside the portfolio)
+- Unlocking and storage: [visitor-achievements.ts](src/achievements/visitor-achievements.ts); names and hints: [achievements/data.ts](src/achievements/data.ts)
+- Shown in [VisitorTrophies.tsx](src/pages/Achievements/components/VisitorTrophies.tsx) and the [AchievementToast](src/components/AchievementToast/)
 
-Full HTML5 game with engine, systems, abilities, semver changelog. Lives at [src/projects/NullSpace/](src/projects/NullSpace/).
+### Cheat codes
 
-- Game loop: `engine/game-loop.ts` (`createInitialState`, `updateGameState`, …)
-- Subsystems: `engine/abilities/`, `engine/entities/`, `engine/systems/`, `engine/world/`, `spaceMetalAbilities/`
-- Changelog rule: update `CHANGELOG` + `GAME_VERSION` in `data.ts` per semver (major = breaking save, minor = feature, patch = balance/fix)
-- Reusable primitive example: `engine/math/homing.ts` (`homeTowardTarget`) — used by power orbs and clicked space metals
+GTA codes typed anywhere, or entered in the home terminal. They only work in Fun mode.
 
-## Malicious UX (museum of dark patterns)
+- Codes and copy: [cheat-codes.ts](src/cheats/cheat-codes.ts); what each one changes: [cheat-state.ts](src/cheats/cheat-state.ts)
+- Key listener: [useCheatCodes.ts](src/cheats/useCheatCodes.ts); shared state: [cheat-store.ts](src/cheats/cheat-store.ts)
+- Cheats that play with the page, one folder each: [effects/](src/cheats/effects/), mounted by [PageCheats.tsx](src/cheats/effects/PageCheats.tsx)
+- Popup, HUD and the Professional-mode refusal: [CheatHud/](src/components/CheatHud/)
 
-Twenty-two deliberately hostile widgets across five wings, each in a "vitrine" beside a museum wall label. Lives at [src/projects/MaliciousUx/](src/projects/MaliciousUx/).
+### Animated favicon
 
-- Add a specimen: component folder under `exhibits/` (`X.tsx` + `X.module.scss` + `data.ts` for its microcopy), a `placards` entry + `ExhibitId` in the project's `data.ts`/`malicious-ux.types.ts`, then a `widgets` entry and a `catalogue` row in `exhibits/registry.ts`. `registry.test.ts` fails if any of those are missed.
-- `catalogue` in `registry.ts` is the walking order and the only place it is written down; `DP-###` accession codes are derived from position, so a specimen can be inserted mid-list without renumbering anything by hand.
-- **Keyboard-honesty contract**: hostility fires on pointer input only, gated by `usePointerIntent`. Tab + Enter always does what the label says. `exhibits/keyboard-honesty.test.tsx` is the guard — a new exhibit with a pointer trick belongs in it.
-- Shared behaviours: `useEvasiveTarget` (+ pure `engine/evade.ts`), `useOffscreenReset`, `useReturningPrompt`
-- Specimen palette (deliberately _not_ the site tokens — the widgets are meant to look foreign): `styles/_exhibit.scss`
-- Fun mode turns the dials up rather than changing the patterns: `hostilityFor()` in `data.ts`
-- Scroll-triggered and scrolling exhibits own their own frame: nothing here drives the page's scrollbar, and the back-button trap never touches real `history` (its browser chrome is drawn)
-- The payment exhibit shows a saved card and totals only. It has no card fields, and a test asserts there are none
+The tab icon is a terminal path that types itself on navigation, idles, and sleeps in a background tab.
 
-## Effects & atmosphere
+- Each page's path: `tabIcon` in [routes.meta.ts](src/routes/routes.meta.ts)
+- Frames: [favicon-timeline.ts](src/favicon/favicon-timeline.ts); what plays when: [favicon-player.ts](src/favicon/favicon-player.ts); drawing: [favicon-renderer.ts](src/favicon/favicon-renderer.ts)
+- Static icons for crawlers and Safari: `npm run generate:favicons`
 
-- Background glyph field (oozing blobs of light, gold cursor trail, click drops a blob; Fun-mode only): [src/components/effects/GlyphField/GlyphField.tsx](src/components/effects/GlyphField/GlyphField.tsx), tuning in [engine/config.ts](src/components/effects/GlyphField/engine/config.ts)
-- Film-grain + radial glow: `body::before` in [src/index.scss](src/index.scss)
+## Games
 
-## Cheat codes
+Shared by the board games: [gameStage/](src/components/gameStage/) (board frame, seats, settings sheet).
 
-GTA codes typed anywhere on the site, or entered in the home terminal. Fun mode only: Professional turns
-them down with a note, [src/components/CheatHud/CheatRefusal.tsx](src/components/CheatHud/CheatRefusal.tsx).
+### Online play
 
-- Add or change a cheat: code and effect copy in [src/cheats/cheat-codes.ts](src/cheats/cheat-codes.ts); what it changes in [src/cheats/cheat-state.ts](src/cheats/cheat-state.ts)
-- Key listener: [src/cheats/useCheatCodes.ts](src/cheats/useCheatCodes.ts); shared state and the trophy: [src/cheats/cheat-store.ts](src/cheats/cheat-store.ts)
-- Cheats that play with the page, one folder each, mounted by [src/cheats/effects/PageCheats.tsx](src/cheats/effects/PageCheats.tsx): [jetpack/](src/cheats/effects/jetpack/) (`ROCKETMAN`), [big-bang/](src/cheats/effects/big-bang/) (`BIGBANG`), [bubble-cars/](src/cheats/effects/bubble-cars/) (`BUBBLECARS`), [tank/](src/cheats/effects/tank/) (`GIVEUSATANK`)
-- Shared by `BIGBANG` and the tank: finding and copying what is on screen in [debris/](src/cheats/effects/debris/), and playing once per code in [src/cheats/effects/useOneShot.ts](src/cheats/effects/useOneShot.ts)
-- Popup, HUD, police lights and their timers: [src/components/CheatHud/CheatHud.tsx](src/components/CheatHud/CheatHud.tsx)
+Two-player rooms over short polling, used by Othello and Tic-Tac-Toe. The shared code knows no game's rules.
 
-## Test gates (cannot bypass)
+- Room state and moves: [useOnlineRoom.ts](src/multiplayer/useOnlineRoom.ts); endpoints: [rooms-api.ts](src/multiplayer/rooms-api.ts); UI: [OnlinePanel.tsx](src/multiplayer/OnlinePanel/OnlinePanel.tsx)
+- What a game plugs in: [Othello/online.ts](src/projects/Othello/online.ts), [TicTacToe/online.ts](src/projects/TicTacToe/online.ts). Some of their rules must match the backend's
 
-[.husky/pre-commit](.husky/pre-commit) runs: `typecheck:fast` → eslint staged → vitest related → prettier. Every hook ships with a colocated test; every bug fix ships with a regression test.
+### Othello and 4×4×4 Tic-Tac-Toe
 
-## External entry points
+Both follow the same layout.
 
-- Vercel rewrites: [vercel.json](vercel.json) (dynamic routes only; a new one needs its own entry, or it returns a 404)
-- Analytics (env-gated): `@vercel/analytics`, `@vercel/speed-insights` in [src/App.tsx](src/App.tsx)
+- Rules: [Othello board.ts](src/projects/Othello/engine/board.ts), [Tic-Tac-Toe board.ts](src/projects/TicTacToe/engine/board.ts)
+- Computer player: [Othello opponent.ts](src/projects/Othello/engine/opponent.ts) (the hard level searches in [a worker](src/projects/Othello/engine/search.worker.ts)), [Tic-Tac-Toe opponent.ts](src/projects/TicTacToe/engine/opponent.ts)
+- Tic-Tac-Toe's cube: [geometry.ts](src/projects/TicTacToe/engine/geometry.ts), [useCamera.ts](src/projects/TicTacToe/useCamera.ts)
+
+### Null Space
+
+Canvas space-defence game. Use the `null-space-change` skill before changing it.
+
+- Game loop: [game-loop.ts](src/projects/NullSpace/engine/game-loop.ts); state types: [types.ts](src/projects/NullSpace/engine/types.ts)
+- Drawing: [renderer/](src/projects/NullSpace/renderer/); React side: [useNullSpace.ts](src/projects/NullSpace/useNullSpace.ts)
+- Balance numbers, version and changelog: [data.ts](src/projects/NullSpace/data.ts)
+
+### Pixel World Simulator
+
+Falling-sand sandbox. Design notes: [pixel-world-simulator.md](docs/specs/pixel-world-simulator.md).
+
+- One tick, and why its steps run in that order: [tick.ts](src/projects/PixelWorldSimulator/engine/tick.ts)
+- Materials: [materials.ts](src/projects/PixelWorldSimulator/engine/materials.ts); how they react: [reactions.ts](src/projects/PixelWorldSimulator/engine/reactions.ts)
+- React side: [usePixelWorld.ts](src/projects/PixelWorldSimulator/usePixelWorld.ts); drawing: [render.ts](src/projects/PixelWorldSimulator/render.ts)
+
+## Tools and exhibits
+
+### Recall Radar
+
+Food-recall dashboard. To add a country or source, use the `recall-radar-country` skill.
+
+- Dashboard: [RecallRadar.tsx](src/projects/RecallRadar/RecallRadar.tsx); one recall: [RecallDetail.tsx](src/projects/RecallRadar/RecallDetail.tsx)
+- Queries and links: [api.ts](src/projects/RecallRadar/api.ts)
+- Email alerts (confirm, manage, unsubscribe): [subscription/](src/projects/RecallRadar/subscription/)
+
+### Malicious UX
+
+Museum of dark patterns. Rules for adding one: [MaliciousUx/CLAUDE.md](src/projects/MaliciousUx/CLAUDE.md).
+
+- Exhibits and their order: [registry.ts](src/projects/MaliciousUx/exhibits/registry.ts); wall labels: [data.ts](src/projects/MaliciousUx/data.ts)
+
+### ASCII Art and Image Encoder
+
+- ASCII Art: [useAsciiArt.ts](src/projects/AsciiArt/useAsciiArt.ts), image to characters in [ascii-frame.ts](src/projects/AsciiArt/engine/ascii-frame.ts), PDF export in [export/](src/projects/AsciiArt/export/)
+- Image Encoder: hiding and reading messages in [codec.ts](src/projects/ImageEncoder/engine/codec.ts), run off the main thread by [codec.worker.ts](src/projects/ImageEncoder/codec.worker.ts)
