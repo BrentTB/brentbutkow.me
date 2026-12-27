@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { browsableRoutePaths, DEFAULT_OG_IMAGE, routesMeta, SITE_URL } from './routes/routes.meta'
 import { routePaths } from './routes/routes.paths'
@@ -199,30 +199,33 @@ describe('site invariants', () => {
     ).toEqual([])
   })
 
-  it('every repo file a skill runbook references still exists', () => {
-    const skillFiles = readdirSync(skillsDir).flatMap((name) => {
-      const skillMd = join(skillsDir, name, 'SKILL.md')
-      return existsSync(skillMd) ? [skillMd] : []
-    })
+  it('every repo file the docs and skill runbooks reference still exists', () => {
+    const skillFiles = readdirSync(skillsDir)
+      .map((name) => join(skillsDir, name, 'SKILL.md'))
+      .filter((path) => existsSync(path))
     expect(skillFiles.length).toBeGreaterThan(0)
+    const docFiles = [
+      ...['CLAUDE.md', 'CONCEPTS.md', 'EASTER_EGGS.md'].map((name) => join(rootDir, name)),
+      ...filesUnder(srcDir, (name) => name === 'CLAUDE.md'),
+    ]
 
-    // Markdown links resolve relative to the skill file; backticked repo paths from the root.
+    // Markdown links resolve relative to the file they are in; backticked repo paths from the root.
     const mdLink = /\]\(([^)#\s]+)\)/g
     const tickedPath = /`((?:src|public|scripts|\.claude|\.husky)\/[\w\-/.]+\.\w+)`/g
     const stale: string[] = []
-    for (const skill of skillFiles) {
-      const text = readFileSync(skill, 'utf8')
-      const skillName = skill.slice(skillsDir.length + 1)
+    for (const file of [...skillFiles, ...docFiles]) {
+      const text = readFileSync(file, 'utf8')
+      const name = relative(rootDir, file)
       for (const match of text.matchAll(mdLink)) {
         const target = match[1]
         if (/^[a-z]+:/.test(target)) continue // http(s), mailto — not repo files
-        if (!existsSync(join(dirname(skill), target))) stale.push(`${skillName} → ${target}`)
+        if (!existsSync(join(dirname(file), target))) stale.push(`${name} → ${target}`)
       }
       for (const match of text.matchAll(tickedPath)) {
-        if (!existsSync(join(rootDir, match[1]))) stale.push(`${skillName} → ${match[1]}`)
+        if (!existsSync(join(rootDir, match[1]))) stale.push(`${name} → ${match[1]}`)
       }
     }
-    expect(stale, `skill runbooks reference moved/deleted files:\n${stale.join('\n')}`).toEqual([])
+    expect(stale, `docs reference moved/deleted files:\n${stale.join('\n')}`).toEqual([])
   })
 
   it('index.html hides #root only until index.scss reveals it', () => {

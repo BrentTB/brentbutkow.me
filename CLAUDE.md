@@ -8,7 +8,7 @@ playful.
 
 Before grepping or spawning Explore for "where is X" — check this first:
 
-- [CONCEPTS.md](CONCEPTS.md) — hand-curated concept → entry-point map (Fun toggle, routing, editorial layout, Null Space, etc.).
+- [CONCEPTS.md](CONCEPTS.md) — where each part of the site lives and which files to open first. Rules don't go in it.
 - [EASTER_EGGS.md](EASTER_EGGS.md) — private catalogue of every easter egg (terminal, trophies, favicon, hidden Fun extras). Add a row when you add an egg.
 
 Scoped instructions live in nested `CLAUDE.md` files — load on demand when you touch those areas:
@@ -17,6 +17,7 @@ Scoped instructions live in nested `CLAUDE.md` files — load on demand when you
 - [src/styles/CLAUDE.md](src/styles/CLAUDE.md) — design tokens, shared SCSS, responsive, a11y
 - [src/pages/CLAUDE.md](src/pages/CLAUDE.md) — page layout language (editorial rows, cards/ atoms)
 - [src/projects/NullSpace/CLAUDE.md](src/projects/NullSpace/CLAUDE.md) — Null Space game changelog/semver rule
+- [src/projects/MaliciousUx/CLAUDE.md](src/projects/MaliciousUx/CLAUDE.md) — rules for adding a dark-pattern exhibit
 
 ## Skills
 
