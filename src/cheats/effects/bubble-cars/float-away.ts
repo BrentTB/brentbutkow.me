@@ -47,6 +47,16 @@ export function bubbleFor(target: EventTarget | null): Floatable | null {
   return isSmallEnough(element) ? element : null
 }
 
+/**
+ * Whether a drag that starts on `target` would swallow a click that should float something. Fields and
+ * things built to be dragged keep theirs.
+ */
+export function dragEatsClick(target: EventTarget | null): boolean {
+  // Dragging selected text starts on the text node.
+  const element = target instanceof Text ? target.parentElement : target
+  return element instanceof Element && !element.closest(`${GROUNDED}, [draggable="true"]`)
+}
+
 /** Up like a balloon, a pause at the top, then down with a bounce. */
 export function balloonFlight(top: number, rng: Rng): Keyframe[] {
   const rise = Math.min(MAX_RISE, Math.max(MIN_RISE, top - TOP_GAP))

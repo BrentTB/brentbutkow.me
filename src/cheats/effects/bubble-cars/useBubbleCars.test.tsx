@@ -80,6 +80,26 @@ describe('useBubbleCars', () => {
     expect(flights).toHaveLength(0)
   })
 
+  // fireEvent returns false when something prevented the default action, which here is the drag.
+  it('stops selected text being dragged, which would swallow the click, until the cheat is off', () => {
+    const find = page('<h1><span>T</span></h1>')
+    const letter = find('span').firstChild!
+    renderCheatHook(useBubbleCars)
+    expect(fireEvent.dragStart(letter)).toBe(true)
+    toggle()
+    expect(fireEvent.dragStart(letter)).toBe(false)
+    toggle()
+    expect(fireEvent.dragStart(letter)).toBe(true)
+  })
+
+  it('leaves fields and things built to be dragged alone', () => {
+    const find = page('<textarea></textarea><div draggable="true"><b>Drag me</b></div>')
+    renderCheatHook(useBubbleCars)
+    toggle()
+    expect(fireEvent.dragStart(find('textarea'))).toBe(true)
+    expect(fireEvent.dragStart(find('b'))).toBe(true)
+  })
+
   it('stops when the code is typed again', () => {
     const find = page('<h2>Title</h2>')
     renderCheatHook(useBubbleCars)
