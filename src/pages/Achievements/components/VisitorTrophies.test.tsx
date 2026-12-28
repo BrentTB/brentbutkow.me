@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import {
@@ -97,6 +98,15 @@ describe('VisitorTrophies', () => {
     expect(container.querySelectorAll(`[${SHIELD_ATTRIBUTE}]`)).toHaveLength(
       VISITOR_ACHIEVEMENT_ORDER.length + 1
     )
+  })
+
+  // jsdom does no layout, so this checks the rule that floats it.
+  it('floats the description at the bottom of the screen while the shelf runs past it', () => {
+    const scss = readFileSync(
+      'src/pages/Achievements/components/VisitorTrophies.module.scss',
+      'utf8'
+    )
+    expect(scss).toMatch(/\.detailSlot\s*{[^}]*position: sticky;[^}]*bottom: /)
   })
 
   it('orders every achievement exactly once', () => {

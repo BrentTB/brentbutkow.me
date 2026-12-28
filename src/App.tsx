@@ -34,8 +34,8 @@ const FunBackground = () => {
 export function AppShell() {
   return (
     <FunModeProvider>
+      <FunBackground />
       <div className={styles.shell}>
-        <FunBackground />
         <Navbar />
         <Router />
       </div>

@@ -7,7 +7,6 @@ import { activateCheat, updateCheatState } from '../../cheat-store'
 import { renderCheatHook, stubReducedMotion } from '../render-cheat-hook'
 import styles from './jetpack.module.scss'
 import { BOARDING_SECONDS } from './jetpack-physics'
-import { FINGER_CLEARANCE } from './launch-jetpack'
 import { useJetpack } from './useJetpack'
 
 const translate = vi.fn()
@@ -33,6 +32,9 @@ describe('useJetpack', () => {
     vi.useFakeTimers()
     updateCheatState(() => INITIAL_CHEAT_STATE)
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fakeContext as never)
+    // jsdom has no layout, so the full-screen canvas reports the window's size.
+    vi.spyOn(HTMLCanvasElement.prototype, 'clientWidth', 'get').mockReturnValue(window.innerWidth)
+    vi.spyOn(HTMLCanvasElement.prototype, 'clientHeight', 'get').mockReturnValue(window.innerHeight)
   })
   afterEach(() => {
     cleanup()
@@ -86,13 +88,13 @@ describe('useJetpack', () => {
     expect(cursorHidden()).toBe(true)
   })
 
-  it('hovers above a finger and leaves the cursor alone', () => {
+  it('flies to exactly where a finger taps, and leaves the cursor alone', () => {
     vi.stubGlobal('matchMedia', stubReducedMotion(true))
     renderCheatHook(useJetpack)
     toggle()
     move(200, 300, 'touch')
     expect(cursorHidden()).toBe(false)
-    expect(translate).toHaveBeenLastCalledWith(200, 300 - FINGER_CLEARANCE)
+    expect(translate).toHaveBeenLastCalledWith(200, 300)
   })
 
   it('typed again, gives the cursor back at once and drops off the page', () => {

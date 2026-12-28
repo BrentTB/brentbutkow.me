@@ -74,6 +74,7 @@ GTA codes typed anywhere, or entered in the home terminal. They only work in Fun
 - Codes and copy: [cheat-codes.ts](src/cheats/cheat-codes.ts); what each one changes: [cheat-state.ts](src/cheats/cheat-state.ts)
 - Key listener: [useCheatCodes.ts](src/cheats/useCheatCodes.ts); shared state: [cheat-store.ts](src/cheats/cheat-store.ts)
 - Cheats that play with the page, one folder each: [effects/](src/cheats/effects/), mounted by [PageCheats.tsx](src/cheats/effects/PageCheats.tsx)
+- Keeping the popup and HUD on screen above a phone's keyboard: [useVisibleTop.ts](src/components/CheatHud/useVisibleTop.ts)
 - Popup, HUD and the Professional-mode refusal: [CheatHud/](src/components/CheatHud/)
 
 ### Animated favicon

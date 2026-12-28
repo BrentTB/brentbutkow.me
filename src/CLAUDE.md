@@ -7,11 +7,11 @@ Architecture, routing, folder conventions, and the Fun toggle. See [root CLAUDE.
 Entry: [main.tsx](main.tsx) → [App.tsx](App.tsx). `App` wires the shell:
 
 ```
-BrowserRouter → FunModeProvider → [shell: FunBackground + Navbar + Router] + Footer + AchievementToast + CheatHud + PageCheats + analytics
+BrowserRouter → FunModeProvider → FunBackground + [shell: Navbar + Router] + Footer + AchievementToast + CheatHud + PageCheats + analytics
 ```
 
-Footer sits outside the `.shell` div (so it isn't painted over by the fixed background canvas) but inside
-both providers — it reads `useFunMode` and `useLocation` for its fun-mode page-swap sign-off.
+FunBackground is a layer behind the whole page, so it sits outside the `.shell` div. Footer sits outside it too, but inside
+both providers: it reads `useFunMode` and `useLocation` for its fun-mode page-swap sign-off.
 
 - **Routing is centralized + data-driven.** [routes.config.tsx](routes/routes.config.tsx) exports
   `routes: AppRoute[]`, built from `routePaths` in [routes.paths.ts](routes/routes.paths.ts). [Router.tsx](routes/Router.tsx) maps

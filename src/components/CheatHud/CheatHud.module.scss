@@ -4,11 +4,13 @@
 $top: 92px;
 $top-landscape: 60px;
 $edge: max(20px, env(safe-area-inset-right));
+// How far a phone's keyboard has pushed the page up under the screen (set by useVisibleTop).
+$visible-top: var(--visible-top, 0px);
 
 // Centred and high up, where the game puts "mission passed". Clear of the HUD on a phone.
 .noticeRegion {
   position: fixed;
-  top: 30%;
+  top: calc(30% + #{$visible-top});
   left: 0;
   right: 0;
   z-index: 30;
@@ -101,7 +103,7 @@ $edge: max(20px, env(safe-area-inset-right));
 // No panel behind it, like the game: each part carries its own dark outline instead.
 .hud {
   position: fixed;
-  top: $top;
+  top: calc(#{$top} + #{$visible-top});
   right: $edge;
   z-index: 29;
   display: flex;
@@ -116,7 +118,7 @@ $edge: max(20px, env(safe-area-inset-right));
     visibility 500ms;
 
   @include compact-landscape {
-    top: $top-landscape;
+    top: calc(#{$top-landscape} + #{$visible-top});
   }
 }
 

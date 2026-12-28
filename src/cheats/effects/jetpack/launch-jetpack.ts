@@ -21,8 +21,6 @@ import styles from './jetpack.module.scss'
 
 /** Caps a frame's step, so coming back to a paused tab doesn't fling it. */
 const MAX_FRAME_STEP = 0.05
-/** How far above a fingertip it hovers, where the finger isn't covering it. */
-export const FINGER_CLEARANCE = 80
 /** Close enough to the mouse to take over from the arrow. */
 const BOARDING_PX = 12
 const BOB_PX = 6
@@ -55,8 +53,9 @@ export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
   let height = 0
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    width = window.innerWidth
-    height = window.innerHeight
+    // Its own size, not the window's: a phone's keyboard can change one without the other.
+    width = canvas.clientWidth
+    height = canvas.clientHeight
     canvas.width = Math.round(width * dpr)
     canvas.height = Math.round(height * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -101,7 +100,7 @@ export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
     if (still) setAboard(hasMouse)
     else if (!hasMouse) setAboard(false)
     targetX = event.clientX
-    targetY = hasMouse ? event.clientY : Math.max(0, event.clientY - FINGER_CLEARANCE)
+    targetY = event.clientY
     // A click lands where the mouse is, so the arrow has to be there too.
     if (still || (aboard && event.type === 'pointerdown')) sitOnTarget()
     if (still) paint(0)

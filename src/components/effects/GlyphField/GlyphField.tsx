@@ -11,9 +11,9 @@ export function GlyphField() {
   useGlyphField(baseRef, haloRef, still)
 
   return (
-    <>
-      <canvas ref={baseRef} className={styles.canvas} aria-hidden="true" />
-      <canvas ref={haloRef} className={styles.canvas} aria-hidden="true" />
-    </>
+    <div className={styles.layer} aria-hidden="true">
+      <canvas ref={baseRef} className={styles.canvas} />
+      <canvas ref={haloRef} className={styles.canvas} />
+    </div>
   )
 }

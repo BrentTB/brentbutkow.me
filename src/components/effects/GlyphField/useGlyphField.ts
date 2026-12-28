@@ -1,5 +1,5 @@
 import { RefObject, useEffect } from 'react'
-import { GRID, TEXT_SHIELD } from './engine/config'
+import { GRID, SCROLL_FOLLOW, TEXT_SHIELD } from './engine/config'
 import {
   clickBlob,
   createField,
@@ -22,10 +22,11 @@ const NO_POINTER = Number.NaN
  * gold glow around the cursor. Blobs of light ooze across the grid, the cursor leaves a gold trail,
  * and a click drops a blob. Both dim behind page text, which it re-reads after DOM changes.
  *
- * The field scrolls with the page. The canvases are fixed to the viewport, one spare row taller, and
- * slide up by the scroll's sub-row remainder; whole rows are shifted inside the field and painter.
- * With `still` set (reduced motion) it paints one resting frame per resize or scroll and nothing
- * moves. No-ops when a canvas or a 2D context is missing; on unmount it stops the loop and removes
+ * The canvases are part of the page, so the browser scrolls them with the text even when this code runs
+ * late, as it does during a phone's fling. They reach a few spare rows past the viewport, and hop by
+ * whole rows as the page scrolls; the field and painter shift by the same rows, so nothing appears to move.
+ * With `still` set (reduced motion) it paints a resting frame per resize or scroll and nothing
+ * animates. No-ops when a canvas or a 2D context is missing; on unmount it stops the loop and removes
  * its listeners.
  */
 export function useGlyphField(
@@ -44,22 +45,21 @@ export function useGlyphField(
     const root = document.documentElement
 
     let width = 0
-    let viewHeight = 0
+    let height = 0
     let field: Field = createField(1, 1, Math.random)
     let painter: FieldPainter = createFieldPainter(base, halo, 1, 0, 0, 1)
     let dpr = 1
 
-    // Follows the page: whole rows scroll the field, the sub-row rest slides the canvases.
-    let slidBy = Number.NaN
+    let placedAt = Number.NaN
     const followScroll = () => {
-      const { scrollY } = window
-      const topRow = rowAt(scrollY)
+      const topRow = rowAt(window.scrollY) - SCROLL_FOLLOW.spareRows
+      // NaN before the first placement, which never compares as near.
+      if (Math.abs(topRow - placedAt) < SCROLL_FOLLOW.hopRows) return
+      placedAt = topRow
       scrollField(field, topRow)
-      // Snapped to whole device px, so a zoomed page's fractional scroll never resamples the glyphs.
-      const rest = Math.round((scrollY - topRow * GRID.cellHeight) * dpr) / dpr
-      if (rest === slidBy) return
-      slidBy = rest
-      const transform = `translate3d(0, ${-rest}px, 0)`
+      // Snapped to whole device px, so a zoomed page never resamples the glyphs.
+      const top = Math.round(topRow * GRID.cellHeight * dpr) / dpr
+      const transform = `translate3d(0, ${top}px, 0)`
       baseCanvas.style.transform = transform
       haloCanvas.style.transform = transform
     }
@@ -76,21 +76,24 @@ export function useGlyphField(
       boxes = readShieldBoxes()
     }
 
-    const paintStill = () => {
-      if (!still) return
+    const paintNow = () => {
       followScroll()
       shield()
       painter.paint(field)
     }
+    const paintStill = () => {
+      if (still) paintNow()
+    }
 
+    // Skipped while the canvas keeps its size: a phone fires `resize` whenever its toolbar slides, and a
+    // rebuilt field would swap every glyph and drop the blobs.
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
-      for (const canvas of [baseCanvas, haloCanvas]) {
-        canvas.style.setProperty('--glyph-spare-row', `${GRID.cellHeight}px`)
-      }
-      width = baseCanvas.clientWidth
-      const height = baseCanvas.clientHeight
-      viewHeight = Math.max(0, height - GRID.cellHeight)
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2)
+      const { clientWidth, clientHeight } = baseCanvas
+      if (clientWidth === width && clientHeight === height && nextDpr === dpr) return
+      dpr = nextDpr
+      width = clientWidth
+      height = clientHeight
       for (const [canvas, ctx] of [
         [baseCanvas, base],
         [haloCanvas, halo],
@@ -99,12 +102,12 @@ export function useGlyphField(
         canvas.height = Math.round(height * dpr)
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       }
-      field = createField(width, height, Math.random, rowAt(window.scrollY))
+      field = createField(width, height, Math.random)
       painter = createFieldPainter(base, halo, field.glyphs.length, width, height, dpr)
-      slidBy = Number.NaN
+      placedAt = Number.NaN
       rereadText()
       shieldedAt = { x: Number.NaN, y: Number.NaN, boxes }
-      paintStill()
+      paintNow()
     }
 
     // The mono web font can land after the first paint; repaint every glyph in it once it does.
@@ -126,7 +129,13 @@ export function useGlyphField(
     })
     textChanged.observe(document.body, { childList: true, subtree: true, characterData: true })
 
+    for (const canvas of [baseCanvas, haloCanvas]) {
+      canvas.style.setProperty('--glyph-spare', `${SCROLL_FOLLOW.spareRows * GRID.cellHeight}px`)
+    }
     resize()
+    // The canvas can change size with no window resize, and would show its old pixels stretched.
+    const sizeChanged = new ResizeObserver(resize)
+    sizeChanged.observe(baseCanvas)
     window.addEventListener('resize', resize)
     if (still) window.addEventListener('scroll', paintStill, { passive: true })
 
@@ -161,7 +170,7 @@ export function useGlyphField(
         trailX = pointerX
         trailY = pageY
       }
-      stepField(field, dt, width, viewHeight, scrollY)
+      stepField(field, dt, width, window.innerHeight, scrollY)
       shield()
       painter.paint(field)
       animationId = requestAnimationFrame(frame)
@@ -179,6 +188,7 @@ export function useGlyphField(
       cancelAnimationFrame(animationId)
       window.clearTimeout(rereadTimer)
       textChanged.disconnect()
+      sizeChanged.disconnect()
       window.removeEventListener('resize', resize)
       window.removeEventListener('scroll', paintStill)
       window.removeEventListener('pointermove', handleMove)

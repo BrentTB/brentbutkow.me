@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, renderHook } from '@testing-library/react'
-import { GRID } from './engine/config'
+import { GRID, SCROLL_FOLLOW } from './engine/config'
 import { useGlyphField } from './useGlyphField'
+
+const setSize = (canvas: HTMLCanvasElement, width: number, height: number) => {
+  Object.defineProperty(canvas, 'clientWidth', { value: width, configurable: true })
+  Object.defineProperty(canvas, 'clientHeight', { value: height, configurable: true })
+}
 
 // jsdom has no 2D canvas, so stub contexts record what the hook draws.
 const stubCanvas = () => {
@@ -23,8 +28,8 @@ const stubCanvas = () => {
   const canvas = document.createElement('canvas')
   ctx.canvas = canvas
   vi.spyOn(canvas, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
-  Object.defineProperty(canvas, 'clientWidth', { value: 240 })
-  Object.defineProperty(canvas, 'clientHeight', { value: 160 })
+  // As the stylesheet sizes it: the viewport plus the spare rows at each end.
+  setSize(canvas, 240, 160 + 2 * SCROLL_FOLLOW.spareRows * GRID.cellHeight)
   return { canvas, ctx }
 }
 const stubContext = () => {
@@ -34,8 +39,20 @@ const stubContext = () => {
 }
 
 let frames: FrameRequestCallback[] = []
+let notifySize = () => {}
+const disconnectSize = vi.fn()
 beforeEach(() => {
   frames = []
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        notifySize = callback
+      }
+      observe() {}
+      disconnect = disconnectSize
+    }
+  )
   // jsdom has no Range.getClientRects; report no text so the shield reads an empty page.
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb))
@@ -45,6 +62,8 @@ afterEach(() => {
   // Unmount, so no hook's MutationObserver outlives the test environment.
   cleanup()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  disconnectSize.mockClear()
   scrollTo(0)
 })
 
@@ -107,31 +126,68 @@ describe('useGlyphField', () => {
     expect(window.cancelAnimationFrame).toHaveBeenCalled()
     const types = removed.mock.calls.map(([type]) => type)
     expect(types).toEqual(expect.arrayContaining(['resize', 'pointermove', 'pointerdown']))
+    expect(disconnectSize).toHaveBeenCalled()
   })
 
-  it('slides both canvases up by the part of the scroll past the last whole row', () => {
+  const placedAtRow = (row: number) =>
+    `translate3d(0, ${(row - SCROLL_FOLLOW.spareRows) * GRID.cellHeight}px, 0)`
+
+  it('leaves short scrolls to the browser, so the canvases move with the text', () => {
+    const { base, refs } = stubContext()
+    renderHook(() => useGlyphField(refs[0], refs[1], false))
+    expect(base.canvas.style.transform).toBe(placedAtRow(0))
+    scrollTo(GRID.cellHeight * SCROLL_FOLLOW.hopRows - 1)
+    runFrame(16)
+    expect(base.canvas.style.transform).toBe(placedAtRow(0))
+  })
+
+  it('hops both canvases by whole rows to stay around the viewport', () => {
     const { base, halo, refs } = stubContext()
     renderHook(() => useGlyphField(refs[0], refs[1], false))
-    const rest = 7
-    scrollTo(GRID.cellHeight * 3 + rest)
+    const row = SCROLL_FOLLOW.hopRows + 30
+    scrollTo(GRID.cellHeight * row + 7)
     runFrame(16)
-    expect(base.canvas.style.transform).toBe(`translate3d(0, ${-rest}px, 0)`)
+    expect(base.canvas.style.transform).toBe(placedAtRow(row))
     expect(halo.canvas.style.transform).toBe(base.canvas.style.transform)
   })
 
-  it('makes the canvases one glyph row taller than the viewport', () => {
+  it('has more spare rows than it scrolls between hops', () => {
+    expect(SCROLL_FOLLOW.spareRows).toBeGreaterThan(SCROLL_FOLLOW.hopRows)
     const { base, refs } = stubContext()
     renderHook(() => useGlyphField(refs[0], refs[1], false))
-    expect(base.canvas.style.getPropertyValue('--glyph-spare-row')).toBe(`${GRID.cellHeight}px`)
+    expect(base.canvas.style.getPropertyValue('--glyph-spare')).toBe(
+      `${SCROLL_FOLLOW.spareRows * GRID.cellHeight}px`
+    )
+  })
+
+  it('redraws at the new size when the canvas changes size without a window resize', () => {
+    const { base, halo, refs } = stubContext()
+    renderHook(() => useGlyphField(refs[0], refs[1], false))
+    base.ctx.fillText.mockClear()
+    setSize(base.canvas, 300, 400)
+    notifySize()
+    for (const { canvas } of [base, halo]) {
+      expect([canvas.width, canvas.height]).toEqual([300, 400])
+    }
+    expect(base.ctx.fillText).toHaveBeenCalled()
+  })
+
+  it('keeps its glyphs when the window resizes but the canvas does not, as when a toolbar slides', () => {
+    const { base, refs } = stubContext()
+    renderHook(() => useGlyphField(refs[0], refs[1], true))
+    base.ctx.fillText.mockClear()
+    window.dispatchEvent(new Event('resize'))
+    expect(base.ctx.fillText).not.toHaveBeenCalled()
   })
 
   it('follows the scroll under reduced motion with a fresh still frame', () => {
     const { base, refs } = stubContext()
     renderHook(() => useGlyphField(refs[0], refs[1], true))
     base.ctx.fillText.mockClear()
-    scrollTo(GRID.cellHeight * 2 + 5)
+    const row = SCROLL_FOLLOW.hopRows + 2
+    scrollTo(GRID.cellHeight * row + 5)
     window.dispatchEvent(new Event('scroll'))
-    expect(base.canvas.style.transform).toBe('translate3d(0, -5px, 0)')
+    expect(base.canvas.style.transform).toBe(placedAtRow(row))
     expect(base.ctx.fillText).toHaveBeenCalled()
     expect(frames).toHaveLength(0)
   })

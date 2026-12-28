@@ -17,6 +17,7 @@ import { useFunMode } from '../../contexts/useFunMode'
 import { useCountUp } from '../../cheats/useCountUp'
 import { CheatRefusal } from './CheatRefusal'
 import { useSearchlights } from './useSearchlights'
+import { useVisibleTop } from './useVisibleTop'
 import styles from './CheatHud.module.scss'
 
 export const NOTICE_MS = 3000
@@ -103,6 +104,7 @@ function Stars({ count }: { count: number }) {
  */
 export function CheatHud() {
   useCheatCodes()
+  useVisibleTop()
   const { isFunMode } = useFunMode()
   const state = useCheatState()
   const { health, armour, money, stars, hudVisible, notice, activations } = state
