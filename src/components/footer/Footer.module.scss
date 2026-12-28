@@ -5,9 +5,8 @@
   padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
 }
 
-// Fun mode: the fixed glyph-field canvas lives inside the higher-stacked `.shell`, so it
-// paints over the footer (which sits outside `.shell`). Lift the footer above that
-// layer AND give it a glass panel, or its text fights the glyphs.
+// Fun mode: the glyph field is a positioned layer over the whole page, so it paints over an
+// unpositioned footer. Lift the footer above that layer AND give it a glass panel, or its text fights the glyphs.
 :global(html.fun-mode) .footer {
   position: relative;
   z-index: 2;

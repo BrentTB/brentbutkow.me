@@ -21,8 +21,6 @@ import styles from './jetpack.module.scss'
 
 /** Caps a frame's step, so coming back to a paused tab doesn't fling it. */
 const MAX_FRAME_STEP = 0.05
-/** How far above a fingertip it hovers, where the finger isn't covering it. */
-export const FINGER_CLEARANCE = 80
 /** Close enough to the mouse to take over from the arrow. */
 const BOARDING_PX = 12
 const BOB_PX = 6
@@ -55,8 +53,9 @@ export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
   let height = 0
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    width = window.innerWidth
-    height = window.innerHeight
+    // Its own size, not the window's: a phone's keyboard can change one without the other.
+    width = canvas.clientWidth
+    height = canvas.clientHeight
     canvas.width = Math.round(width * dpr)
     canvas.height = Math.round(height * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -96,15 +95,26 @@ export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
     body.vy = 0
   }
 
-  const follow = (event: PointerEvent) => {
-    hasMouse = event.pointerType !== 'touch'
+  const followTo = (x: number, y: number, isTouch: boolean, isPress: boolean) => {
+    hasMouse = !isTouch
     if (still) setAboard(hasMouse)
     else if (!hasMouse) setAboard(false)
-    targetX = event.clientX
-    targetY = hasMouse ? event.clientY : Math.max(0, event.clientY - FINGER_CLEARANCE)
+    targetX = x
+    targetY = y
     // A click lands where the mouse is, so the arrow has to be there too.
-    if (still || (aboard && event.type === 'pointerdown')) sitOnTarget()
+    if (still || (aboard && isPress)) sitOnTarget()
     if (still) paint(0)
+  }
+  const follow = (event: PointerEvent) =>
+    followTo(
+      event.clientX,
+      event.clientY,
+      event.pointerType === 'touch',
+      event.type === 'pointerdown'
+    )
+  // Pointer events stop once a drag starts scrolling the page. Touch events carry on until the finger lifts.
+  const followFinger = ({ touches: [finger] }: TouchEvent) => {
+    if (finger) followTo(finger.clientX, finger.clientY, true, false)
   }
   const resizeStill = () => {
     resize()
@@ -163,6 +173,7 @@ export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
   window.addEventListener('resize', resizeStill)
   window.addEventListener('pointermove', follow)
   window.addEventListener('pointerdown', follow)
+  window.addEventListener('touchmove', followFinger, { passive: true })
   if (still) paint(0)
   else frameId = requestAnimationFrame(frame)
 
@@ -172,6 +183,7 @@ export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
       landing = true
       window.removeEventListener('pointermove', follow)
       window.removeEventListener('pointerdown', follow)
+      window.removeEventListener('touchmove', followFinger)
       root.classList.remove(styles.flying)
       if (still) remove()
     },

@@ -11,6 +11,14 @@ export const GRID = {
   flickerPerSecond: 1.26,
 } as const
 
+/** How the canvases follow the page. They scroll with it, and hop to stay around the viewport. */
+export const SCROLL_FOLLOW = {
+  /** Rows drawn above and below the viewport, so a fast fling has glyphs to run into. */
+  spareRows: 12,
+  /** Rows the page scrolls before the canvases hop. */
+  hopRows: 4,
+} as const
+
 /** Blobs that appear on their own. */
 export const AMBIENT_BLOB = {
   /** Mean spread speed, px/s, and the full width of its random spread. */

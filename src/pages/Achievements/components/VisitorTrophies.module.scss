@@ -33,6 +33,8 @@
   background: none;
   font: inherit;
   cursor: pointer;
+  // Keeps a tile reached by keyboard clear of the floating description.
+  scroll-margin-bottom: 130px;
   transition: border-color 150ms ease;
 
   &:hover,
@@ -89,7 +91,12 @@
   }
 }
 
+// Floats at the bottom of the screen while the shelf runs past it, so a tapped trophy's description is
+// always in view, and settles under the grid once that is reached.
 .detailSlot {
+  position: sticky;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 1;
   margin-top: 18px;
 }
 
@@ -101,8 +108,14 @@
   padding: 14px 20px 14px 14px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--fun-surface);
-  animation: detailIn 220ms ease-out both;
+  // Near-solid, as it floats over other tiles.
+  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  backdrop-filter: blur(14px);
+
+  // Only the contents fade in, so the tiles underneath never show through the panel.
+  > * {
+    animation: detailIn 220ms ease-out both;
+  }
 
   &.isUnlocked {
     border-color: rgba(var(--accent-rgb), 0.45);
@@ -161,7 +174,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detail {
+  .detail > * {
     animation: none;
   }
 }

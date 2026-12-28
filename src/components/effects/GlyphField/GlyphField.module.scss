@@ -1,18 +1,22 @@
+// Covers the whole page, and clips the canvases where they reach past its ends.
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+
 .canvas {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
-  // 100% (not 100vw) so the fixed canvas matches the content area and never overshoots the reserved
-  // scrollbar gutter.
   width: 100%;
-  // One spare glyph row (set by useGlyphField) below the viewport: the canvas slides up by up to a
-  // row as the page scrolls between whole rows.
-  height: calc(100vh + var(--glyph-spare-row, 0px));
-  // Dynamic viewport unit so the canvas fills the whole mobile screen, including the
-  // home-indicator / address-bar safe area (paired with viewport-fit=cover in index.html).
-  height: calc(100dvh + var(--glyph-spare-row, 0px));
+  // Spare rows (set by useGlyphField) above and below the viewport. The large viewport height, as it
+  // stays put while a phone's toolbar slides.
+  height: calc(100vh + 2 * var(--glyph-spare, 0px));
+  height: calc(100lvh + 2 * var(--glyph-spare, 0px));
   will-change: transform;
-  z-index: -1;
-  pointer-events: none;
   display: block;
 }
