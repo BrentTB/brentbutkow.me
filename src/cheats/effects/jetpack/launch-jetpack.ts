@@ -95,15 +95,26 @@ export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
     body.vy = 0
   }
 
-  const follow = (event: PointerEvent) => {
-    hasMouse = event.pointerType !== 'touch'
+  const followTo = (x: number, y: number, isTouch: boolean, isPress: boolean) => {
+    hasMouse = !isTouch
     if (still) setAboard(hasMouse)
     else if (!hasMouse) setAboard(false)
-    targetX = event.clientX
-    targetY = event.clientY
+    targetX = x
+    targetY = y
     // A click lands where the mouse is, so the arrow has to be there too.
-    if (still || (aboard && event.type === 'pointerdown')) sitOnTarget()
+    if (still || (aboard && isPress)) sitOnTarget()
     if (still) paint(0)
+  }
+  const follow = (event: PointerEvent) =>
+    followTo(
+      event.clientX,
+      event.clientY,
+      event.pointerType === 'touch',
+      event.type === 'pointerdown'
+    )
+  // Pointer events stop once a drag starts scrolling the page. Touch events carry on until the finger lifts.
+  const followFinger = ({ touches: [finger] }: TouchEvent) => {
+    if (finger) followTo(finger.clientX, finger.clientY, true, false)
   }
   const resizeStill = () => {
     resize()
@@ -162,6 +173,7 @@ export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
   window.addEventListener('resize', resizeStill)
   window.addEventListener('pointermove', follow)
   window.addEventListener('pointerdown', follow)
+  window.addEventListener('touchmove', followFinger, { passive: true })
   if (still) paint(0)
   else frameId = requestAnimationFrame(frame)
 
@@ -171,6 +183,7 @@ export function launchJetpack(still: boolean, mouse: Point | null): Jetpack {
       landing = true
       window.removeEventListener('pointermove', follow)
       window.removeEventListener('pointerdown', follow)
+      window.removeEventListener('touchmove', followFinger)
       root.classList.remove(styles.flying)
       if (still) remove()
     },

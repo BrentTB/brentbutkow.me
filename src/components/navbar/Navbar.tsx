@@ -4,7 +4,7 @@ import { routePaths } from '../../routes/routes.paths'
 import styles from './Navbar.module.scss'
 import { ModeToggle } from '../ModeToggle'
 import { useFunMode } from '../../contexts/useFunMode'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useIsomorphicLayoutEffect } from '../utils/useIsomorphicLayoutEffect'
 import { useFocusTrap } from './useFocusTrap'
 import { useStickyHeader } from './useStickyHeader'
@@ -20,7 +20,7 @@ export function Navbar() {
   const navbarRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const { navHidden } = useStickyHeader()
-  const { pathname } = useLocation()
+  const { pathname, key: locationKey } = useLocation()
 
   // Auto-hide is scoped to Recall Radar: that page has its own minimal sticky bar that takes over as
   // you scroll into the data, so the site navbar steps out of the way (and slides back at the top).
@@ -44,6 +44,11 @@ export function Navbar() {
   }, [])
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false)
+
+  // Links outside the menu, like the achievement popup, can be followed while it is open. The menu's own
+  // links close it on click, so it doesn't wait for a page that is still loading. Keyed on the location,
+  // not the path, so a link to the current page closes it too.
+  useEffect(() => setIsMobileMenuOpen(false), [locationKey])
 
   // While the mobile menu is open, trap Tab focus within the navbar and let
   // Escape close it (returning focus to the toggle that opened it).

@@ -97,6 +97,17 @@ describe('useJetpack', () => {
     expect(translate).toHaveBeenLastCalledWith(200, 300)
   })
 
+  it('keeps following a finger once its drag scrolls the page, which ends the pointer events', () => {
+    vi.stubGlobal('matchMedia', stubReducedMotion(true))
+    renderCheatHook(useJetpack)
+    toggle()
+    move(200, 300, 'touch')
+    fireEvent(window, new Event('pointercancel'))
+    fireEvent.touchMove(document.body, { touches: [{ clientX: 210, clientY: 120 }] })
+    expect(translate).toHaveBeenLastCalledWith(210, 120)
+    expect(cursorHidden()).toBe(false)
+  })
+
   it('typed again, gives the cursor back at once and drops off the page', () => {
     renderCheatHook(useJetpack)
     toggle()
