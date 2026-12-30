@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { unlock, VisitorAchievement } from '../achievements/visitor-achievements'
 import { cheatsWorkAt } from '../cheats/cheat-paths'
-import { activateCheat } from '../cheats/cheat-store'
+import { isCheatOn } from '../cheats/cheat-state'
+import { activateCheat, getCheatState } from '../cheats/cheat-store'
 import { useFunMode } from '../contexts/useFunMode'
+import { cvHref } from '../data/cv'
 import { isJokeAllowed, jokes } from '../data/jokes'
 import { routePaths } from '../routes/routes.paths'
 import { downloadCv } from '../utils/download-cv'
@@ -31,23 +34,27 @@ export function useDevConsole() {
     contextRef.current = {
       isFunMode,
       cheatsWorkHere: cheatsWorkAt(pathname),
+      pathname,
+      cvHref,
+      isCheatOn: (cheat) => isCheatOn(getCheatState(), cheat),
+      site: {
+        goTo: (path) => navigate(path),
+        goBack: () => navigate(-1),
+        toggleFun: () => setIsFunMode((current) => !current),
+      },
       openContact: () => navigate(routePaths.contact),
       downloadCv,
-      toggleFun: () => setIsFunMode(!isFunMode),
       activateCheat,
+      onTerminalUsed: () => unlock(VisitorAchievement.usedTerminal),
     }
   })
 
   useEffect(() => {
     const jokeCycle = createShuffledCycle(jokes)
-    window.brent = createDevConsole(() => {
-      const context = contextRef.current!
-      return {
-        ...context,
-        pickJoke: () =>
-          jokeCycle.next((joke) => isJokeAllowed(joke, context.isFunMode))?.joke ?? '',
-      }
-    })
+    window.brent = createDevConsole(() => ({
+      ...contextRef.current!,
+      pickJoke: (isFunMode) => jokeCycle.next((joke) => isJokeAllowed(joke, isFunMode))?.joke ?? '',
+    }))
     if (!greeted) {
       greeted = true
       console.log(`%c${GREETING.title}%c\n${GREETING.body}`, TITLE_STYLE, BODY_STYLE)

@@ -1,11 +1,61 @@
 @use '../../styles/shared' as *;
 
-.pot {
-  position: relative;
+// The pot and the mug stand on the same line, with the mug under the spout.
+.table {
+  display: flex;
+  align-items: flex-end;
   width: max-content;
   max-width: 100%;
-  margin: 0 0 24px;
+  margin: 0 0 calc(2.5em + 34px);
   font-size: clamp(0.8rem, 3.6vw, 1.15rem);
+}
+
+.pot {
+  position: relative;
+  flex: none;
+}
+
+.mug {
+  flex: none;
+  // Narrower than the label's one line, so it wraps under the mug.
+  width: 14ch;
+  margin-left: 0.6ch;
+  // Lets the label hang below the line the pot stands on: its two lines, the gap and the padding.
+  margin-bottom: calc(-2.5em - 14px);
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent);
+  }
+
+  &:active .mugArt {
+    transform: translateY(2px);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.mugArt {
+  display: block;
+  width: max-content;
+  margin: 0 auto 8px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: left;
+  white-space: pre;
+  color: var(--accent);
 }
 
 .art,
@@ -32,32 +82,19 @@
   animation: rise 2.4s calc(var(--i) * -0.8s) ease-in-out infinite;
 }
 
-.wobble {
-  transform-origin: 50% 100%;
-  animation: wobble 480ms ease-out;
+// Tips onto the corner nearest the mug.
+.pour {
+  transform-origin: 75% 100%;
+  animation: pour 900ms ease-in-out;
 }
 
 .reply {
-  // Holds two lines, so a longer reply doesn't move the button.
+  // Holds two lines, so a longer reply doesn't move the note.
   min-height: 3.2em;
   max-width: 44ch;
-  margin: 0 0 16px;
+  margin: 0;
   font-size: 1.1rem;
   color: var(--text);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.ask {
-  @include primary-pill;
-}
-
-.home {
-  @include bar-button;
 }
 
 .note {
@@ -84,18 +121,16 @@
   }
 }
 
-@keyframes wobble {
-  25% {
-    transform: rotate(-4deg);
-  }
-  60% {
-    transform: rotate(3deg);
+@keyframes pour {
+  35%,
+  65% {
+    transform: rotate(16deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .puff,
-  .wobble {
+  .pour {
     animation: none;
   }
 }

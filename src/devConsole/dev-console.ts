@@ -1,28 +1,79 @@
 import { Cheat, cheatForCode, CHEATS_REFUSED } from '../cheats/cheat-codes'
+import {
+  endsChain,
+  needsScreen,
+  runSiteAction,
+  Site,
+} from '../pages/Home/components/Terminal/terminal-actions'
+import {
+  CHAIN_ERROR,
+  execute,
+  splitChain,
+  TerminalActionType,
+  TerminalContext,
+} from '../pages/Home/components/Terminal/terminal-engine'
 
-export type DevConsoleContext = {
-  isFunMode: boolean
+export type DevConsoleContext = Omit<TerminalContext, 'pickJoke'> & {
   /** Null Space keeps the cheats to itself. */
   cheatsWorkHere: boolean
-  pickJoke: () => string
+  pickJoke: (isFunMode: boolean) => string
+  site: Site
   openContact: () => void
   downloadCv: () => boolean
-  toggleFun: () => void
   activateCheat: (cheat: Cheat) => void
+  onTerminalUsed: () => void
 }
 
 export const GREETING = {
   title: '~bb',
-  body: "Hi. If you're reading this, we should probably talk.\nType brent.help() to see what works in here.",
+  body: "Hi. If you're reading this, we'd probably get along.\nSomething interesting might happen if you type brent.help()",
 }
 
-export const HELP = [
-  'brent.hire()          opens the contact page',
-  'brent.cv()            downloads my CV',
-  'brent.joke()          one dad joke, on the house',
-  'brent.fun()           flips Fun mode',
-  "brent.cheat('CODE')   if you know one",
-].join('\n')
+const TRY_FUN = `${CHEATS_REFUSED} Try brent.fun() first.`
+const NOT_IN_NULL_SPACE = 'Not in Null Space. You have to earn that one.'
+export const NEEDS_SCREEN = 'That one only works in the real terminal, on the home page.'
+
+/** Firefox prints a returned string in quotes, which would push only its first line out of place. */
+const block = (lines: string[]): string =>
+  lines.length > 1 ? `\n${lines.join('\n')}` : (lines[0] ?? '')
+
+export const HELP = block([
+  'brent.hire()               opens the contact page',
+  'brent.cv()                 downloads my CV',
+  'brent.joke()               one dad joke, on the house',
+  'brent.fun()                flips Fun mode',
+  "brent.cheat('CODE')        if you know one",
+  "brent.terminal('command')  runs anything the home page terminal can",
+])
+
+/** Runs a line as the home terminal would, and returns everything it printed. */
+function runLine(line: string, context: DevConsoleContext): string {
+  const commands = splitChain(line)
+  if (commands.includes('')) return line.trim() ? CHAIN_ERROR : ''
+  const printed: string[] = []
+  // Flipping the mode only reaches the page after this call, so the rest of the line keeps its own count.
+  let { isFunMode } = context
+  for (const command of commands) {
+    const result = execute(command, {
+      ...context,
+      isFunMode,
+      pickJoke: () => context.pickJoke(isFunMode),
+    })
+    if (needsScreen(result.action)) {
+      printed.push(NEEDS_SCREEN)
+      break
+    }
+    if (result.action.type === TerminalActionType.cheat && !context.cheatsWorkHere) {
+      printed.push(NOT_IN_NULL_SPACE)
+      break
+    }
+    printed.push(...(result.offersFun ? [TRY_FUN] : result.output))
+    runSiteAction(result.action, context.site)
+    if (result.action.type === TerminalActionType.toggleFun) isFunMode = !isFunMode
+    if (endsChain(result)) break
+  }
+  return block(printed)
+}
 
 /**
  * The `brent` object in the browser console. Every call returns the line the console prints. `context`
@@ -36,10 +87,13 @@ export function createDevConsole(context: () => DevConsoleContext) {
       return 'Opening the contact page. Good choice.'
     },
     cv: () => (context().downloadCv() ? 'Downloading my CV.' : "There's no CV to download yet."),
-    joke: () => context().pickJoke(),
+    joke: () => {
+      const { pickJoke, isFunMode } = context()
+      return pickJoke(isFunMode)
+    },
     fun: () => {
-      const { isFunMode, toggleFun } = context()
-      toggleFun()
+      const { isFunMode, site } = context()
+      site.toggleFun()
       return isFunMode ? 'Back to business.' : 'Fun mode on. Things may wobble.'
     },
     // Typed by hand into a console, so it could be given anything.
@@ -48,10 +102,15 @@ export function createDevConsole(context: () => DevConsoleContext) {
       if (typeof code !== 'string') return "It needs a code, like brent.cheat('CODE')."
       const cheat = cheatForCode(code)
       if (!cheat) return "That's not one of them."
-      if (!isFunMode) return `${CHEATS_REFUSED} Try brent.fun() first.`
-      if (!cheatsWorkHere) return 'Not in Null Space. You have to earn that one.'
+      if (!isFunMode) return TRY_FUN
+      if (!cheatsWorkHere) return NOT_IN_NULL_SPACE
       activateCheat(cheat)
       return 'cheat activated'
+    },
+    terminal: (line?: unknown) => {
+      if (typeof line !== 'string') return "It needs a command, like brent.terminal('ls')."
+      context().onTerminalUsed()
+      return runLine(line, context())
     },
   }
 }

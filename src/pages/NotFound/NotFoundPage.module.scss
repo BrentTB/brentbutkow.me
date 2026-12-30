@@ -52,25 +52,6 @@
   touch-action: none; /* prevent page scroll while dragging the canvas on touch devices */
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 20px;
-  border-radius: 12px;
-  font-weight: 700;
-  background: linear-gradient(120deg, var(--accent), rgba(var(--accent-rgb), 0.6));
-  color: var(--bg);
-  box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.3);
-  transition: transform 150ms ease;
-}
-
-.button:hover,
-.button:focus-visible {
-  transform: translateY(-1px);
-}
-
 .controlsPanel {
   width: min(760px, 100%);
   display: flex;

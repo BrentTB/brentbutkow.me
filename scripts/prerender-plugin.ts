@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { routesMeta, RouteMeta, SITE_URL, DEFAULT_OG_IMAGE } from '../src/routes/routes.meta'
 import { routePaths } from '../src/routes/routes.paths'
-import { CURL_CARD_FILE, renderCurlCard } from './curl-card'
+import { CURL_CARD_FILE, renderCurlCard } from '../src/curlCard/curl-card'
 
 function escapeHtml(value: string): string {
   return value

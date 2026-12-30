@@ -4,6 +4,7 @@
 // routes.config.tsx spreads these entries into the route table — this file is the single
 // source of truth for what search engines and social scrapers see per route.
 
+import { SITE_DESCRIPTION } from '../data/tagline'
 import { routePaths } from './routes.paths'
 import { funStuffSubRoutes } from '../pages/FunStuff/data'
 import { gamesSubRoutes } from '../pages/FunStuff/subpages/Games/data'
@@ -45,8 +46,7 @@ export const routesMeta: Record<string, RouteMeta> = {
   [routePaths.home]: {
     tabIcon: '~bb',
     title: 'Brent Butkow — Full-stack engineer',
-    description:
-      'Full-stack engineer at Foodcomply. Building cloud infrastructure and web apps, with a side of wacky projects and dad jokes.',
+    description: SITE_DESCRIPTION,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Person',

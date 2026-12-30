@@ -20,8 +20,8 @@ completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/term
 | `sudo make-me-a-sandwich`                  | "Okay." Any other `sudo` gets the sudoers warning                                                     |
 | `fun`                                      | Flips the Professional/Fun toggle                                                                     |
 | `rm -rf /` (also `.`, `*`, `~`, `./*` …)   | Fake delete, then lands on the 404 page at `/dev/null`                                                |
-| `ls -a` / `tree -a`                        | Shows the hidden `.404/` folder and the dotfiles below                                                |
-| `cd .404`                                  | Walks into the 404 page                                                                               |
+| `ls -a` / `tree -a`                        | Shows the hidden `.404/` and `.coffee/` folders and the dotfiles below                                |
+| `cd .404`                                  | Walks into the 404 page. `cd .coffee` walks into the teapot                                           |
 | `cat .the-game`                            | "You just lost the game."                                                                             |
 | `cat .homework`                            | Rickroll in a new tab                                                                                 |
 | `cat .eyebrow`                             | Explains the line below                                                                               |
@@ -35,6 +35,7 @@ completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/term
 | `cmatrix` / `matrix`                       | Fullscreen green glyph rain; any key or click exits                                                   |
 | `screensaver`                              | Starts the bouncing ~bb straight away, in either mode (see Screensaver)                               |
 | `brew coffee`                              | "418: I'm a teapot", then the teapot page. `brew tea` is fine, anything else gets refused             |
+| `curl brentbutkow.me`                      | Prints the card the real curl gets. `/coffee` answers 418, any other host fails                       |
 | `cat cv.pdf`                               | Downloads the CV (listed in Tab completion, but not in `help`)                                        |
 | `cd projects/nimble-toolbox.url`           | Projects on their own domain are `.url` link files: `cat` reads, `cd` opens                           |
 
@@ -118,7 +119,7 @@ The tab icon is a terminal path. Source: [src/favicon/](src/favicon/).
 ## Screensaver
 
 Leave a Fun-mode page alone for 90 seconds and ~bb bounces around a black screen, changing colour at
-every wall. It hits a corner exactly once, 30 to 75 seconds in, which earns a trophy. Any key, click,
+every wall. It hits one of the four corners, picked at random, exactly once, 30 to 75 seconds in, which earns a trophy. Any key, click,
 scroll or real mouse movement wakes the page. Source: [src/screensaver/](src/screensaver/).
 
 It never starts by itself in Professional mode, under reduced motion, on the pages under Fun Stuff, with
@@ -128,9 +129,10 @@ a dialog open or while a field has focus. Under reduced motion the terminal comm
 
 - **`curl -L brentbutkow.me`.** curl, Wget and HTTPie get a text business card instead of the page. The
   `-L` follows Vercel's redirect to https; `curl https://brentbutkow.me` works without it. The build
-  writes it from [curl-card.ts](scripts/curl-card.ts), and [vercel.json](vercel.json) decides who gets it.
+  writes it from [curl-card.ts](src/curlCard/curl-card.ts), and [vercel.json](vercel.json) decides who gets it.
 - **Browser console.** Says hello and leaves a `brent` object there: `brent.help()`, `hire()`, `cv()`,
-  `joke()`, `fun()` and `cheat('CODE')`. [src/devConsole/](src/devConsole/)
+  `joke()`, `fun()`, `cheat('CODE')` and `terminal('command')`, which runs anything the home terminal
+  can except the commands that need it on screen. [src/devConsole/](src/devConsole/)
 - **`/coffee`.** A teapot that won't make coffee, with a real HTTP 418 status on the live site. Keep
   asking and it gives in. [TeapotPage.tsx](src/pages/Teapot/TeapotPage.tsx)
 

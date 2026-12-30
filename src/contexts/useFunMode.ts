@@ -1,8 +1,8 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, Dispatch, SetStateAction } from 'react'
 
 export type FunModeContextType = {
   isFunMode: boolean
-  setIsFunMode: (value: boolean) => void
+  setIsFunMode: Dispatch<SetStateAction<boolean>>
 }
 
 export const FunModeContext = createContext<FunModeContextType | undefined>(undefined)

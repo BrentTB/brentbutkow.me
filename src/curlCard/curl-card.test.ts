@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { contactPlatforms } from '../src/pages/ContactMe/data'
-import { routePaths } from '../src/routes/routes.paths'
-import { CARD_WIDTH, CURL_CARD_FILE, renderCurlCard, wrap } from './curl-card'
+import { contactPlatforms } from '../pages/ContactMe/data'
+import { routePaths } from '../routes/routes.paths'
+import { CARD_WIDTH, CURL_CARD_FILE, plainCurlCard, wrap } from './curl-card'
 
 type VercelRoute = {
   src: string
@@ -13,17 +13,13 @@ type VercelRoute = {
 
 const { routes }: { routes: VercelRoute[] } = JSON.parse(readFileSync('vercel.json', 'utf8'))
 
-// eslint-disable-next-line no-control-regex
-const plain = (text: string) => text.replace(/\u001b\[[\d;]*m/g, '')
-
-describe('renderCurlCard', () => {
+describe('the card', () => {
   it('lines up every row of the box once the colour codes are gone', () => {
-    const rows = plain(renderCurlCard()).split('\n').filter(Boolean)
-    expect(new Set(rows.map((row) => row.length))).toEqual(new Set([CARD_WIDTH]))
+    expect(new Set(plainCurlCard().map((row) => row.length))).toEqual(new Set([CARD_WIDTH]))
   })
 
   it('lists every way to get in touch', () => {
-    const card = plain(renderCurlCard())
+    const card = plainCurlCard().join('\n')
     for (const { url } of contactPlatforms) {
       expect(card).toContain(url.replace(/^(mailto:|https:\/\/)/, ''))
     }

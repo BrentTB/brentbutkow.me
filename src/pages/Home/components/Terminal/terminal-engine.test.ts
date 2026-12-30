@@ -2,11 +2,13 @@ import { describe, it, expect } from 'vitest'
 import { completions, execute, TerminalActionType, TerminalContext } from './terminal-engine'
 import { routePaths } from '../../../../routes/routes.paths'
 import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
+import { plainCurlCard } from '../../../../curlCard/curl-card'
 import { TEAPOT_ERROR } from '../../../Teapot/data'
 import { projects } from '../../../Projects/data'
 import { Cheat, cheatIds, cheats, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
 
 const ctx: TerminalContext = {
+  pathname: routePaths.home,
   isFunMode: false,
   cvHref: null,
   pickJoke: () => 'a joke',
@@ -105,6 +107,30 @@ describe('execute — navigation commands', () => {
     expect(result.action.type).toBe(TerminalActionType.navigate)
     expect(result.action.path).toBe('/404')
     expect(result.output).toEqual([]) // empty output → no navigate delay
+  })
+
+  it('the coffee page is a hidden folder that works like .404', () => {
+    expect(execute('cd .coffee', ctx)).toEqual({
+      output: [],
+      action: { type: TerminalActionType.navigate, path: routePaths.coffee },
+    })
+    expect(execute('ls .coffee', ctx).output).toEqual(['.coffee'])
+    expect(execute('tree .coffee', ctx).output).toEqual(['.coffee/'])
+    expect(execute('cat .coffee', ctx).output).toEqual([routesMeta[routePaths.coffee].description])
+    expect(completions('cd .co')).toEqual(['cd .coffee'])
+    expect(execute('cd coffee', ctx).failed).toBe(true)
+    for (const command of ['ls', 'tree']) {
+      expect(execute(command, ctx).output.join('\n')).not.toContain('coffee')
+      expect(execute(`${command} -a`, ctx).output.join('\n')).toContain('.coffee/')
+    }
+  })
+
+  it('goes home from any other page', () => {
+    const elsewhere = { ...ctx, pathname: routePaths.contact }
+    for (const command of ['cd', 'cd ~', 'cd /']) {
+      expect(execute(command, elsewhere).action.path).toBe(routePaths.home)
+    }
+    expect(execute('pwd', elsewhere).output).toEqual([`~${routePaths.contact}`])
   })
 
   it('the dotless 404 is not a cd target', () => {
@@ -602,5 +628,39 @@ describe('cheat codes', () => {
   it('lists the clue file with the hidden files', () => {
     expect(execute('ls -a', ctx).output[0]).toContain('.cheats')
     expect(execute('ls', ctx).output[0]).not.toContain('.cheats')
+  })
+})
+
+describe('curl', () => {
+  it.each([
+    'brentbutkow.me',
+    '-L brentbutkow.me',
+    'http://brentbutkow.me',
+    'https://www.brentbutkow.me/',
+    '-sL HTTPS://BrentButkow.me',
+  ])('prints the card the real curl gets (%s)', (args) => {
+    const result = execute(`curl ${args}`, ctx)
+    expect(result.output).toEqual(plainCurlCard())
+    expect(result.art).toBe(true)
+  })
+
+  it('gets a 418 from the coffee page', () => {
+    for (const address of ['brentbutkow.me/coffee', 'https://brentbutkow.me/coffee/']) {
+      expect(execute(`curl ${address}`, ctx).output).toEqual([TEAPOT_ERROR])
+    }
+  })
+
+  it('reads the title of any other page, and fails on one that is not there', () => {
+    const { title } = routesMeta[routePaths.contact]
+    expect(execute('curl brentbutkow.me/contact', ctx).output[0]).toContain(title)
+    expect(execute('curl brentbutkow.me/narnia', ctx).failed).toBe(true)
+  })
+
+  it('fails for every other host, and for none', () => {
+    const result = execute('curl https://example.com/coffee', ctx)
+    expect(result.output).toEqual(['curl: (6) Could not resolve host: example.com'])
+    expect(result.failed).toBe(true)
+    expect(execute('curl brentbutkow.me.evil.com', ctx).failed).toBe(true)
+    expect(execute('curl -L', ctx).failed).toBe(true)
   })
 })

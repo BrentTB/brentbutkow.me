@@ -1,4 +1,5 @@
 import { HeroActionVariant, HeroContent } from '../../data/data.types'
+import { TAGLINE } from '../../data/tagline'
 
 export const heroContent: HeroContent = {
   eyebrow: 'Full-stack engineer',
@@ -21,8 +22,7 @@ export const heroContent: HeroContent = {
     'According to all known laws of aviation there is no way that a bee should be able to fly...',
   ],
   title: 'Brent Butkow',
-  subtitle:
-    'Building compliance tools by day and designing wacky projects at night. Loving dad jokes around the clock.',
+  subtitle: TAGLINE,
   subtitleFun: 'A joke lover, video game player, wacky algorithm creator, and biltong connoisseur.',
   actions: [
     {

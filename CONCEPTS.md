@@ -58,7 +58,8 @@ Every easter egg is listed in [EASTER_EGGS.md](EASTER_EGGS.md).
 ### Home terminal
 
 - Commands and Tab completion, without React: [terminal-engine.ts](src/pages/Home/components/Terminal/terminal-engine.ts)
-- Input, history and side effects: [useTerminal.ts](src/pages/Home/components/Terminal/useTerminal.ts)
+- Input and history: [useTerminal.ts](src/pages/Home/components/Terminal/useTerminal.ts)
+- What commands do to the rest of the site, shared with `brent.terminal()`: [terminal-actions.ts](src/pages/Home/components/Terminal/terminal-actions.ts)
 
 ### Visitor trophies
 
@@ -94,7 +95,7 @@ The ~bb that bounces around an idle Fun-mode page.
 
 ### Outside the page
 
-- Text card for curl: [curl-card.ts](scripts/curl-card.ts), served by the user-agent rule in [vercel.json](vercel.json)
+- Text card for curl: [curl-card.ts](src/curlCard/curl-card.ts), served by the user-agent rule in [vercel.json](vercel.json) and printed by the terminal's `curl`
 - `brent` in the browser console: [dev-console.ts](src/devConsole/dev-console.ts)
 - Teapot page and its 418 status: [TeapotPage.tsx](src/pages/Teapot/TeapotPage.tsx), [vercel.json](vercel.json)
 

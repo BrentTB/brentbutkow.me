@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import styles from './NotFoundPage.module.scss'
 import { useFunMode } from '../../contexts/useFunMode'
+import { BackHome } from '../../components/BackHome/BackHome'
 import { ShellError } from '../../components/ShellError/ShellError'
 import { useParticleField } from './useParticleField'
 import { unlock, VisitorAchievement } from '../../achievements/visitor-achievements'
@@ -101,9 +102,7 @@ export function NotFoundPage() {
             </>
           )}
         </div>
-        <Link to="/" className={styles.button}>
-          Back to home
-        </Link>
+        <BackHome />
       </div>
     </main>
   )

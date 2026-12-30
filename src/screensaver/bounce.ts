@@ -4,6 +4,9 @@ export type Room = { width: number; height: number }
 export type Flight = {
   /** When, in ms from the start, the logo lands exactly in a corner. */
   cornerAtMs: number
+  /** Which corner that is: the path is worked out for the top left one, then mirrored. */
+  mirrorX: boolean
+  mirrorY: boolean
 }
 
 export type LogoPosition = { x: number; y: number; bounces: number }
@@ -26,21 +29,31 @@ function fold(distance: number, span: number): number {
 const wallsCrossed = (from: number, to: number, span: number): number =>
   span <= 0 ? 0 : Math.floor(to / span) - Math.floor(from / span)
 
-/** `random` is a number from 0 up to 1. */
-export const planFlight = (random: number): Flight => ({
-  cornerAtMs: CORNER_WINDOW_MS.from + random * (CORNER_WINDOW_MS.to - CORNER_WINDOW_MS.from),
+/** Each call to `random` gives a number from 0 up to 1. */
+export const planFlight = (random: () => number): Flight => ({
+  cornerAtMs: CORNER_WINDOW_MS.from + random() * (CORNER_WINDOW_MS.to - CORNER_WINDOW_MS.from),
+  mirrorX: random() < 0.5,
+  mirrorY: random() < 0.5,
 })
+
+const mirror = (at: number, span: number): number => Math.max(0, span) - at
 
 /**
  * Where the logo is at a moment. The path is worked out backwards from the corner it is due to hit, so
  * the hit is exact in a window of any size.
  */
-export function logoAt(elapsedMs: number, { cornerAtMs }: Flight, room: Room): LogoPosition {
+export function logoAt(
+  elapsedMs: number,
+  { cornerAtMs, mirrorX, mirrorY }: Flight,
+  room: Room
+): LogoPosition {
   const seconds = (elapsedMs - cornerAtMs) / 1000
   const startSeconds = -cornerAtMs / 1000
+  const x = fold(seconds * SPEED_X, room.width)
+  const y = fold(seconds * SPEED_Y, room.height)
   return {
-    x: fold(seconds * SPEED_X, room.width),
-    y: fold(seconds * SPEED_Y, room.height),
+    x: mirrorX ? mirror(x, room.width) : x,
+    y: mirrorY ? mirror(y, room.height) : y,
     bounces:
       wallsCrossed(startSeconds * SPEED_X, seconds * SPEED_X, room.width) +
       wallsCrossed(startSeconds * SPEED_Y, seconds * SPEED_Y, room.height),

@@ -87,7 +87,8 @@ export const visitorAchievementCopy: Record<VisitorAchievement, VisitorAchieveme
   },
   [VisitorAchievement.sawCornerHit]: {
     title: 'Right in the corner',
-    description: "Saw the screensaver hit the corner. I hope you weren't meant to be working.",
+    description:
+      "Saw the screensaver hit the corner. You really have a lot of time on your hands, don't you?",
   },
   [VisitorAchievement.completionist]: {
     title: 'Completionist',

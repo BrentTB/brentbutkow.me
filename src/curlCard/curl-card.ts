@@ -1,11 +1,12 @@
 // The text card the home page answers with when it is fetched from a command line. The build writes it
-// to a static file, and a user-agent rule in vercel.json serves that file in place of index.html.
+// to a static file, and a user-agent rule in vercel.json serves that file in place of index.html. The
+// home terminal's `curl` prints the same card without the colours.
 
-import { contactPlatforms } from '../src/pages/ContactMe/data'
-import { heroContent } from '../src/pages/Home/data'
-import { TERMINAL_PROMPT } from '../src/data/terminal-prompt'
-import { routesMeta, SITE_URL } from '../src/routes/routes.meta'
-import { routePaths } from '../src/routes/routes.paths'
+import { contactPlatforms } from '../pages/ContactMe/data'
+import { heroContent } from '../pages/Home/data'
+import { TERMINAL_PROMPT } from '../data/terminal-prompt'
+import { routesMeta, SITE_URL } from '../routes/routes.meta'
+import { routePaths } from '../routes/routes.paths'
 
 export const CURL_CARD_FILE = 'curl-card.txt'
 
@@ -18,6 +19,8 @@ const RESET = '\u001b[0m'
 const GOLD = '\u001b[38;5;179m'
 const BOLD = '\u001b[1m'
 const DIM = '\u001b[2m'
+
+const SIGN_OFF = 'It looks better in a browser. With extra easter eggs to boot.'
 
 type Part = { text: string; style?: string }
 
@@ -70,10 +73,17 @@ export function renderCurlCard(): string {
     ),
     row(),
     command(`open ${SITE_URL}`),
-    row({ text: "It looks better in a browser. There's a terminal, too." }),
+    ...wrap(SIGN_OFF, INNER_WIDTH).map((text) => row({ text })),
     row(),
     border('╰', '╯'),
     '',
   ]
   return `${lines.join('\n')}\n`
 }
+
+// eslint-disable-next-line no-control-regex
+const COLOUR_CODES = /\u001b\[[\d;]*m/g
+
+/** The card's lines without colour codes or the blank lines around it. */
+export const plainCurlCard = (): string[] =>
+  renderCurlCard().replace(COLOUR_CODES, '').split('\n').filter(Boolean)

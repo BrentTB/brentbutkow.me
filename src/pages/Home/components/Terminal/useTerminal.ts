@@ -2,16 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useFunMode } from '../../../../contexts/useFunMode'
 import { isJokeAllowed, jokes } from '../../../../data/jokes'
-import { queueEyebrowText } from '../../eyebrow-queue'
 import { Joke } from '../../../../data/jokes.types'
 import { createShuffledCycle, ShuffledCycle } from '../../../../utils/shuffled-cycle'
 import { cvHref } from '../../../../data/cv'
-import { startScreensaver } from '../../../../screensaver/screensaver-store'
-import { downloadCv } from '../../../../utils/download-cv'
 import { isCheatOn } from '../../../../cheats/cheat-state'
 import { SWITCH_TO_FUN } from '../../../../components/CheatHud/SwitchToFun'
-import { activateCheat, getCheatState } from '../../../../cheats/cheat-store'
+import { getCheatState } from '../../../../cheats/cheat-store'
 import { TRAIN_DURATION_MS } from './ascii'
+import { endsChain, runSiteAction, Site } from './terminal-actions'
 import {
   CHAIN_ERROR,
   completions,
@@ -21,6 +19,7 @@ import {
   splitChain,
   TerminalActionType,
 } from './terminal-engine'
+import { routePaths } from '../../../../routes/routes.paths'
 import { unlock, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
 export const TerminalLineKind = {
@@ -106,11 +105,21 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
     []
   )
 
+  const site = useMemo<Site>(
+    () => ({
+      goTo: (path) => navigate(path),
+      goBack: () => navigate(-1),
+      toggleFun: () => setIsFunMode(!isFunMode),
+    }),
+    [navigate, isFunMode, setIsFunMode]
+  )
+
   // Runs one command and returns whether a chain can carry on after it.
   const runCommand = useCallback(
     (command: string, rest: string[]): boolean => {
       const result = execute(command, {
         isFunMode,
+        pathname: routePaths.home,
         cvHref,
         pickJoke,
         isCheatOn: (cheat) => isCheatOn(getCheatState(), cheat),
@@ -130,39 +139,11 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
           : [])
       )
 
-      switch (result.action.type) {
-        case TerminalActionType.navigate: {
-          const path = result.action.path
-          if (!path) break
-          if (result.output.length > 0) {
-            clearTimeout(navigateTimeout.current)
-            navigateTimeout.current = setTimeout(() => navigate(path), NAVIGATE_AFTER_OUTPUT_MS)
-          } else {
-            navigate(path)
-          }
-          return false
-        }
-        case TerminalActionType.back:
-          navigate(-1)
-          return false
-        case TerminalActionType.openExternal:
-          if (result.action.path) {
-            // An anchor click, not window.open: a real user-initiated navigation that popup blockers
-            // allow (window.open with a features string reads as a popup and gets blocked on deployed
-            // origins, even though localhost lets it through). Mirrors SafeLink and the CV download.
-            const link = document.createElement('a')
-            link.href = result.action.path
-            link.target = '_blank'
-            link.rel = 'noopener noreferrer'
-            link.click()
-          }
-          break
-        case TerminalActionType.setEyebrow:
-          if (result.action.text) queueEyebrowText(result.action.text)
-          break
+      const { action } = result
+      switch (action.type) {
         case TerminalActionType.animate:
           clearTimeout(animationTimeout.current)
-          setAnimation(result.action.text ?? '')
+          setAnimation(action.text ?? '')
           animationTimeout.current = setTimeout(cancelAnimation, TRAIN_DURATION_MS)
           break
         case TerminalActionType.toggleFullscreen:
@@ -176,32 +157,34 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
             return TerminalMode.matrix
           })
           break
-        case TerminalActionType.toggleFun:
-          // The rest waits for the page to change over, and is then read in the new mode.
-          afterModeSwitch.current = rest
-          setIsFunMode(!isFunMode)
-          return false
-        case TerminalActionType.downloadCv:
-          downloadCv()
-          break
-        case TerminalActionType.screensaver:
-          startScreensaver()
-          break
-        case TerminalActionType.cheat:
-          if (result.action.cheat) activateCheat(result.action.cheat)
-          break
         case TerminalActionType.clear:
           setLines([])
           break
         case TerminalActionType.exit:
           onExit()
           return false
-        case TerminalActionType.none:
+        case TerminalActionType.navigate:
+          clearTimeout(navigateTimeout.current)
+          if (result.output.length > 0) {
+            navigateTimeout.current = setTimeout(
+              () => runSiteAction(action, site),
+              NAVIGATE_AFTER_OUTPUT_MS
+            )
+          } else {
+            runSiteAction(action, site)
+          }
           break
+        case TerminalActionType.toggleFun:
+          // The rest waits for the page to change over, and is then read in the new mode.
+          afterModeSwitch.current = rest
+          runSiteAction(action, site)
+          return false
+        default:
+          runSiteAction(action, site)
       }
-      return !result.failed
+      return !endsChain(result)
     },
-    [isFunMode, navigate, onExit, pickJoke, print, setIsFunMode, cancelAnimation]
+    [isFunMode, onExit, pickJoke, print, site, cancelAnimation]
   )
 
   const runChain = useCallback(

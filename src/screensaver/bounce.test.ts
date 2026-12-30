@@ -1,17 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import { CORNER_WINDOW_MS, logoAt, planFlight, Room } from './bounce'
+import { CORNER_WINDOW_MS, Flight, logoAt, planFlight, Room } from './bounce'
 
 const rooms: Room[] = [
   { width: 1200, height: 700 },
   { width: 200, height: 600 },
 ]
-const flight = planFlight(0.5)
+const flight: Flight = { cornerAtMs: 50_000, mirrorX: false, mirrorY: false }
+const corners = [
+  { mirrorX: false, mirrorY: false },
+  { mirrorX: true, mirrorY: false },
+  { mirrorX: false, mirrorY: true },
+  { mirrorX: true, mirrorY: true },
+]
 
 describe('logoAt', () => {
-  it.each(rooms)('lands exactly in a corner on time ($width x $height)', (room) => {
-    const { x, y } = logoAt(flight.cornerAtMs, flight, room)
-    expect([0, room.width]).toContain(x)
-    expect([0, room.height]).toContain(y)
+  it.each(rooms)('lands exactly in each of the four corners on time ($width x $height)', (room) => {
+    for (const corner of corners) {
+      const { x, y } = logoAt(flight.cornerAtMs, { ...flight, ...corner }, room)
+      expect({ x, y }).toEqual({
+        x: corner.mirrorX ? room.width : 0,
+        y: corner.mirrorY ? room.height : 0,
+      })
+    }
   })
 
   it.each(rooms)('stays inside the window and moves smoothly ($width x $height)', (room) => {
@@ -36,13 +46,27 @@ describe('logoAt', () => {
   })
 
   it('stays put in a window smaller than the logo', () => {
-    expect(logoAt(5000, flight, { width: -10, height: 0 })).toEqual({ x: 0, y: 0, bounces: 0 })
+    for (const corner of corners) {
+      const spot = logoAt(5000, { ...flight, ...corner }, { width: -10, height: 0 })
+      expect(spot).toEqual({ x: 0, y: 0, bounces: 0 })
+    }
   })
 })
 
 describe('planFlight', () => {
   it('keeps the corner hit inside its window', () => {
-    expect(planFlight(0).cornerAtMs).toBe(CORNER_WINDOW_MS.from)
-    expect(planFlight(0.999).cornerAtMs).toBeLessThan(CORNER_WINDOW_MS.to)
+    expect(planFlight(() => 0).cornerAtMs).toBe(CORNER_WINDOW_MS.from)
+    expect(planFlight(() => 0.999).cornerAtMs).toBeLessThan(CORNER_WINDOW_MS.to)
+  })
+
+  it('can pick any of the four corners', () => {
+    const flights = [0.2, 0.8].flatMap((x) =>
+      [0.2, 0.8].map((y) => {
+        const rolls = [0, x, y]
+        return planFlight(() => rolls.shift()!)
+      })
+    )
+    const picked = flights.map(({ mirrorX, mirrorY }) => `${mirrorX} ${mirrorY}`)
+    expect(new Set(picked).size).toBe(corners.length)
   })
 })

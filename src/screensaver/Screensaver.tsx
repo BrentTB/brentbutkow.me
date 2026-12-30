@@ -32,7 +32,7 @@ function BouncingLogo({ still }: { still: boolean }) {
     const screen = screenRef.current
     const logo = logoRef.current
     if (!screen || !logo || still) return
-    const flight = planFlight(Math.random())
+    const flight = planFlight(Math.random)
     const room = { width: 0, height: 0 }
     const measure = () => {
       room.width = screen.clientWidth - logo.offsetWidth

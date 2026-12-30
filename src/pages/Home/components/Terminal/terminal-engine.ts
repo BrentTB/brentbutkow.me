@@ -1,10 +1,11 @@
 import { routePaths } from '../../../../routes/routes.paths'
 import { projects } from '../../../Projects/data'
-import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
+import { browsableRoutePaths, routesMeta, SITE_URL } from '../../../../routes/routes.meta'
 import { Cheat, cheatForCode, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
 import { STEAM_LOCOMOTIVE, cowsay } from './ascii'
 import { cheatSheet } from './cheat-sheet'
 import { TEAPOT_ERROR } from '../../../Teapot/data'
+import { plainCurlCard } from '../../../../curlCard/curl-card'
 
 // ─── Command index ────────────────────────────────────────────────────────────
 //
@@ -31,8 +32,9 @@ import { TEAPOT_ERROR } from '../../../Teapot/data'
 //   sudo make-me-a-sandwich       "Okay." — the punchline; any other sudo gets the sudoers warning
 //   fun                           flips the Fun-mode toggle
 //   rm -rf / (or . ./* * ~ …)     fake delete, then lands on the 404 page
-//   ls -a / tree -a               reveal the hidden entries: the dotfiles below + the '.404/' folder
-//   cd .404                       enter the hidden folder (its real dotted name) — trips to the 404 page
+//   ls -a / tree -a               reveal the hidden entries: the dotfiles below + the '.404/' and
+//                                 '.coffee/' folders
+//   cd .404 / cd .coffee          enter a hidden folder (its real dotted name) — the 404 page, the teapot
 //   cat .the-game                 "You just lost the game."
 //   cat .homework                 rickroll — opens the official video in a new tab
 //   cat .eyebrow                  explains the write below
@@ -48,6 +50,7 @@ import { TEAPOT_ERROR } from '../../../Teapot/data'
 //   cmatrix / matrix              enters fullscreen + rains green glyphs; any key or click exits
 //   screensaver                   starts the bouncing ~bb early; anything dismisses it
 //   brew coffee                   the teapot page, which answers with a real HTTP 418
+//   curl brentbutkow.me           the text card the real curl gets; /coffee is a 418, other hosts fail
 //   I'm [x] / im [x] / i am [x]   the dad joke: "Hi [X], I'm Brent." (fun mode: "I'm the terminal!")
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -142,6 +145,7 @@ const TerminalCommand = {
   matrix: 'matrix',
   screensaver: 'screensaver',
   brew: 'brew',
+  curl: 'curl',
 } as const
 type TerminalCommand = (typeof TerminalCommand)[keyof typeof TerminalCommand]
 
@@ -175,7 +179,7 @@ export const TerminalActionType = {
 } as const
 export type TerminalActionType = (typeof TerminalActionType)[keyof typeof TerminalActionType]
 
-type TerminalAction = {
+export type TerminalAction = {
   type: TerminalActionType
   path?: string
   text?: string
@@ -194,6 +198,8 @@ export type TerminalResult = {
 }
 
 export type TerminalContext = {
+  /** The page the command is run from. Page names are read from the home page wherever that is. */
+  pathname: string
   isFunMode: boolean
   cvHref: string | null
   pickJoke: () => string
@@ -252,20 +258,22 @@ const CHEATS_FILE = '.cheats'
 
 const hiddenFiles = [CHEATS_FILE, EYEBROW_FILE, RICKROLL_FILE, HIDDEN_FILE]
 
-// The hidden folder: unlike the dotfiles you `cat`, this is a place you can enter — `cd .404` walks
-// through it to the not-found page.
-const HIDDEN_DIR = '.404'
+// The hidden folders: unlike the dotfiles you `cat`, these are places you can enter, straight away.
+// `meta` is the route whose description `cat` prints.
+type HiddenDir = { name: string; path: string; meta: string }
+
+const hiddenDirs: HiddenDir[] = [
+  { name: '.404', path: '/404', meta: routePaths.notFound },
+  { name: '.coffee', path: routePaths.coffee, meta: routePaths.coffee },
+]
+
+// Reached only by the real, dotted name; a dotless '404' points at nothing.
+const findHiddenDir = (pathArg: string): HiddenDir | undefined =>
+  hiddenDirs.find(({ name }) => name === pathArg)
 
 // `rm -rf /` lands on the 404 page — any unknown path hits the catch-all route. The path is where
 // everything you deleted went, so the 404's `cd dev/null` line reads as the punchline.
 const RM_CRASH_PATH = '/dev/null'
-
-// `cd .404` jumps straight to the not-found page (no fake-delete theatrics, no delay).
-const NOT_FOUND_PATH = '/404'
-
-// Path commands (ls/cd/cat/tree) reach the hidden folder only by its real, dotted name; a dotless
-// '404' points at nothing.
-const isNotFoundDir = (pathArg: string): boolean => pathArg === HIDDEN_DIR
 
 const HELP_LINES = [
   'help          this list',
@@ -309,7 +317,7 @@ function toSegments(rawPath: string): string[] | null {
 
 /** Whether `ls` or `tree` would find nothing at this path. */
 function isMissingPage(pathArg: string | undefined): boolean {
-  if (!pathArg || isNotFoundDir(pathArg)) return false
+  if (!pathArg || findHiddenDir(pathArg)) return false
   const segments = toSegments(pathArg)
   return !segments || (segments.length > 0 && !findPage(segments))
 }
@@ -319,8 +327,8 @@ function listPages(pathArg: string | undefined, showHidden: boolean): string[] {
   let atRoot = true
   let listed: string[] = []
   if (pathArg) {
-    // The hidden folder has no contents — listing it just echoes its own name, like any leaf page.
-    if (isNotFoundDir(pathArg)) return [HIDDEN_DIR]
+    // A hidden folder has no contents — listing it just echoes its own name, like any leaf page.
+    if (findHiddenDir(pathArg)) return [pathArg]
     const segments = toSegments(pathArg)
     const node = segments ? findPage(segments) : null
     if (segments && segments.length === 0) {
@@ -338,8 +346,10 @@ function listPages(pathArg: string | undefined, showHidden: boolean): string[] {
   // Every page is a place you can cd into, so all render as folders; only files render bare.
   const names = children.map((page) => `${page.name}/`)
   names.push(...linkFilesAt(listed).map((file) => file.name))
-  // Hidden entries live at the site root only — the '.404/' folder plus the cat-able dotfiles.
-  if (showHidden && atRoot) names.unshift(`${HIDDEN_DIR}/`, ...hiddenFiles)
+  // Hidden entries live at the site root only — the hidden folders plus the cat-able dotfiles.
+  if (showHidden && atRoot) {
+    names.unshift(...hiddenDirs.map(({ name }) => `${name}/`), ...hiddenFiles)
+  }
   return [names.join('  ')]
 }
 
@@ -370,8 +380,8 @@ function treePages(showHidden: boolean, scope?: { pathArg: string; cmd: string }
   let rootLabel = '.'
   let atRoot = true
   if (scope) {
-    // The hidden folder is empty — scoping to it just prints the folder itself.
-    if (isNotFoundDir(scope.pathArg)) return [`${HIDDEN_DIR}/`]
+    // A hidden folder is empty — scoping to it just prints the folder itself.
+    if (findHiddenDir(scope.pathArg)) return [`${scope.pathArg}/`]
     const segments = toSegments(scope.pathArg)
     const node = segments && segments.length > 0 ? findPage(segments) : null
     if (segments && segments.length === 0) {
@@ -384,9 +394,9 @@ function treePages(showHidden: boolean, scope?: { pathArg: string; cmd: string }
       atRoot = false
     }
   }
-  // Hidden entries live at the site root only: the '.404/' folder plus the cat-able dotfiles.
+  // Hidden entries live at the site root only: the hidden folders plus the cat-able dotfiles.
   const hidden: TreeEntry[] = [
-    { name: HIDDEN_DIR, children: [] },
+    ...hiddenDirs.map(({ name }) => ({ name, children: [] })),
     ...hiddenFiles.map((name) => ({ name, children: [], isFile: true }) as TreeEntry),
   ]
   const roots = showHidden && atRoot ? [...hidden, ...pages] : pages
@@ -395,21 +405,22 @@ function treePages(showHidden: boolean, scope?: { pathArg: string; cmd: string }
   return lines
 }
 
-function changePage(pathArg: string | undefined): TerminalResult {
-  if (!pathArg || pathArg === '~' || pathArg === '/') {
-    return { output: ['you are already home'], action: none }
-  }
+function goHome(pathname: string): TerminalResult {
+  if (pathname === routePaths.home) return { output: ['you are already home'], action: none }
+  return { output: [], action: { type: TerminalActionType.navigate, path: routePaths.home } }
+}
+
+function changePage(pathArg: string | undefined, pathname: string): TerminalResult {
+  if (!pathArg) return goHome(pathname)
   if (pathArg === '-') {
     return { output: [], action: { type: TerminalActionType.back } }
   }
-  // Entering the hidden folder walks you to the 404 page.
-  if (isNotFoundDir(pathArg)) {
-    return { output: [], action: { type: TerminalActionType.navigate, path: NOT_FOUND_PATH } }
+  const hiddenDir = findHiddenDir(pathArg)
+  if (hiddenDir) {
+    return { output: [], action: { type: TerminalActionType.navigate, path: hiddenDir.path } }
   }
   const segments = toSegments(pathArg)
-  if (segments && segments.length === 0) {
-    return { output: ['you are already home'], action: none }
-  }
+  if (segments && segments.length === 0) return goHome(pathname)
   if (!segments) {
     return fail('cd: already at the top level')
   }
@@ -455,11 +466,8 @@ function catFile(fileArg: string | undefined, ctx: TerminalContext): TerminalRes
       action: none,
     }
   }
-  // The hidden folder maps to the catch-all route — cat it like any page: its own description.
-  if (isNotFoundDir(fileArg)) {
-    const notFoundDescription = routesMeta[routePaths.notFound]?.description
-    if (notFoundDescription) return { output: [notFoundDescription], action: none }
-  }
+  const hiddenDir = findHiddenDir(fileArg)
+  if (hiddenDir) return { output: [routesMeta[hiddenDir.meta].description], action: none }
   // Catting a page prints its one-line description — the same one search engines see.
   const segments = toSegments(fileArg)
   const page = segments && segments.length > 0 ? findPage(segments) : null
@@ -514,6 +522,34 @@ function brew(args: string[]): TerminalResult {
   }
 }
 
+const SITE_HOST = new URL(SITE_URL).host
+
+/** Reads an address the way curl does: the scheme is optional, and `www.` is the same site. */
+function parseAddress(address: string): { host: string; path: string } {
+  const [, host, path = ''] = /^(?:https?:\/\/)?([^/?#]*)([^?#]*)/i.exec(address) ?? []
+  return {
+    host: (host ?? '').toLowerCase().replace(/^www\./, ''),
+    path: path.replace(/\/+$/, '') || routePaths.home,
+  }
+}
+
+function curl(args: string[]): TerminalResult {
+  const address = args.find((arg) => !arg.startsWith('-'))
+  if (!address) return fail('curl: (2) no URL specified')
+  const { host, path } = parseAddress(address)
+  if (host !== SITE_HOST) return fail(`curl: (6) Could not resolve host: ${host}`)
+  if (path === routePaths.home) return { output: plainCurlCard(), action: none, art: true }
+  if (path === routePaths.coffee) return { output: [TEAPOT_ERROR], action: none }
+  if (!browsableRoutePaths.includes(path)) {
+    return fail('curl: (22) The requested URL returned error: 404')
+  }
+  const { title, description } = routesMeta[path]
+  return {
+    output: [`<title>${title}</title>`, `<meta name="description" content="${description}" />`],
+    action: none,
+  }
+}
+
 export function execute(rawInput: string, ctx: TerminalContext): TerminalResult {
   const tokens = rawInput.trim().split(/\s+/)
   const [command, ...args] = tokens
@@ -562,9 +598,12 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
     case TerminalCommand.cd:
     case TerminalCommand.open:
     case TerminalCommand.goto:
-      return changePage(args[0])
+      return changePage(args[0], ctx.pathname)
     case TerminalCommand.pwd:
-      return { output: ['~ - the home page'], action: none }
+      return {
+        output: [ctx.pathname === routePaths.home ? '~ - the home page' : `~${ctx.pathname}`],
+        action: none,
+      }
     case TerminalCommand.joke:
       return { output: [ctx.pickJoke()], action: none }
     case TerminalCommand.clear:
@@ -619,6 +658,8 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
       return { output: [], action: { type: TerminalActionType.screensaver } }
     case TerminalCommand.brew:
       return brew(args)
+    case TerminalCommand.curl:
+      return curl(args)
     case TerminalCommand.try:
       // Pays off the input placeholder — typing `try 'help'` literally instead of `help`.
       if (args.join(' ').replace(/['"]/g, '') === 'help') {
@@ -720,16 +761,14 @@ function commandCompletions(input: string): string[] {
         .filter((file) => file.name.startsWith(partial) && file.name !== partial)
         .map((file) => `${base}${file.name}`)
 
-  // The hidden folder completes for every path command (cd/ls/tree/cat), but stays buried: it's
+  // The hidden folders complete for every path command (cd/ls/tree/cat), but stay buried: they're
   // offered only once you commit past the bare '.' (so `cd .`/`cat .` don't surface it, `.4` does).
-  const hiddenDirMatch =
-    parentSegments.length === 0 &&
-    partial.startsWith('.') &&
-    partial !== '.' &&
-    HIDDEN_DIR.startsWith(partial) &&
-    HIDDEN_DIR !== partial
-      ? [`${base}${HIDDEN_DIR}`]
+  const hiddenDirMatches =
+    parentSegments.length === 0 && partial.startsWith('.') && partial !== '.'
+      ? hiddenDirs
+          .filter(({ name }) => name.startsWith(partial) && name !== partial)
+          .map(({ name }) => `${base}${name}`)
       : []
 
-  return [...pageMatches, ...fileMatches, ...linkMatches, ...hiddenDirMatch].sort()
+  return [...pageMatches, ...fileMatches, ...linkMatches, ...hiddenDirMatches].sort()
 }

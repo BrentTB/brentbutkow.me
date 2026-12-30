@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { SITE_DESCRIPTION, TAGLINE } from './data/tagline'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -235,5 +236,13 @@ describe('site invariants', () => {
     const scss = readFileSync(join(srcDir, 'index.scss'), 'utf8')
     expect(html).toMatch(/<style>[\s\S]*#root\s*{\s*visibility:\s*hidden;?\s*}[\s\S]*<\/style>/)
     expect(scss).toMatch(/#root\s*{[^}]*visibility:\s*visible/)
+  })
+
+  it('index.html and the home social card say the same thing about Brent as the site does', () => {
+    const html = readFileSync(join(rootDir, 'index.html'), 'utf8')
+    const described = [...html.matchAll(/name="description"|og:description|twitter:description/g)]
+    expect(html.split(`content="${SITE_DESCRIPTION}"`)).toHaveLength(described.length + 1)
+    const template = readFileSync(join(rootDir, 'scripts/og/og-template.html'), 'utf8')
+    expect(template).toContain(TAGLINE)
   })
 })
