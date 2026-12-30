@@ -73,7 +73,7 @@ export function isBehind(own: Pane, other: Pane, zoom: number): boolean {
 }
 
 const GLYPHS = 'アイウエオカキクケコサシスセソ0123456789{}[]<>/=+*$#~'
-const STRANDS = 12
+const STRANDS = 18
 const GLYPHS_PER_STRAND = 4
 const TRIP_MS = 5200
 /** How far behind the glyph in front each one flies, as a part of the trip. */
@@ -82,7 +82,9 @@ const GAP = 0.03
 const BOW_PX = 90
 /** The part of a pane, from its edges in, where no strand starts or ends. */
 const MARGIN = 0.1
-const BRIGHTEST = 0.8
+/** Every third strand stands out from the rest. */
+const BRIGHT = 1
+const QUIET = 0.75
 
 export type StreamGlyph = { character: string; x: number; y: number; alpha: number }
 
@@ -154,6 +156,7 @@ export function streamBetween(a: Pane, b: Pane, now: number): StreamGlyph[] {
     const dx = to.x - from.x
     const dy = to.y - from.y
     const length = Math.hypot(dx, dy) || 1
+    const brightness = strand % 3 === 0 ? BRIGHT : QUIET
     const bow = (scatter(strand, trip + 7) - 0.5) * 2 * BOW_PX
     return Array.from({ length: GLYPHS_PER_STRAND }, (_, place) => {
       // The whole strand is in and out again within the trip.
@@ -166,7 +169,10 @@ export function streamBetween(a: Pane, b: Pane, now: number): StreamGlyph[] {
         character: GLYPHS[pick],
         x: from.x + dx * t - (dy / length) * sway,
         y: from.y + dy * t + (dx / length) * sway,
-        alpha: Math.min(1, Math.sin(Math.PI * t) * 3) * BRIGHTEST * (1 - place / GLYPHS_PER_STRAND),
+        alpha:
+          Math.min(1, Math.sin(Math.PI * t) * 3) *
+          brightness *
+          (1 - place / (GLYPHS_PER_STRAND + 1)),
       }
     })
   }).flat()

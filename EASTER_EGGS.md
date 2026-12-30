@@ -127,7 +127,8 @@ Leave a Fun-mode page alone for 90 seconds and ~bb bounces around a black screen
 every wall. It hits one of the four corners, picked at random, exactly once, 30 to 75 seconds in, which earns a trophy. Any key, click,
 scroll or real mouse movement wakes the page. Source: [src/screensaver/](src/screensaver/).
 
-It never starts by itself in Professional mode, under reduced motion, on the pages under Fun Stuff, with
+It never starts by itself in Professional mode, under reduced motion, on the pages under Fun Stuff (the list of games
+aside), with
 a dialog open or while a field has focus. Under reduced motion the terminal command shows it standing still.
 
 ## Load shedding
@@ -148,7 +149,8 @@ Open the site in two windows side by side, both in Fun mode, and short strands o
 random spots in each. Move one and the
 stream follows. Any number of windows join in, and so do the two
 halves of a browser's split view, once the mouse has moved over one of them. Two tabs of one window don't count, since only one of them shows.
-Off under reduced motion and on the pages under Fun Stuff. Nothing on the site hints at it. Source:
+Off under reduced motion and on the pages under Fun Stuff (the list of games
+aside). Nothing on the site hints at it. Source:
 [src/windowLink/](src/windowLink/).
 
 ## Outside the page

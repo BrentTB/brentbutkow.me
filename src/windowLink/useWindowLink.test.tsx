@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { FunModeProvider } from '../contexts/FunModeProvider'
 import { FUN_MODE_CLASS } from '../modes/fun-mode'
 import { funStuffSubRoutes } from '../pages/FunStuff/data'
+import { gamesSubRoutes } from '../pages/FunStuff/subpages/Games/data'
 import { routePaths } from '../routes/routes.paths'
 import { useWindowLink } from './useWindowLink'
 import { PEER_TIMEOUT_MS } from './window-link'
@@ -91,6 +92,14 @@ it('says where a pointer shows the page to be, which its window alone cannot', (
   )
   act(() => vi.advanceTimersByTime(200))
   expect(last()).toMatchObject({ x: 900, y: 200, measured: true })
+})
+
+it('links on the list of games, but not over a game', () => {
+  const games = `${routePaths.funStuff}${funStuffSubRoutes.games}`
+  open(`${games}${gamesSubRoutes.othello}`)
+  expect(FakeChannel.open).toHaveLength(0)
+  open(games)
+  expect(FakeChannel.open).toHaveLength(1)
 })
 
 it('says goodbye and cleans up when it ends', () => {
