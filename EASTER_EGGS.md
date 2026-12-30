@@ -33,6 +33,8 @@ completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/term
 | `cowsay moo`                               | ASCII cow says it                                                                                     |
 | `fullscreen`                               | Terminal grows to fill the screen; Esc shrinks it                                                     |
 | `cmatrix` / `matrix`                       | Fullscreen green glyph rain; any key or click exits                                                   |
+| `screensaver`                              | Starts the bouncing ~bb straight away, in either mode (see Screensaver)                               |
+| `brew coffee`                              | "418: I'm a teapot", then the teapot page. `brew tea` is fine, anything else gets refused             |
 | `cat cv.pdf`                               | Downloads the CV (listed in Tab completion, but not in `help`)                                        |
 | `cd projects/nimble-toolbox.url`           | Projects on their own domain are `.url` link files: `cat` reads, `cd` opens                           |
 
@@ -62,6 +64,7 @@ Copy: [achievements/data.ts](src/achievements/data.ts). Ids: [visitor-achievemen
 | Witness                 | Watch a Gulag Sort run to the end                        |
 | Escape artist           | Scroll to the closing note of Malicious UX               |
 | Cheater                 | Use any cheat code in Fun mode                           |
+| Right in the corner     | See the screensaver hit the corner                       |
 | Completionist           | Every other trophy                                       |
 
 ## Cheat codes
@@ -111,6 +114,25 @@ The tab icon is a terminal path. Source: [src/favicon/](src/favicon/).
 - **zzz.** Switch to another tab and the icon becomes a wave of z's. Come back and the path types
   back in.
 - **Mode flip.** Flipping Professional/Fun clears the path and slides a little switch across.
+
+## Screensaver
+
+Leave a Fun-mode page alone for 90 seconds and ~bb bounces around a black screen, changing colour at
+every wall. It hits a corner exactly once, 30 to 75 seconds in, which earns a trophy. Any key, click,
+scroll or real mouse movement wakes the page. Source: [src/screensaver/](src/screensaver/).
+
+It never starts by itself in Professional mode, under reduced motion, on the pages under Fun Stuff, with
+a dialog open or while a field has focus. Under reduced motion the terminal command shows it standing still.
+
+## Outside the page
+
+- **`curl -L brentbutkow.me`.** curl, Wget and HTTPie get a text business card instead of the page. The
+  `-L` follows Vercel's redirect to https; `curl https://brentbutkow.me` works without it. The build
+  writes it from [curl-card.ts](scripts/curl-card.ts), and [vercel.json](vercel.json) decides who gets it.
+- **Browser console.** Says hello and leaves a `brent` object there: `brent.help()`, `hire()`, `cv()`,
+  `joke()`, `fun()` and `cheat('CODE')`. [src/devConsole/](src/devConsole/)
+- **`/coffee`.** A teapot that won't make coffee, with a real HTTP 418 status on the live site. Keep
+  asking and it gives in. [TeapotPage.tsx](src/pages/Teapot/TeapotPage.tsx)
 
 ## Less obvious Fun-mode extras
 

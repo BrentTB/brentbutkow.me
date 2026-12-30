@@ -1,4 +1,16 @@
 {
+  "routes": [
+    {
+      "src": "/",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(curl|Wget|HTTPie)/.*" }],
+      "dest": "/curl-card.txt"
+    },
+    {
+      "src": "/coffee/?",
+      "dest": "/coffee/index.html",
+      "status": 418
+    }
+  ],
   "redirects": [
     {
       "source": "/recall-radar",

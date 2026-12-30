@@ -4,6 +4,7 @@ import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
 import { Cheat, cheatForCode, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
 import { STEAM_LOCOMOTIVE, cowsay } from './ascii'
 import { cheatSheet } from './cheat-sheet'
+import { TEAPOT_ERROR } from '../../../Teapot/data'
 
 // ─── Command index ────────────────────────────────────────────────────────────
 //
@@ -45,6 +46,8 @@ import { cheatSheet } from './cheat-sheet'
 //   cowsay [text]                 an ASCII cow says [text] (defaults to "moo")
 //   fullscreen                    grows the terminal in place (toggle); Escape shrinks it back
 //   cmatrix / matrix              enters fullscreen + rains green glyphs; any key or click exits
+//   screensaver                   starts the bouncing ~bb early; anything dismisses it
+//   brew coffee                   the teapot page, which answers with a real HTTP 418
 //   I'm [x] / im [x] / i am [x]   the dad joke: "Hi [X], I'm Brent." (fun mode: "I'm the terminal!")
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -137,6 +140,8 @@ const TerminalCommand = {
   fullscreen: 'fullscreen',
   cmatrix: 'cmatrix',
   matrix: 'matrix',
+  screensaver: 'screensaver',
+  brew: 'brew',
 } as const
 type TerminalCommand = (typeof TerminalCommand)[keyof typeof TerminalCommand]
 
@@ -163,6 +168,7 @@ export const TerminalActionType = {
   toggleFun: 'toggleFun',
   downloadCv: 'downloadCv',
   cheat: 'cheat',
+  screensaver: 'screensaver',
   clear: 'clear',
   exit: 'exit',
   none: 'none',
@@ -492,6 +498,22 @@ function removeFile(args: string[]): TerminalResult {
   return fail(`rm: cannot remove '${target}': this site is read-only`)
 }
 
+function brew(args: string[]): TerminalResult {
+  switch (args.join(' ').toLowerCase()) {
+    case 'coffee':
+      return {
+        output: [TEAPOT_ERROR],
+        action: { type: TerminalActionType.navigate, path: routePaths.coffee },
+      }
+    case 'tea':
+      return { output: ["Now you're talking. Give it five minutes."], action: none }
+    case '':
+      return fail('brew: brew what?')
+    default:
+      return fail(`brew: I can't brew ${args.join(' ')}, I'm a teapot`)
+  }
+}
+
 export function execute(rawInput: string, ctx: TerminalContext): TerminalResult {
   const tokens = rawInput.trim().split(/\s+/)
   const [command, ...args] = tokens
@@ -593,6 +615,10 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
     case TerminalCommand.cmatrix:
     case TerminalCommand.matrix:
       return { output: [], action: { type: TerminalActionType.matrix } }
+    case TerminalCommand.screensaver:
+      return { output: [], action: { type: TerminalActionType.screensaver } }
+    case TerminalCommand.brew:
+      return brew(args)
     case TerminalCommand.try:
       // Pays off the input placeholder — typing `try 'help'` literally instead of `help`.
       if (args.join(' ').replace(/['"]/g, '') === 'help') {

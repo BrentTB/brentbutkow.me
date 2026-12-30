@@ -85,6 +85,10 @@ export const visitorAchievementCopy: Record<VisitorAchievement, VisitorAchieveme
     title: 'Cheater',
     description: 'Used a cheat code on a portfolio site. And it worked, somehow.',
   },
+  [VisitorAchievement.sawCornerHit]: {
+    title: 'Right in the corner',
+    description: "Saw the screensaver hit the corner. I hope you weren't meant to be working.",
+  },
   [VisitorAchievement.completionist]: {
     title: 'Completionist',
     description:
@@ -113,5 +117,6 @@ export const VISITOR_ACHIEVEMENT_ORDER: readonly VisitorAchievement[] = [
   VisitorAchievement.watchedGulagSort,
   VisitorAchievement.escapedMaliciousUx,
   VisitorAchievement.usedCheat,
+  VisitorAchievement.sawCornerHit,
   VisitorAchievement.completionist,
 ]

@@ -266,6 +266,12 @@ export const routesMeta: Record<string, RouteMeta> = {
       'Send Brent Butkow a message through the contact form (your name and email are optional), or get in touch by email, LinkedIn or GitHub.',
     ogImage: '/og/contact.png',
   },
+  [routePaths.coffee]: {
+    tabIcon: '418',
+    title: "I'm a teapot — Brent Butkow",
+    description: 'You asked a teapot for coffee.',
+    noindex: true,
+  },
   [routePaths.admin]: {
     tabIcon: '~ad',
     title: 'Admin — Brent Butkow',

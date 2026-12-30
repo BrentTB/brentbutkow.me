@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { completions, execute, TerminalActionType, TerminalContext } from './terminal-engine'
 import { routePaths } from '../../../../routes/routes.paths'
 import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
+import { TEAPOT_ERROR } from '../../../Teapot/data'
 import { projects } from '../../../Projects/data'
 import { Cheat, cheatIds, cheats, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
 
@@ -399,6 +400,21 @@ describe('execute — easter eggs and misc', () => {
     expect(execute("try 'help'", ctx).output[0]).toBe('real funny.')
     expect(execute('try help', ctx).output[0]).toBe('real funny.')
     expect(execute('try harder', ctx).output[0]).toBe("command not found: try (try 'help')")
+  })
+})
+
+describe('brew', () => {
+  it('coffee gets the teapot error, then its page', () => {
+    const result = execute('brew coffee', ctx)
+    expect(result.output).toEqual([TEAPOT_ERROR])
+    expect(result.action).toEqual({ type: TerminalActionType.navigate, path: routePaths.coffee })
+  })
+
+  it('tea works, and anything else fails by name', () => {
+    expect(execute('brew tea', ctx).failed).toBeFalsy()
+    expect(execute('brew install node', ctx)).toMatchObject({ failed: true })
+    expect(execute('brew install node', ctx).output[0]).toContain('install node')
+    expect(execute('brew', ctx).failed).toBe(true)
   })
 })
 

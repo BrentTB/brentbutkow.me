@@ -11,6 +11,7 @@ import { CHAIN_ERROR, FUN_MODE_COMMAND, joinChain } from './terminal-engine'
 import { TerminalLineKind, TerminalMode, useTerminal } from './useTerminal'
 import { Cheat, cheats } from '../../../../cheats/cheat-codes'
 import { getCheatState } from '../../../../cheats/cheat-store'
+import { isScreensaverRunning, stopScreensaver } from '../../../../screensaver/screensaver-store'
 import { CV_DOWNLOAD_NAME } from '../../../../data/cv'
 import { getProgress, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
@@ -47,6 +48,13 @@ describe('useTerminal', () => {
     localStorage.clear()
     document.documentElement.classList.remove('fun-mode')
     takeQueuedEyebrowText()
+  })
+
+  it('starts the screensaver', () => {
+    const { result } = renderTerminal()
+    runCommand(result, 'screensaver')
+    expect(isScreensaverRunning()).toBe(true)
+    act(stopScreensaver)
   })
 
   it('echoes the command and its output into the log', () => {

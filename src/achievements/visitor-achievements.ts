@@ -21,6 +21,7 @@ export const VisitorAchievement = {
   watchedGulagSort: 'watchedGulagSort',
   escapedMaliciousUx: 'escapedMaliciousUx',
   usedCheat: 'usedCheat',
+  sawCornerHit: 'sawCornerHit',
   completionist: 'completionist',
 } as const
 export type VisitorAchievement = (typeof VisitorAchievement)[keyof typeof VisitorAchievement]

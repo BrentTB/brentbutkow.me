@@ -5,7 +5,9 @@ import { isJokeAllowed, jokes } from '../../../../data/jokes'
 import { queueEyebrowText } from '../../eyebrow-queue'
 import { Joke } from '../../../../data/jokes.types'
 import { createShuffledCycle, ShuffledCycle } from '../../../../utils/shuffled-cycle'
-import { CV_DOWNLOAD_NAME, cvHref } from '../../../../data/cv'
+import { cvHref } from '../../../../data/cv'
+import { startScreensaver } from '../../../../screensaver/screensaver-store'
+import { downloadCv } from '../../../../utils/download-cv'
 import { isCheatOn } from '../../../../cheats/cheat-state'
 import { SWITCH_TO_FUN } from '../../../../components/CheatHud/SwitchToFun'
 import { activateCheat, getCheatState } from '../../../../cheats/cheat-store'
@@ -179,16 +181,12 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
           afterModeSwitch.current = rest
           setIsFunMode(!isFunMode)
           return false
-        case TerminalActionType.downloadCv: {
-          if (cvHref) {
-            const anchor = document.createElement('a')
-            anchor.href = cvHref
-            anchor.download = CV_DOWNLOAD_NAME
-            anchor.click()
-            unlock(VisitorAchievement.downloadedCv)
-          }
+        case TerminalActionType.downloadCv:
+          downloadCv()
           break
-        }
+        case TerminalActionType.screensaver:
+          startScreensaver()
+          break
         case TerminalActionType.cheat:
           if (result.action.cheat) activateCheat(result.action.cheat)
           break

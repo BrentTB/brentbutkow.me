@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import styles from './NotFoundPage.module.scss'
 import { useFunMode } from '../../contexts/useFunMode'
-import { TERMINAL_PROMPT } from '../../data/terminal-prompt'
+import { ShellError } from '../../components/ShellError/ShellError'
 import { useParticleField } from './useParticleField'
 import { unlock, VisitorAchievement } from '../../achievements/visitor-achievements'
 
@@ -36,10 +36,10 @@ export function NotFoundPage() {
   return (
     <main className={styles.main}>
       <div className={styles.content}>
-        <p className={styles.shellLine}>
-          <span className={styles.prompt}>{TERMINAL_PROMPT}</span> cd {attempted}
-        </p>
-        <p className={styles.shellError}>bash: cd: {attempted}: No such file or directory</p>
+        <ShellError
+          command={`cd ${attempted}`}
+          error={`bash: cd: ${attempted}: No such file or directory`}
+        />
         <h1>Page not found</h1>
         <p className={styles.description}>
           The page you're looking for doesn't exist or has been moved.

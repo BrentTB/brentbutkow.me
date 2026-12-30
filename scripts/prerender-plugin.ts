@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { routesMeta, RouteMeta, SITE_URL, DEFAULT_OG_IMAGE } from '../src/routes/routes.meta'
 import { routePaths } from '../src/routes/routes.paths'
+import { CURL_CARD_FILE, renderCurlCard } from './curl-card'
 
 function escapeHtml(value: string): string {
   return value
@@ -120,6 +121,7 @@ export function prerenderMeta(): Plugin {
       const template = readFileSync(join(outDir, 'index.html'), 'utf8')
       writeFileSync(join(outDir, SPA_FALLBACK_FILE), template)
       writeFileSync(join(outDir, NOT_FOUND_FILE), renderNotFoundHtml(template))
+      writeFileSync(join(outDir, CURL_CARD_FILE), renderCurlCard())
       let emitted = 0
       for (const [path, meta] of Object.entries(routesMeta)) {
         // Dynamic and catch-all routes have no single URL to prerender.

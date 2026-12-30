@@ -1,0 +1,71 @@
+// Over everything but the trophy toast, which has to be readable when the corner hit earns one.
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  overflow: hidden;
+  background: #000; // a screen that is off, darker than the page's own ink
+  cursor: none;
+  touch-action: none;
+  animation: fadeIn 600ms ease-out;
+}
+
+.logo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(120px, 18vw, 210px);
+  will-change: transform;
+  user-select: none;
+}
+
+.still {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+}
+
+.mark {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.name {
+  font-family: var(--font-mono);
+  font-size: clamp(3.4rem, 9vw, 6rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 5.4;
+  border-radius: 50%;
+  background: currentColor;
+  font-size: clamp(0.62rem, 1.5vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+}
+
+// The letters are cut out of the disc.
+.letters {
+  color: #000; // matches .screen behind it
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    animation: none;
+  }
+}

@@ -1,0 +1,24 @@
+.command,
+.error {
+  // Flush left (not centered like the hero below) so the prompt reads as a real terminal.
+  max-width: 640px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.command {
+  color: var(--text-secondary);
+}
+
+.prompt {
+  color: var(--accent);
+}
+
+.error {
+  margin-bottom: 24px;
+  // Terminal-error red — a deliberate signal color, not part of the warm-gold token palette.
+  color: #e57373;
+}

@@ -90,6 +90,11 @@ const UnsubscribePage = lazy(() =>
     default: module.UnsubscribePage,
   }))
 )
+const TeapotPage = lazy(() =>
+  import('../pages/Teapot/TeapotPage').then((module) => ({
+    default: module.TeapotPage,
+  }))
+)
 const AdminPage = lazy(() =>
   import('../pages/Admin/AdminPage').then((module) => ({
     default: module.AdminPage,
@@ -267,6 +272,13 @@ export const routes: AppRoute[] = [
     element: <ContactMePage />,
     label: 'Contact Me',
     ...metaFor(routePaths.contact),
+  },
+  {
+    // Easter egg, reached by `brew coffee` in the terminal or by guessing. vercel.json gives it a real 418 status.
+    path: routePaths.coffee,
+    element: <TeapotPage />,
+    dontShowInNavbar: true,
+    ...metaFor(routePaths.coffee),
   },
   {
     // Private operator dashboard — token-gated, hidden from nav, not indexed, not in the sitemap.

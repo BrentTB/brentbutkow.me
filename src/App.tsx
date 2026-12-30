@@ -7,6 +7,8 @@ import { Footer } from './components/footer/Footer'
 import { AchievementToast } from './components/AchievementToast/AchievementToast'
 import { CheatHud } from './components/CheatHud/CheatHud'
 import { PageCheats } from './cheats/effects/PageCheats'
+import { DevConsole } from './devConsole/DevConsole'
+import { Screensaver } from './screensaver/Screensaver'
 import { BrowserRouter } from 'react-router-dom'
 import { FunModeProvider } from './contexts/FunModeProvider'
 import { useFunMode } from './contexts/useFunMode'
@@ -43,6 +45,8 @@ export function AppShell() {
       <AchievementToast />
       <CheatHud />
       <PageCheats />
+      <Screensaver />
+      <DevConsole />
       {enableVercelAnalytics && <Analytics />}
       {enableVercelSpeedInsights && <SpeedInsights />}
     </FunModeProvider>

@@ -85,6 +85,19 @@ The tab icon is a terminal path that types itself on navigation, idles, and slee
 - Frames: [favicon-timeline.ts](src/favicon/favicon-timeline.ts); what plays when: [favicon-player.ts](src/favicon/favicon-player.ts); drawing: [favicon-renderer.ts](src/favicon/favicon-renderer.ts)
 - Static icons for crawlers and Safari: `npm run generate:favicons`
 
+### Screensaver
+
+The ~bb that bounces around an idle Fun-mode page.
+
+- When it starts: [useIdleStart.ts](src/screensaver/useIdleStart.ts), [screensaver-paths.ts](src/screensaver/screensaver-paths.ts); what stops it: [useDismissOnInput.ts](src/screensaver/useDismissOnInput.ts)
+- Its path, planned so it hits a corner: [bounce.ts](src/screensaver/bounce.ts)
+
+### Outside the page
+
+- Text card for curl: [curl-card.ts](scripts/curl-card.ts), served by the user-agent rule in [vercel.json](vercel.json)
+- `brent` in the browser console: [dev-console.ts](src/devConsole/dev-console.ts)
+- Teapot page and its 418 status: [TeapotPage.tsx](src/pages/Teapot/TeapotPage.tsx), [vercel.json](vercel.json)
+
 ## Games
 
 Shared by the board games: [gameStage/](src/components/gameStage/) (board frame, seats, settings sheet).

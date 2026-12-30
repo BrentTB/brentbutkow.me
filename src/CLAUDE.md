@@ -7,7 +7,7 @@ Architecture, routing, folder conventions, and the Fun toggle. See [root CLAUDE.
 Entry: [main.tsx](main.tsx) → [App.tsx](App.tsx). `App` wires the shell:
 
 ```
-BrowserRouter → FunModeProvider → FunBackground + [shell: Navbar + Router] + Footer + AchievementToast + CheatHud + PageCheats + analytics
+BrowserRouter → FunModeProvider → FunBackground + [shell: Navbar + Router] + Footer + AchievementToast + CheatHud + PageCheats + Screensaver + DevConsole + analytics
 ```
 
 FunBackground is a layer behind the whole page, so it sits outside the `.shell` div. Footer sits outside it too, but inside
