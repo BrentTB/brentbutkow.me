@@ -1,11 +1,11 @@
 import { isRecord } from '../utils/is-record'
 
+type Box = { x: number; y: number; width: number; height: number }
+
 /** The part of the screen a window's page takes up, in screen pixels. */
-export type Pane = {
-  x: number
-  y: number
-  width: number
-  height: number
+export type Pane = Box & {
+  /** The whole browser window the page is in. */
+  frame: Box
   /** Whether a pointer has shown exactly where the page is. Otherwise it is taken to fill its window. */
   measured: boolean
 }
@@ -22,14 +22,22 @@ const isNumber = (value: unknown): value is number =>
 
 const MAX_ID_LENGTH = 64
 
+function parseBox(data: unknown): Box | null {
+  if (!isRecord(data)) return null
+  const { x, y, width, height } = data
+  if (!isNumber(x) || !isNumber(y) || !isNumber(width) || !isNumber(height)) return null
+  return { x, y, width, height }
+}
+
 /** Reads a message from another window. An older version of the site may be open in it. */
 export function parseMessage(data: unknown): LinkMessage | null {
   if (!isRecord(data) || typeof data.id !== 'string' || data.id.length > MAX_ID_LENGTH) return null
   if (data.pane === null) return { id: data.id, pane: null }
-  if (!isRecord(data.pane)) return null
-  const { x, y, width, height } = data.pane
-  if (!isNumber(x) || !isNumber(y) || !isNumber(width) || !isNumber(height)) return null
-  return { id: data.id, pane: { x, y, width, height, measured: data.pane.measured === true } }
+  const box = parseBox(data.pane)
+  if (!box || !isRecord(data.pane)) return null
+  const frame = parseBox(data.pane.frame)
+  if (!frame) return null
+  return { id: data.id, pane: { ...box, frame, measured: data.pane.measured === true } }
 }
 
 /** The other windows, after one of them has spoken. A null pane is a goodbye. */
@@ -38,10 +46,43 @@ export function updatePeers(peers: Peer[], { id, pane }: LinkMessage, now: numbe
   return pane ? [...others, { id, pane, seenAt: now }] : others
 }
 
+/** How many screen pixels an unzoomed page can have to each of its own. */
+const SCREEN_SCALES = [1, 1.25, 1.5, 2, 3]
+
+/**
+ * How far the page is zoomed. `pixelRatio` mixes that with the screen's own scale, so this takes the most
+ * zoom at which the page still fits its window's height.
+ */
+export function zoomOf({ height, frame }: Pane, pixelRatio: number): number {
+  const zooms = SCREEN_SCALES.map((scale) => pixelRatio / scale)
+  return zooms.find((zoom) => height * zoom <= frame.height) ?? 1
+}
+
+/** Room for rounding when two panes are added up. */
+const SLACK = 1.05
+
+/**
+ * Whether the other page is in a tab behind this one: both are in one window, and too wide to be side by
+ * side in it. Half of a split window can go on calling itself visible after its tab is left.
+ */
+export function isBehind(own: Pane, other: Pane, zoom: number): boolean {
+  const a = own.frame
+  const b = other.frame
+  const sameWindow = a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+  return sameWindow && (own.width + other.width) * zoom > a.width * SLACK
+}
+
 const GLYPHS = 'アイウエオカキクケコサシスセソ0123456789{}[]<>/=+*$#~'
-const GLYPHS_PER_STREAM = 130
-const TRIP_MS = 3600
-const SPREAD_PX = 110
+const STRANDS = 12
+const GLYPHS_PER_STRAND = 4
+const TRIP_MS = 5200
+/** How far behind the glyph in front each one flies, as a part of the trip. */
+const GAP = 0.03
+/** How far a strand bows out from the straight line. */
+const BOW_PX = 90
+/** The part of a pane, from its edges in, where no strand starts or ends. */
+const MARGIN = 0.1
+const BRIGHTEST = 0.8
 
 export type StreamGlyph = { character: string; x: number; y: number; alpha: number }
 
@@ -86,31 +127,47 @@ export function settlePanes(a: Pane, b: Pane): [Pane, Pane] {
   return a.measured ? [a, moved] : [moved, b]
 }
 
+/** A spot somewhere in a pane, away from its edges. */
+const spotIn = ({ x, y, width, height }: Pane, across: number, down: number) => ({
+  x: x + width * (MARGIN + across * (1 - 2 * MARGIN)),
+  y: y + height * (MARGIN + down * (1 - 2 * MARGIN)),
+})
+
 /**
- * The glyphs flying between two windows at a moment, in screen pixels. It depends only on the clock and
- * the two panes, so both windows work out the same picture and each draws the part it can see. `a` and
- * `b` have to be given in the same order in both.
+ * The glyphs flying between two windows at a moment, in screen pixels: a few short strands, each from its
+ * own spot in one window to its own spot in the other, with new spots for every trip. It depends only on
+ * the clock and the two panes, so both windows work out the same picture and each draws the part it can
+ * see. `a` and `b` have to be given in the same order in both.
  */
 export function streamBetween(a: Pane, b: Pane, now: number): StreamGlyph[] {
-  const from = centreOf(a)
-  const to = centreOf(b)
-  const dx = to.x - from.x
-  const dy = to.y - from.y
-  const length = Math.hypot(dx, dy)
-  if (length === 0) return []
-  return Array.from({ length: GLYPHS_PER_STREAM }, (_, index) => {
-    const speed = 0.75 + scatter(index, 1) * 0.5
-    const trips = (now / TRIP_MS) * speed + scatter(index, 2)
+  const centreA = centreOf(a)
+  const centreB = centreOf(b)
+  if (centreA.x === centreB.x && centreA.y === centreB.y) return []
+  return Array.from({ length: STRANDS }, (_, strand) => {
+    const speed = 0.75 + scatter(strand, 1) * 0.5
+    const trips = (now / TRIP_MS) * speed + scatter(strand, 2)
+    const trip = Math.floor(trips) % 997
     const along = trips - Math.floor(trips)
-    const t = index % 2 === 0 ? along : 1 - along
-    // Bunched at both ends and loose in the middle.
-    const sway = (scatter(index, 3) - 0.5) * 2 * SPREAD_PX * Math.sin(Math.PI * t)
-    const pick = Math.floor(scatter(index, Math.floor(trips * 12) % 97) * GLYPHS.length)
-    return {
-      character: GLYPHS[pick],
-      x: from.x + dx * t - (dy / length) * sway,
-      y: from.y + dy * t + (dx / length) * sway,
-      alpha: Math.min(1, Math.sin(Math.PI * along) * 2.5),
-    }
-  })
+    const spotA = spotIn(a, scatter(strand, trip + 3), scatter(strand, trip + 4))
+    const spotB = spotIn(b, scatter(strand, trip + 5), scatter(strand, trip + 6))
+    const [from, to] = strand % 2 === 0 ? [spotA, spotB] : [spotB, spotA]
+    const dx = to.x - from.x
+    const dy = to.y - from.y
+    const length = Math.hypot(dx, dy) || 1
+    const bow = (scatter(strand, trip + 7) - 0.5) * 2 * BOW_PX
+    return Array.from({ length: GLYPHS_PER_STRAND }, (_, place) => {
+      // The whole strand is in and out again within the trip.
+      const t = Math.min(1, Math.max(0, along * (1 + GAP * GLYPHS_PER_STRAND) - place * GAP))
+      const sway = bow * Math.sin(Math.PI * t)
+      const pick = Math.floor(
+        scatter(strand * 10 + place, Math.floor(trips * 12) % 97) * GLYPHS.length
+      )
+      return {
+        character: GLYPHS[pick],
+        x: from.x + dx * t - (dy / length) * sway,
+        y: from.y + dy * t + (dx / length) * sway,
+        alpha: Math.min(1, Math.sin(Math.PI * t) * 3) * BRIGHTEST * (1 - place / GLYPHS_PER_STRAND),
+      }
+    })
+  }).flat()
 }

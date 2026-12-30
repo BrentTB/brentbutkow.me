@@ -5,6 +5,7 @@ import { useFunMode } from '../contexts/useFunMode'
 import { screensaverStartsAt } from '../screensaver/screensaver-paths'
 import styles from './window-link.module.scss'
 import {
+  isBehind,
   LinkMessage,
   Pane,
   parseMessage,
@@ -13,11 +14,12 @@ import {
   settlePanes,
   streamBetween,
   updatePeers,
+  zoomOf,
 } from './window-link'
 
 const CHANNEL = 'bb-windows'
 const SPEAK_MS = 120
-const FONT = '600 18px "IBM Plex Mono", monospace'
+const FONT = '500 16px "IBM Plex Mono", monospace'
 const FALLBACK_COLOUR = '#e9b872' // matches --accent
 
 /** Where the page starts inside its window, as last shown by a pointer. */
@@ -32,6 +34,12 @@ const readPane = (offset: Offset | null): Pane => ({
   y: window.screenY + (offset?.y ?? Math.max(0, window.outerHeight - window.innerHeight)),
   width: window.innerWidth,
   height: window.innerHeight,
+  frame: {
+    x: window.screenX,
+    y: window.screenY,
+    width: window.outerWidth,
+    height: window.outerHeight,
+  },
   measured: offset !== null,
 })
 
@@ -56,7 +64,7 @@ function link(): () => void {
 
   const draw = () => {
     const now = Date.now()
-    peers = peers.filter((peer) => now - peer.seenAt < PEER_TIMEOUT_MS)
+    peers = peers.filter((peer) => now - peer.seenAt < PEER_TIMEOUT_MS && inView(peer))
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx || peers.length === 0) return stopDrawing()
     const scale = window.devicePixelRatio || 1
@@ -83,6 +91,11 @@ function link(): () => void {
     frame = requestAnimationFrame(draw)
   }
 
+  const inView = ({ pane }: Peer): boolean => {
+    const own = readPane(offset)
+    return !isBehind(own, pane, zoomOf(own, window.devicePixelRatio || 1))
+  }
+
   const startDrawing = () => {
     if (canvas) return
     colour =
@@ -98,7 +111,7 @@ function link(): () => void {
     const message = parseMessage(data)
     if (!message) return
     peers = updatePeers(peers, message, Date.now())
-    if (peers.length > 0 && !document.hidden) startDrawing()
+    if (peers.some(inView) && !document.hidden) startDrawing()
   }
 
   // A tab behind another one has no place on the screen, so it says nothing.

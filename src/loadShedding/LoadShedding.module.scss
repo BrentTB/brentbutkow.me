@@ -103,12 +103,72 @@
   color: var(--accent);
 }
 
+@property --spark {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 40deg;
+}
+
+// The current runs round the edge of the button, looking for a way in.
 .button {
-  @include primary-pill;
+  @include bar-button(0 18px 0 13px);
+
+  min-height: 44px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    conic-gradient(
+        from var(--spark),
+        rgba(var(--accent-rgb), 0.3) 0 55%,
+        var(--accent) 80%,
+        var(--text) 92%,
+        rgba(var(--accent-rgb), 0.3)
+      )
+      border-box;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  animation: runRound 2.4s linear infinite;
+
+  &:hover {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--accent), var(--accent)) padding-box,
+      var(--accent) border-box;
+    color: var(--on-accent);
+    box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.5);
+  }
 
   @include compact-viewport {
     grid-column: 1 / -1;
-    min-height: 44px;
+  }
+}
+
+.bolt {
+  width: 20px;
+  height: 20px;
+  fill: var(--accent);
+  filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), 0.7));
+
+  .button:hover & {
+    fill: currentcolor;
+    filter: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes runRound {
+  to {
+    --spark: 400deg;
   }
 }
 
@@ -132,7 +192,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dark {
+  .dark,
+  .button {
     animation: none;
   }
 

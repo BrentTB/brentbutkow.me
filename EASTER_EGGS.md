@@ -138,12 +138,14 @@ the focus. Stages go from 1 to 8 and each adds 15 seconds. The notice is a row o
 how many trip, and one goes back up every 15 seconds. Its generator ends it early, as does `ESKOM` again or
 `loadshedding 0`.
 
-Fun mode only: Professional turns both down like any cheat, and switching to Professional ends an outage. Off in
+It runs on the cheat codes' logic but isn't dressed as one: no "Cheat activated", no health or money, and its own
+refusal in Professional ("This site is too professional for load shedding."). Fun mode only, and switching to Professional ends an outage. Off in
 Null Space. It never starts by itself. Source: [src/loadShedding/](src/loadShedding/).
 
 ## Two windows
 
-Open the site in two windows side by side, both in Fun mode, and glyphs stream between them. Move one and the
+Open the site in two windows side by side, both in Fun mode, and short strands of glyphs fly between
+random spots in each. Move one and the
 stream follows. Any number of windows join in, and so do the two
 halves of a browser's split view, once the mouse has moved over one of them. Two tabs of one window don't count, since only one of them shows.
 Off under reduced motion and on the pages under Fun Stuff. Nothing on the site hints at it. Source:

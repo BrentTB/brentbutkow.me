@@ -1,5 +1,5 @@
 import { isAlive, listProcesses } from '../processes/processes'
-import { Cheat, cheatForCode, CHEATS_REFUSED } from '../cheats/cheat-codes'
+import { Cheat, cheatForCode, refusalOf } from '../cheats/cheat-codes'
 import {
   endsChain,
   needsScreen,
@@ -8,6 +8,7 @@ import {
 } from '../pages/Home/components/Terminal/terminal-actions'
 import {
   CHAIN_ERROR,
+  cheatReply,
   execute,
   splitChain,
   TerminalAction,
@@ -31,7 +32,7 @@ export const GREETING = {
   body: "Hi. If you're reading this, we'd probably get along.\nSomething interesting might happen if you type brent.help()",
 }
 
-const TRY_FUN = `${CHEATS_REFUSED} Try brent.fun() first.`
+const tryFun = (refusal: string): string => `${refusal} Try brent.fun() first.`
 const NOT_IN_NULL_SPACE = 'Not in Null Space. You have to earn that one.'
 export const NEEDS_SCREEN = 'That one only works in the real terminal, on the home page.'
 
@@ -78,7 +79,7 @@ function runLine(line: string, context: DevConsoleContext): string {
       printed.push(NOT_IN_NULL_SPACE)
       break
     }
-    printed.push(...(result.offersFun ? [TRY_FUN] : result.output))
+    printed.push(...(result.offersFun ? result.output.map(tryFun) : result.output))
     runSiteAction(result.action, context.site)
     if (result.action.type === TerminalActionType.toggleFun) isFunMode = !isFunMode
     if (endsChain(result)) break
@@ -109,14 +110,15 @@ export function createDevConsole(context: () => DevConsoleContext) {
     },
     // Typed by hand into a console, so it could be given anything.
     cheat: (code?: unknown) => {
-      const { isFunMode, cheatsWorkHere, activateCheat } = context()
+      const { isFunMode, cheatsWorkHere, activateCheat, isCheatOn } = context()
       if (typeof code !== 'string') return "It needs a code, like brent.cheat('CODE')."
       const cheat = cheatForCode(code)
       if (!cheat) return "That's not one of them."
-      if (!isFunMode) return TRY_FUN
+      if (!isFunMode) return tryFun(refusalOf(cheat).text)
       if (!cheatsWorkHere) return NOT_IN_NULL_SPACE
+      const wasOn = isCheatOn(cheat)
       activateCheat(cheat)
-      return 'cheat activated'
+      return cheatReply(cheat, wasOn)
     },
     terminal: (line?: unknown) => {
       if (typeof line !== 'string') return "It needs a command, like brent.terminal('ls')."

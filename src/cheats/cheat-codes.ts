@@ -92,6 +92,13 @@ export function codeCharacter(key: string): string | null {
 
 /** What a code gets you in Professional mode, where none of them work. */
 export const CHEATS_REFUSED = 'This site is too professional for cheats to work.'
+export const LOAD_SHEDDING_REFUSED = 'This site is too professional for load shedding.'
+
+/** The refusal for a code, or for the arrow code when null. Load shedding is never called a cheat. */
+export const refusalOf = (cheat: Cheat | null): { title: string; text: string } =>
+  cheat === Cheat.eskom
+    ? { title: 'load shedding', text: LOAD_SHEDDING_REFUSED }
+    : { title: 'cheats', text: CHEATS_REFUSED }
 
 /** The cheat this whole line spells, in any case. */
 export function cheatForCode(line: string): Cheat | null {

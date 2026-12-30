@@ -24,7 +24,14 @@ class FakeChannel {
   }
 }
 
-const pane = { x: 2000, y: 0, width: 500, height: 500, measured: true }
+const pane = {
+  x: 2000,
+  y: 0,
+  width: 500,
+  height: 500,
+  frame: { x: 2000, y: 0, width: 500, height: 600 },
+  measured: true,
+}
 const stream = () => document.querySelector('body > canvas')
 
 function open(path: string = routePaths.home) {
@@ -62,6 +69,16 @@ it('draws while another window is there, and stops once it goes quiet', () => {
   hear({ id: 'other', pane })
   expect(stream()).not.toBeNull()
   act(() => vi.advanceTimersByTime(PEER_TIMEOUT_MS + 100))
+  expect(stream()).toBeNull()
+})
+
+it('draws nothing for the halves of a split tab left behind it in the same window', () => {
+  open()
+  const { screenX, screenY, outerWidth, outerHeight, innerWidth, innerHeight } = window
+  const frame = { x: screenX, y: screenY, width: outerWidth, height: outerHeight }
+  const half = { x: 0, y: 0, width: innerWidth / 2, height: innerHeight, frame, measured: true }
+  hear({ id: 'left half', pane: half })
+  hear({ id: 'right half', pane: { ...half, x: innerWidth / 2 } })
   expect(stream()).toBeNull()
 })
 

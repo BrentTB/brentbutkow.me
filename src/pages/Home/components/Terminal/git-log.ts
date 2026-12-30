@@ -72,7 +72,7 @@ function header({ hash, date, subject, body }: Commit): string[] {
     `Date:   ${date}`,
     '',
     `${INDENT}${subject}`,
-    ...(body ? ['', ...indent(body)] : []),
+    ...(body ? ['', ...indent(`> ${body}`)] : []),
   ]
 }
 

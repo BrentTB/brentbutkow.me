@@ -59,7 +59,7 @@ function Dark({ stage, endsAt }: Outage) {
           ))}
         </div>
         <div>
-          <p className={styles.stage} role="status">
+          <p className={styles.stage} aria-hidden="true">
             Stage {stage} load shedding
           </p>
           <p className={styles.back}>
@@ -67,6 +67,9 @@ function Dark({ stage, endsAt }: Outage) {
           </p>
         </div>
         <button type="button" className={styles.button} onClick={endLoadShedding}>
+          <svg className={styles.bolt} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13.5 1.5 4 14h6.5L9 22.5 20 9.5h-7Z" />
+          </svg>
           Start the generator
         </button>
       </div>
@@ -78,5 +81,14 @@ function Dark({ stage, endsAt }: Outage) {
 export function LoadShedding() {
   const { outage } = useCheatState()
   const { pathname } = useLocation()
-  return outage && cheatsWorkAt(pathname) && <Dark key={outage.endsAt} {...outage} />
+  const shown = cheatsWorkAt(pathname) ? outage : null
+  // The live region is always mounted, so screen readers hear the first outage too.
+  return (
+    <>
+      <p className={styles.srOnly} role="status">
+        {shown && `Stage ${shown.stage} load shedding`}
+      </p>
+      {shown && <Dark key={shown.endsAt} {...shown} />}
+    </>
+  )
 }

@@ -14,7 +14,7 @@ import { MAX_STAGE } from '../../../../loadShedding/load-shedding'
 import { commits } from './git-log'
 import { TEAPOT_ERROR } from '../../../Teapot/data'
 import { projects } from '../../../Projects/data'
-import { Cheat, cheatIds, cheats, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
+import { Cheat, cheatIds, cheats, refusalOf } from '../../../../cheats/cheat-codes'
 
 const ctx: TerminalContext = {
   pathname: routePaths.home,
@@ -608,7 +608,7 @@ describe('cheat codes', () => {
   it('turns every code down in Professional mode', () => {
     for (const id of cheatIds) {
       expect(execute(cheats[id].code, ctx)).toEqual({
-        output: [CHEATS_REFUSED],
+        output: [refusalOf(id).text],
         action: { type: TerminalActionType.none },
         offersFun: true,
         failed: true,
@@ -726,6 +726,12 @@ describe('git', () => {
     expect(execute('git log --oneline', ctx).output).toHaveLength(commits.length)
   })
 
+  it('marks where each note starts', () => {
+    const notes = execute('git log', ctx).output.filter((line) => line.startsWith('    > '))
+    expect(notes).toHaveLength(commits.length)
+    expect(notes[0]).toContain(commits[0].body!.split(' ')[0])
+  })
+
   it('shows a commit by its hash or its distance from HEAD', () => {
     const [head, previous] = commits
     expect(execute('git show', ctx).output.join('\n')).toContain(head.subject)
@@ -761,7 +767,7 @@ describe('loadshedding', () => {
 
   it('is turned down in Professional mode with the offer of Fun mode, like a cheat', () => {
     const result = execute('loadshedding 4', ctx)
-    expect(result.output).toEqual([CHEATS_REFUSED])
+    expect(result.output).toEqual([refusalOf(Cheat.eskom).text])
     expect(result.offersFun).toBe(true)
     expect(result.action.type).toBe(TerminalActionType.none)
   })

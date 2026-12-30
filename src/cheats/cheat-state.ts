@@ -99,13 +99,12 @@ function cheatEffect(state: CheatState, cheat: Cheat): Partial<CheatState> {
   }
 }
 
-export const applyCheat = (state: CheatState, cheat: Cheat): CheatState => ({
-  ...state,
-  ...cheatEffect(state, cheat),
-  hudVisible: true,
-  notice: cheat,
-  activations: state.activations + 1,
-})
+export function applyCheat(state: CheatState, cheat: Cheat): CheatState {
+  const changed = { ...state, ...cheatEffect(state, cheat) }
+  // Load shedding has a notice of its own, and nothing to do with the game.
+  if (cheat === Cheat.eskom) return changed
+  return { ...changed, hudVisible: true, notice: cheat, activations: state.activations + 1 }
+}
 
 export const refuseCheat = (state: CheatState, cheat: Cheat | null): CheatState => ({
   ...state,

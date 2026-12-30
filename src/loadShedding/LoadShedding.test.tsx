@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { Cheat, cheats } from '../cheats/cheat-codes'
+import { Cheat, cheats, LOAD_SHEDDING_REFUSED } from '../cheats/cheat-codes'
 import { INITIAL_CHEAT_STATE } from '../cheats/cheat-state'
 import { getCheatState, updateCheatState } from '../cheats/cheat-store'
 import { CheatHud } from '../components/CheatHud/CheatHud'
@@ -37,6 +37,8 @@ const show = (path: string = routePaths.home) =>
 const type = (code: string) =>
   [...code].forEach((key) => fireEvent.keyDown(document.body, { key: key.toLowerCase() }))
 
+const announced = () => screen.getAllByRole('status').map(({ textContent }) => textContent)
+
 const generator = () => screen.queryByRole('button', { name: GENERATOR })
 
 beforeEach(() => {
@@ -59,9 +61,22 @@ it('never starts by itself', () => {
 it('starts when ESKOM is typed, and ends when it is typed again', () => {
   show()
   type(cheats[Cheat.eskom].code)
-  expect(screen.getByText(`Stage ${DEFAULT_STAGE} load shedding`)).toBeTruthy()
+  expect(announced()).toContain(`Stage ${DEFAULT_STAGE} load shedding`)
   type(cheats[Cheat.eskom].code)
   expect(generator()).toBeNull()
+})
+
+it('looks nothing like a cheat: no popup, health or money, and its own refusal', () => {
+  show()
+  type(cheats[Cheat.eskom].code)
+  const { hudVisible, notice, activations } = getCheatState()
+  expect([hudVisible, notice, activations]).toEqual([false, null, 0])
+  cleanup()
+  localStorage.clear()
+  show()
+  type(cheats[Cheat.eskom].code)
+  expect(screen.getByText(LOAD_SHEDDING_REFUSED)).toBeTruthy()
+  expect(document.body.textContent).not.toMatch(/cheat/i)
 })
 
 it('does nothing in Professional mode or Null Space', () => {
@@ -90,7 +105,7 @@ it('ends on a switch to Professional mode', () => {
 it('gives the stage, and ends when it says it will', () => {
   show()
   act(() => startLoadShedding(2))
-  expect(screen.getByText('Stage 2 load shedding')).toBeTruthy()
+  expect(announced()).toContain('Stage 2 load shedding')
   act(() => vi.advanceTimersByTime(2 * MS_PER_STAGE - 1000))
   expect(generator()).not.toBeNull()
   act(() => vi.advanceTimersByTime(1000))

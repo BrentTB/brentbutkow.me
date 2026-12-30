@@ -1,10 +1,10 @@
 import { routePaths } from '../../../../routes/routes.paths'
 import { projects } from '../../../Projects/data'
 import { browsableRoutePaths, routesMeta, SITE_URL } from '../../../../routes/routes.meta'
-import { Cheat, cheatForCode, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
+import { Cheat, cheatForCode, refusalOf } from '../../../../cheats/cheat-codes'
 import { STEAM_LOCOMOTIVE, cowsay } from './ascii'
 import { cheatSheet } from './cheat-sheet'
-import { DEFAULT_STAGE, MAX_STAGE } from '../../../../loadShedding/load-shedding'
+import { DEFAULT_STAGE, MAX_STAGE, stageReply } from '../../../../loadShedding/load-shedding'
 import { findProcess, INIT, Process, ProcessName } from '../../../../processes/processes'
 import { pluralize } from '../../../../utils/pluralize'
 import { gitBlame, gitLog, gitShow } from './git-log'
@@ -243,7 +243,10 @@ const fail = (message: string): TerminalResult => ({
 })
 
 /** What Professional mode answers to anything that counts as cheating. */
-const refuse = (): TerminalResult => ({ ...fail(CHEATS_REFUSED), offersFun: true })
+const refuse = (cheat: Cheat): TerminalResult => ({
+  ...fail(refusalOf(cheat).text),
+  offersFun: true,
+})
 
 const CHAIN = '&&'
 
@@ -603,17 +606,21 @@ function git([subcommand, ...args]: string[]): TerminalResult {
 }
 
 function loadShedding(stageArg: string | undefined, isFunMode: boolean): TerminalResult {
-  if (!isFunMode) return refuse()
+  if (!isFunMode) return refuse(Cheat.eskom)
   const stage = stageArg === undefined ? DEFAULT_STAGE : Number(stageArg)
   if (!Number.isInteger(stage) || stage < 0 || stage > MAX_STAGE) {
     return fail(`loadshedding: stages go from 1 to ${MAX_STAGE}. Stage 0 returns the power`)
   }
   return {
-    output: [
-      stage === 0 ? 'And there was light.' : `Stage ${stage}. I hope your laptop is charged.`,
-    ],
+    output: [stageReply(stage)],
     action: { type: TerminalActionType.loadShedding, stage },
   }
+}
+
+/** What a console answers to a code. `wasOn` is whether this one switches it off. */
+export function cheatReply(cheat: Cheat, wasOn: boolean): string {
+  if (cheat === Cheat.eskom) return stageReply(wasOn ? 0 : DEFAULT_STAGE)
+  return wasOn ? 'cheat deactivated' : 'cheat activated'
 }
 
 const SITE_HOST = new URL(SITE_URL).host
@@ -658,9 +665,9 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
 
   const cheat = cheatForCode(rawInput)
   if (cheat) {
-    if (!ctx.isFunMode) return refuse()
+    if (!ctx.isFunMode) return refuse(cheat)
     return {
-      output: [ctx.isCheatOn(cheat) ? 'cheat deactivated' : 'cheat activated'],
+      output: [cheatReply(cheat, ctx.isCheatOn(cheat))],
       action: { type: TerminalActionType.cheat, cheat },
     }
   }

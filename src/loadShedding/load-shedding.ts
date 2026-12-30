@@ -11,6 +11,10 @@ export const startOutage = (stage: number): Outage => ({
   endsAt: Date.now() + stage * MS_PER_STAGE,
 })
 
+/** What a console answers when the stage changes. Stage 0 is the power coming back. */
+export const stageReply = (stage: number): string =>
+  stage === 0 ? 'And there was light.' : `Stage ${stage}. I hope your laptop is charged.`
+
 /** How many of the breakers are still down. One goes back up for each stage's worth of time. */
 export const breakersDown = (msLeft: number): number =>
   Math.max(0, Math.ceil(msLeft / MS_PER_STAGE))

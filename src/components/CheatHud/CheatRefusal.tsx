@@ -1,5 +1,5 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react'
-import { ARROW_CODES, cheats, CHEATS_REFUSED } from '../../cheats/cheat-codes'
+import { ARROW_CODES, cheats, refusalOf } from '../../cheats/cheat-codes'
 import { clearRefusal } from '../../cheats/cheat-state'
 import {
   activateCheat,
@@ -18,11 +18,13 @@ export const SECOND_MS = 1000
 
 type PopupProps = {
   typed: string
+  title: string
+  reply: string
   onGoFun: () => void
 }
 
 /** Counts itself out, and holds the count while the pointer or keyboard focus is on it. */
-function Popup({ typed, onGoFun }: PopupProps) {
+function Popup({ typed, title, reply, onGoFun }: PopupProps) {
   const [second, setSecond] = useState(1)
   const [held, setHeld] = useState(false)
 
@@ -45,7 +47,7 @@ function Popup({ typed, onGoFun }: PopupProps) {
     >
       {/* Hidden from screen readers, which would read out every second. */}
       <div className={styles.titleBar} aria-hidden="true">
-        <span>cheats</span>
+        <span>{title}</span>
         <span>
           {second}/{REFUSAL_SECONDS}
         </span>
@@ -57,7 +59,7 @@ function Popup({ typed, onGoFun }: PopupProps) {
             {typed}
           </span>
         </p>
-        <p className={styles.reply}>{CHEATS_REFUSED}</p>
+        <p className={styles.reply}>{reply}</p>
         <SwitchToFun className={styles.switch} onClick={onGoFun} />
       </div>
     </div>
@@ -72,6 +74,7 @@ export function CheatRefusal() {
   const { isFunMode, setIsFunMode } = useFunMode()
   const { refused, refusedCheat, refusals } = useCheatState()
   const runCheat = useRef<() => void>()
+  const { title, text } = refusalOf(refusedCheat)
 
   // Runs once the page has changed over, since some cheats pick up the text that is on it.
   useEffect(() => {
@@ -93,6 +96,8 @@ export function CheatRefusal() {
         <Popup
           key={refusals}
           typed={refusedCheat ? cheats[refusedCheat].code : ARROW_CODES[0]}
+          title={title}
+          reply={text}
           onGoFun={goFun}
         />
       )}
