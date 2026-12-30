@@ -24,7 +24,7 @@ class FakeChannel {
   }
 }
 
-const pane = { x: 2000, y: 0, width: 500, height: 500 }
+const pane = { x: 2000, y: 0, width: 500, height: 500, measured: true }
 const stream = () => document.querySelector('body > canvas')
 
 function open(path: string = routePaths.home) {
@@ -63,6 +63,17 @@ it('draws while another window is there, and stops once it goes quiet', () => {
   expect(stream()).not.toBeNull()
   act(() => vi.advanceTimersByTime(PEER_TIMEOUT_MS + 100))
   expect(stream()).toBeNull()
+})
+
+it('says where a pointer shows the page to be, which its window alone cannot', () => {
+  open()
+  const last = () => FakeChannel.open[0].sent.slice(-1)[0].pane
+  expect(last()).toMatchObject({ measured: false })
+  window.dispatchEvent(
+    new MouseEvent('pointermove', { screenX: 910, screenY: 220, clientX: 10, clientY: 20 })
+  )
+  act(() => vi.advanceTimersByTime(200))
+  expect(last()).toMatchObject({ x: 900, y: 200, measured: true })
 })
 
 it('says goodbye and cleans up when it ends', () => {

@@ -1,3 +1,4 @@
+import { DEFAULT_STAGE, Outage, startOutage } from '../loadShedding/load-shedding'
 import { Cheat } from './cheat-codes'
 
 export const MAX_STARS = 6
@@ -21,6 +22,8 @@ export type CheatState = {
   bigBangs: number
   /** How many tanks have been asked for. Each new one drives across once. */
   tanks: number
+  /** The load shedding that is on, or null while there is power. */
+  outage: Outage | null
   hudVisible: boolean
   /** The cheat whose "Cheat activated" popup is up. */
   notice: Cheat | null
@@ -43,6 +46,7 @@ export const INITIAL_CHEAT_STATE: CheatState = {
   bubblesOn: false,
   bigBangs: 0,
   tanks: 0,
+  outage: null,
   hudVisible: false,
   notice: null,
   activations: 0,
@@ -51,16 +55,17 @@ export const INITIAL_CHEAT_STATE: CheatState = {
   refusals: 0,
 }
 
-/** The cheats that stay on until they are typed again, and the switch each one flips. */
-const TOGGLES: Partial<Record<Cheat, 'jetpackOn' | 'bubblesOn'>> = {
+/** The cheats that stay on until they are typed again, and the part of the state that says so. */
+const TOGGLES: Partial<Record<Cheat, 'jetpackOn' | 'bubblesOn' | 'outage'>> = {
   [Cheat.rocketman]: 'jetpackOn',
   [Cheat.bubbleCars]: 'bubblesOn',
+  [Cheat.eskom]: 'outage',
 }
 
 /** Whether typing this code now would switch it off. */
 export function isCheatOn(state: CheatState, cheat: Cheat): boolean {
   const toggle = TOGGLES[cheat]
-  return toggle !== undefined && state[toggle]
+  return toggle !== undefined && Boolean(state[toggle])
 }
 
 /** Whether this cheat has a switch and it is off, as it is right after the code is typed a second time. */
@@ -89,6 +94,8 @@ function cheatEffect(state: CheatState, cheat: Cheat): Partial<CheatState> {
       return { bubblesOn: !state.bubblesOn }
     case Cheat.tank:
       return { tanks: state.tanks + 1 }
+    case Cheat.eskom:
+      return { outage: state.outage ? null : startOutage(DEFAULT_STAGE) }
   }
 }
 

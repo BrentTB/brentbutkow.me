@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { endLoadShedding, formatCountdown, Outage, useOutage } from './load-shedding'
+import { useLocation } from 'react-router-dom'
+import { cheatsWorkAt } from '../cheats/cheat-paths'
+import { useCheatState } from '../cheats/cheat-store'
+import { breakersDown, formatCountdown, MAX_STAGE, Outage } from './load-shedding'
 import styles from './LoadShedding.module.scss'
+import { endLoadShedding } from './outage-store'
 
 const TICK_MS = 250
 
 function Dark({ stage, endsAt }: Outage) {
   const darkRef = useRef<HTMLDivElement>(null)
   const [left, setLeft] = useState(() => endsAt - Date.now())
+  const down = breakersDown(left)
 
   useEffect(() => {
     const tick = () => {
@@ -45,10 +50,22 @@ function Dark({ stage, endsAt }: Outage) {
     <>
       <div ref={darkRef} className={styles.dark} aria-hidden="true" />
       <div className={styles.notice}>
-        <p className={styles.text}>
-          <span role="status">Stage {stage} load shedding.</span> Power is back in{' '}
-          <span className={styles.time}>{formatCountdown(left)}</span>
-        </p>
+        <div className={styles.board} aria-hidden="true">
+          {Array.from({ length: MAX_STAGE }, (_, index) => (
+            <span
+              key={index}
+              className={index < down ? `${styles.breaker} ${styles.tripped}` : styles.breaker}
+            />
+          ))}
+        </div>
+        <div>
+          <p className={styles.stage} role="status">
+            Stage {stage} load shedding
+          </p>
+          <p className={styles.back}>
+            Power is back in <span className={styles.time}>{formatCountdown(left)}</span>
+          </p>
+        </div>
         <button type="button" className={styles.button} onClick={endLoadShedding}>
           Start the generator
         </button>
@@ -59,6 +76,7 @@ function Dark({ stage, endsAt }: Outage) {
 
 /** Turns the page dark, with the pointer as a torch, until the power comes back. */
 export function LoadShedding() {
-  const outage = useOutage()
-  return outage && <Dark key={outage.endsAt} {...outage} />
+  const { outage } = useCheatState()
+  const { pathname } = useLocation()
+  return outage && cheatsWorkAt(pathname) && <Dark key={outage.endsAt} {...outage} />
 }

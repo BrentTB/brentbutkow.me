@@ -50,7 +50,7 @@ import { plainCurlCard } from '../../../../curlCard/curl-card'
 //   try 'help'                    typing the placeholder literally → "real funny."
 //   sl                            the ls typo → a steam locomotive chugs across the log
 //   cowsay [text]                 an ASCII cow says [text] (defaults to "moo")
-//   fullscreen                    grows the terminal in place (toggle); Escape shrinks it back
+//   fullscreen / fs               grows the terminal in place (toggle); Escape shrinks it back
 //   cmatrix / matrix              enters fullscreen + rains green glyphs; any key or click exits
 //   screensaver                   starts the bouncing ~bb early; anything dismisses it
 //   brew coffee                   the teapot page, which answers with a real HTTP 418
@@ -58,7 +58,8 @@ import { plainCurlCard } from '../../../../curlCard/curl-card'
 //   top                           the site's own parts as running processes
 //   kill [pid or name]            really removes one until a reload; also killall and pkill
 //   git log / show / blame        a career as commits — see git-log.ts
-//   loadshedding [stage]          the lights go out and the cursor is a torch; 0 brings them back
+//   loadshedding [stage]          the lights go out and the cursor is a torch; 0 brings them back. Refused
+//                                 in Professional like the cheat codes. `ESKOM` is the same at stage 4
 //   I'm [x] / im [x] / i am [x]   the dad joke: "Hi [X], I'm Brent." (fun mode: "I'm the terminal!")
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -149,6 +150,7 @@ const TerminalCommand = {
   sl: 'sl',
   cowsay: 'cowsay',
   fullscreen: 'fullscreen',
+  fs: 'fs',
   cmatrix: 'cmatrix',
   matrix: 'matrix',
   screensaver: 'screensaver',
@@ -225,6 +227,8 @@ export type TerminalContext = {
   isCheatOn: (cheat: Cheat) => boolean
   /** What is running, busiest first. */
   listProcesses: () => Process[]
+  /** Whether a process hasn't been killed, listed in this mode or not. */
+  isAlive: (name: ProcessName) => boolean
 }
 
 /** What clicking the offer of Fun mode types. Any words after `fun` are ignored. */
@@ -237,6 +241,9 @@ const fail = (message: string): TerminalResult => ({
   action: none,
   failed: true,
 })
+
+/** What Professional mode answers to anything that counts as cheating. */
+const refuse = (): TerminalResult => ({ ...fail(CHEATS_REFUSED), offersFun: true })
 
 const CHAIN = '&&'
 
@@ -595,10 +602,11 @@ function git([subcommand, ...args]: string[]): TerminalResult {
   }
 }
 
-function loadShedding(stageArg: string | undefined): TerminalResult {
+function loadShedding(stageArg: string | undefined, isFunMode: boolean): TerminalResult {
+  if (!isFunMode) return refuse()
   const stage = stageArg === undefined ? DEFAULT_STAGE : Number(stageArg)
   if (!Number.isInteger(stage) || stage < 0 || stage > MAX_STAGE) {
-    return fail(`loadshedding: stages go from 1 to ${MAX_STAGE}, and 0 brings the power back`)
+    return fail(`loadshedding: stages go from 1 to ${MAX_STAGE}. Stage 0 returns the power`)
   }
   return {
     output: [
@@ -650,9 +658,7 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
 
   const cheat = cheatForCode(rawInput)
   if (cheat) {
-    if (!ctx.isFunMode) {
-      return { ...fail(CHEATS_REFUSED), offersFun: true }
-    }
+    if (!ctx.isFunMode) return refuse()
     return {
       output: [ctx.isCheatOn(cheat) ? 'cheat deactivated' : 'cheat activated'],
       action: { type: TerminalActionType.cheat, cheat },
@@ -691,7 +697,7 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
         action: none,
       }
     case TerminalCommand.joke:
-      if (!ctx.listProcesses().some(({ name }) => name === ProcessName.dadJokes)) {
+      if (!ctx.isAlive(ProcessName.dadJokes)) {
         return fail("joke: dad-jokes isn't running. I wonder who did that.")
       }
       return { output: [ctx.pickJoke()], action: none }
@@ -739,6 +745,7 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
     case TerminalCommand.cowsay:
       return { output: cowsay(args.join(' ')).split('\n'), action: none, art: true }
     case TerminalCommand.fullscreen:
+    case TerminalCommand.fs:
       return { output: [], action: { type: TerminalActionType.toggleFullscreen } }
     case TerminalCommand.cmatrix:
     case TerminalCommand.matrix:
@@ -758,7 +765,7 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
     case TerminalCommand.git:
       return git(args)
     case TerminalCommand.loadshedding:
-      return loadShedding(args[0])
+      return loadShedding(args[0], ctx.isFunMode)
     case TerminalCommand.try:
       // Pays off the input placeholder — typing `try 'help'` literally instead of `help`.
       if (args.join(' ').replace(/['"]/g, '') === 'help') {

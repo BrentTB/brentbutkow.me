@@ -20,7 +20,7 @@ import {
   TerminalActionType,
 } from './terminal-engine'
 import { routePaths } from '../../../../routes/routes.paths'
-import { listProcesses } from '../../../../processes/processes'
+import { isAlive, listProcesses } from '../../../../processes/processes'
 import { unlock, VisitorAchievement } from '../../../../achievements/visitor-achievements'
 
 export const TerminalLineKind = {
@@ -125,6 +125,7 @@ export function useTerminal({ onExit }: UseTerminalOptions) {
         pickJoke,
         isCheatOn: (cheat) => isCheatOn(getCheatState(), cheat),
         listProcesses: () => listProcesses(isFunMode),
+        isAlive,
       })
       print(
         ...(result.art

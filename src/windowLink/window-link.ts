@@ -1,7 +1,14 @@
 import { isRecord } from '../utils/is-record'
 
 /** The part of the screen a window's page takes up, in screen pixels. */
-export type Pane = { x: number; y: number; width: number; height: number }
+export type Pane = {
+  x: number
+  y: number
+  width: number
+  height: number
+  /** Whether a pointer has shown exactly where the page is. Otherwise it is taken to fill its window. */
+  measured: boolean
+}
 
 export type Peer = { id: string; pane: Pane; seenAt: number }
 
@@ -22,7 +29,7 @@ export function parseMessage(data: unknown): LinkMessage | null {
   if (!isRecord(data.pane)) return null
   const { x, y, width, height } = data.pane
   if (!isNumber(x) || !isNumber(y) || !isNumber(width) || !isNumber(height)) return null
-  return { id: data.id, pane: { x, y, width, height } }
+  return { id: data.id, pane: { x, y, width, height, measured: data.pane.measured === true } }
 }
 
 /** The other windows, after one of them has spoken. A null pane is a goodbye. */
@@ -32,9 +39,9 @@ export function updatePeers(peers: Peer[], { id, pane }: LinkMessage, now: numbe
 }
 
 const GLYPHS = 'アイウエオカキクケコサシスセソ0123456789{}[]<>/=+*$#~'
-const GLYPHS_PER_STREAM = 90
+const GLYPHS_PER_STREAM = 130
 const TRIP_MS = 3600
-const SPREAD_PX = 70
+const SPREAD_PX = 110
 
 export type StreamGlyph = { character: string; x: number; y: number; alpha: number }
 
@@ -45,6 +52,39 @@ const scatter = (index: number, salt: number): number => {
 }
 
 const centreOf = ({ x, y, width, height }: Pane) => ({ x: x + width / 2, y: y + height / 2 })
+
+/**
+ * How much of the smaller pane the two share before one of them has to be in the wrong place. A half that
+ * looks centred in a split window always covers at least half of the other one, or of itself.
+ */
+const SAME_PLACE = 0.45
+
+function sharedPart(a: Pane, b: Pane): number {
+  const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
+  const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
+  if (width <= 0 || height <= 0) return 0
+  return (width * height) / Math.min(a.width * a.height, b.width * b.height)
+}
+
+/**
+ * Moves apart two panes that seem to be in the same place. The halves of a split window both report the
+ * window's own position, so until a pointer has measured a half it looks centred in the window. A measured
+ * half gives the other one away: that has to be on the far side of the middle. With neither measured, `a`
+ * is taken to be on the left. Both windows have to give `a` and `b` in the same order.
+ */
+export function settlePanes(a: Pane, b: Pane): [Pane, Pane] {
+  if ((a.measured && b.measured) || sharedPart(a, b) < SAME_PLACE) return [a, b]
+  if (!a.measured && !b.measured) {
+    return [
+      { ...a, x: a.x - a.width / 2 },
+      { ...b, x: b.x + b.width / 2 },
+    ]
+  }
+  const [known, unknown] = a.measured ? [a, b] : [b, a]
+  const onTheRight = centreOf(known).x <= centreOf(unknown).x
+  const moved = { ...unknown, x: onTheRight ? known.x + known.width : known.x - unknown.width }
+  return a.measured ? [a, moved] : [moved, b]
+}
 
 /**
  * The glyphs flying between two windows at a moment, in screen pixels. It depends only on the clock and

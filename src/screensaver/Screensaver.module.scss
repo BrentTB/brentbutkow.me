@@ -14,7 +14,9 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: clamp(120px, 18vw, 210px);
+  // Wide enough for the whole path at its smallest readable size.
+  width: max(clamp(120px, 18vw, 210px), calc(var(--letters) * 8.4px));
+  container-type: inline-size;
   will-change: transform;
   user-select: none;
 }
@@ -47,10 +49,11 @@
   aspect-ratio: 5.4;
   border-radius: 50%;
   background: currentColor;
-  font-size: clamp(0.62rem, 1.5vw, 0.95rem);
+  font-family: var(--font-mono);
+  // A letter is 0.6em wide, so this lets the path fill 80% of the oval.
+  font-size: min(1.05rem, calc(80cqw / (var(--letters) * 0.6)));
   font-weight: 700;
-  letter-spacing: 0.22em;
-  text-indent: 0.22em;
+  white-space: nowrap;
 }
 
 // The letters are cut out of the disc.

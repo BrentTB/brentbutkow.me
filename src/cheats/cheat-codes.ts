@@ -7,6 +7,7 @@ export const Cheat = {
   bigBang: 'bigBang',
   bubbleCars: 'bubbleCars',
   tank: 'tank',
+  eskom: 'eskom',
 } as const
 export type Cheat = (typeof Cheat)[keyof typeof Cheat]
 
@@ -58,6 +59,11 @@ export const cheats: Record<Cheat, CheatConfig> = {
     code: 'GIVEUSATANK',
     effect: 'rolls over text',
     inArrowPool: true,
+  },
+  [Cheat.eskom]: {
+    code: 'ESKOM',
+    effect: 'lights go out',
+    inArrowPool: false,
   },
 }
 

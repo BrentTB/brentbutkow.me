@@ -1,4 +1,4 @@
-import { listProcesses } from '../processes/processes'
+import { isAlive, listProcesses } from '../processes/processes'
 import { Cheat, cheatForCode, CHEATS_REFUSED } from '../cheats/cheat-codes'
 import {
   endsChain,
@@ -10,11 +10,12 @@ import {
   CHAIN_ERROR,
   execute,
   splitChain,
+  TerminalAction,
   TerminalActionType,
   TerminalContext,
 } from '../pages/Home/components/Terminal/terminal-engine'
 
-export type DevConsoleContext = Omit<TerminalContext, 'pickJoke' | 'listProcesses'> & {
+export type DevConsoleContext = Omit<TerminalContext, 'pickJoke' | 'listProcesses' | 'isAlive'> & {
   /** Null Space keeps the cheats to itself. */
   cheatsWorkHere: boolean
   pickJoke: (isFunMode: boolean) => string
@@ -47,6 +48,13 @@ export const HELP = block([
   "brent.terminal('command')  runs anything the home page terminal can",
 ])
 
+const cheatActions: TerminalActionType[] = [
+  TerminalActionType.cheat,
+  TerminalActionType.loadShedding,
+]
+
+const isCheating = ({ type }: TerminalAction): boolean => cheatActions.includes(type)
+
 /** Runs a line as the home terminal would, and returns everything it printed. */
 function runLine(line: string, context: DevConsoleContext): string {
   const commands = splitChain(line)
@@ -60,12 +68,13 @@ function runLine(line: string, context: DevConsoleContext): string {
       isFunMode,
       pickJoke: () => context.pickJoke(isFunMode),
       listProcesses: () => listProcesses(isFunMode),
+      isAlive,
     })
     if (needsScreen(result.action)) {
       printed.push(NEEDS_SCREEN)
       break
     }
-    if (result.action.type === TerminalActionType.cheat && !context.cheatsWorkHere) {
+    if (isCheating(result.action) && !context.cheatsWorkHere) {
       printed.push(NOT_IN_NULL_SPACE)
       break
     }

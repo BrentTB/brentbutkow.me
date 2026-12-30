@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { CSSProperties, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { unlock, VisitorAchievement } from '../achievements/visitor-achievements'
 import { useMediaQuery } from '../components/utils/useMediaQuery'
 import { useFunMode } from '../contexts/useFunMode'
 import { logoAt, planFlight } from './bounce'
+import { logoPath } from './logo-path'
 import styles from './Screensaver.module.scss'
 import { screensaverStartsAt } from './screensaver-paths'
 import { startScreensaver, stopScreensaver, useScreensaverRunning } from './screensaver-store'
@@ -22,7 +23,7 @@ const CELEBRATION: Keyframe[] = [
 ]
 const CELEBRATION_MS = 900
 
-function BouncingLogo({ still }: { still: boolean }) {
+function BouncingLogo({ still, path }: { still: boolean; path: string }) {
   const screenRef = useRef<HTMLDivElement>(null)
   const logoRef = useRef<HTMLDivElement>(null)
   const markRef = useRef<HTMLDivElement>(null)
@@ -66,11 +67,15 @@ function BouncingLogo({ still }: { still: boolean }) {
 
   return (
     <div ref={screenRef} className={styles.screen} aria-hidden="true">
-      <div ref={logoRef} className={still ? `${styles.logo} ${styles.still}` : styles.logo}>
+      <div
+        ref={logoRef}
+        className={still ? `${styles.logo} ${styles.still}` : styles.logo}
+        style={{ '--letters': path.length } as CSSProperties}
+      >
         <div ref={markRef} className={styles.mark}>
           <span className={styles.name}>~bb</span>
           <span className={styles.disc}>
-            <span className={styles.letters}>FULL SNACK</span>
+            <span className={styles.letters}>{path}</span>
           </span>
         </div>
       </div>
@@ -92,5 +97,5 @@ export function Screensaver() {
   // Going back or forward, which no key or click on the page announces, counts as coming back too.
   useEffect(() => stopScreensaver, [pathname])
 
-  return running ? <BouncingLogo still={still} /> : null
+  return running ? <BouncingLogo still={still} path={logoPath(pathname)} /> : null
 }

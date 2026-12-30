@@ -97,7 +97,7 @@ The ~bb that bounces around an idle Fun-mode page.
 
 ### Load shedding
 
-The page goes dark and the cursor is a torch, from the terminal only: [load-shedding.ts](src/loadShedding/load-shedding.ts), [LoadShedding.tsx](src/loadShedding/LoadShedding.tsx)
+The page goes dark and the cursor is a torch. It is a cheat, so its state is in [cheat-state.ts](src/cheats/cheat-state.ts): stages and timing in [load-shedding.ts](src/loadShedding/load-shedding.ts), the page in [LoadShedding.tsx](src/loadShedding/LoadShedding.tsx)
 
 ### Two windows
 

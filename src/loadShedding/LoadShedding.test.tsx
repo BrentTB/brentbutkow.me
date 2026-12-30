@@ -1,54 +1,122 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import {
-  currentOutage,
-  endLoadShedding,
-  formatCountdown,
-  MS_PER_STAGE,
-  startLoadShedding,
-} from './load-shedding'
+import { Cheat, cheats } from '../cheats/cheat-codes'
+import { INITIAL_CHEAT_STATE } from '../cheats/cheat-state'
+import { getCheatState, updateCheatState } from '../cheats/cheat-store'
+import { CheatHud } from '../components/CheatHud/CheatHud'
+import { FunModeProvider } from '../contexts/FunModeProvider'
+import { useFunMode } from '../contexts/useFunMode'
+import { FUN_MODE_CLASS } from '../modes/fun-mode'
+import { funStuffSubRoutes } from '../pages/FunStuff/data'
+import { gamesSubRoutes } from '../pages/FunStuff/subpages/Games/data'
+import { routePaths } from '../routes/routes.paths'
+import { breakersDown, DEFAULT_STAGE, formatCountdown, MS_PER_STAGE } from './load-shedding'
 import { LoadShedding } from './LoadShedding'
+import { startLoadShedding } from './outage-store'
+
+const nullSpace = `${routePaths.funStuff}${funStuffSubRoutes.games}${gamesSubRoutes.nullSpace}`
+const GENERATOR = 'Start the generator'
+
+function Flip() {
+  const { isFunMode, setIsFunMode } = useFunMode()
+  return <button onClick={() => setIsFunMode(!isFunMode)}>flip</button>
+}
+
+const show = (path: string = routePaths.home) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <FunModeProvider>
+        <CheatHud />
+        <LoadShedding />
+        <Flip />
+      </FunModeProvider>
+    </MemoryRouter>
+  )
+
+const type = (code: string) =>
+  [...code].forEach((key) => fireEvent.keyDown(document.body, { key: key.toLowerCase() }))
+
+const generator = () => screen.queryByRole('button', { name: GENERATOR })
 
 beforeEach(() => {
   vi.useFakeTimers()
+  localStorage.setItem(FUN_MODE_CLASS, 'true')
 })
 afterEach(() => {
   cleanup()
-  act(endLoadShedding)
+  updateCheatState(() => INITIAL_CHEAT_STATE)
   vi.useRealTimers()
+  localStorage.clear()
 })
 
 it('never starts by itself', () => {
-  const { container } = render(<LoadShedding />)
+  show()
   act(() => vi.advanceTimersByTime(60 * 60 * 1000))
-  expect(container.childElementCount).toBe(0)
+  expect(generator()).toBeNull()
+})
+
+it('starts when ESKOM is typed, and ends when it is typed again', () => {
+  show()
+  type(cheats[Cheat.eskom].code)
+  expect(screen.getByText(`Stage ${DEFAULT_STAGE} load shedding`)).toBeTruthy()
+  type(cheats[Cheat.eskom].code)
+  expect(generator()).toBeNull()
+})
+
+it('does nothing in Professional mode or Null Space', () => {
+  localStorage.clear()
+  show()
+  type(cheats[Cheat.eskom].code)
+  expect(getCheatState().outage).toBeNull()
+  cleanup()
+  localStorage.setItem(FUN_MODE_CLASS, 'true')
+  show(nullSpace)
+  type(cheats[Cheat.eskom].code)
+  expect(getCheatState().outage).toBeNull()
+  act(() => startLoadShedding(2))
+  expect(generator()).toBeNull()
+})
+
+it('ends on a switch to Professional mode', () => {
+  show()
+  act(() => startLoadShedding(8))
+  expect(generator()).not.toBeNull()
+  fireEvent.click(screen.getByText('flip'))
+  expect(getCheatState().outage).toBeNull()
+  expect(generator()).toBeNull()
 })
 
 it('gives the stage, and ends when it says it will', () => {
-  render(<LoadShedding />)
+  show()
   act(() => startLoadShedding(2))
-  expect(screen.getByRole('status').textContent).toContain('Stage 2')
+  expect(screen.getByText('Stage 2 load shedding')).toBeTruthy()
   act(() => vi.advanceTimersByTime(2 * MS_PER_STAGE - 1000))
-  expect(currentOutage()).not.toBeNull()
+  expect(generator()).not.toBeNull()
   act(() => vi.advanceTimersByTime(1000))
-  expect(currentOutage()).toBeNull()
-  expect(screen.queryByRole('status')).toBeNull()
+  expect(generator()).toBeNull()
 })
 
 it('points the torch at the pointer', () => {
-  const { container } = render(<LoadShedding />)
+  const { container } = show()
   act(() => startLoadShedding(1))
   window.dispatchEvent(new MouseEvent('pointermove', { clientX: 12, clientY: 34 }))
-  const dark = container.firstElementChild as HTMLElement
+  const dark = container.querySelector<HTMLElement>('[style*="--x"]')!
   expect(dark.style.getPropertyValue('--x')).toBe('12px')
   expect(dark.style.getPropertyValue('--y')).toBe('34px')
 })
 
 it('ends early with the generator', () => {
-  render(<LoadShedding />)
+  show()
   act(() => startLoadShedding(8))
-  fireEvent.click(screen.getByRole('button'))
-  expect(currentOutage()).toBeNull()
+  fireEvent.click(generator()!)
+  expect(getCheatState().outage).toBeNull()
+})
+
+it('puts a breaker back up for each stage worth of time', () => {
+  expect(breakersDown(3 * MS_PER_STAGE)).toBe(3)
+  expect(breakersDown(2 * MS_PER_STAGE + 1)).toBe(3)
+  expect(breakersDown(-1)).toBe(0)
 })
 
 it('counts down in minutes and seconds', () => {

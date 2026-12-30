@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { Pane, parseMessage, PEER_TIMEOUT_MS, streamBetween, updatePeers } from './window-link'
+import {
+  Pane,
+  parseMessage,
+  PEER_TIMEOUT_MS,
+  settlePanes,
+  streamBetween,
+  updatePeers,
+} from './window-link'
 
-const left: Pane = { x: 0, y: 0, width: 600, height: 800 }
-const right: Pane = { x: 700, y: 100, width: 600, height: 800 }
+const left: Pane = { x: 0, y: 0, width: 600, height: 800, measured: true }
+const right: Pane = { x: 700, y: 100, width: 600, height: 800, measured: true }
 
 describe('parseMessage', () => {
   it('reads a window and a goodbye', () => {
@@ -31,6 +38,30 @@ describe('updatePeers', () => {
     expect(updatePeers(moved, { id: 'a', pane: null }, 20)).toEqual([])
     const later = updatePeers(moved, { id: 'b', pane: left }, 10 + PEER_TIMEOUT_MS)
     expect(later.map(({ id }) => id)).toEqual(['b'])
+  })
+})
+
+describe('settlePanes', () => {
+  // What both halves of a 1200px split window report before a pointer has been over them.
+  const centred: Pane = { ...left, x: 300, measured: false }
+
+  it('leaves windows that are apart, or that are both measured, where they are', () => {
+    const unmeasured = { ...right, measured: false }
+    expect(settlePanes(left, unmeasured)).toEqual([left, unmeasured])
+    expect(settlePanes(left, left)).toEqual([left, left])
+  })
+
+  it('puts the halves of a split window side by side once one is measured, in either order', () => {
+    const rightHalf = { ...left, x: 600 }
+    expect(settlePanes(left, centred)[1].x).toBe(600)
+    expect(settlePanes(centred, left)[0].x).toBe(600)
+    expect(settlePanes(rightHalf, centred)[1].x).toBe(0)
+  })
+
+  it('still draws between two halves that nobody has pointed at', () => {
+    const [a, b] = settlePanes(centred, centred)
+    expect([a.x, b.x]).toEqual([0, 600])
+    expect(streamBetween(a, b, 5000).length).toBeGreaterThan(0)
   })
 })
 

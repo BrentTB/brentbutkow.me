@@ -21,13 +21,15 @@ it('takes its children off the page when their process is killed', () => {
   expect(listProcesses(true).map(({ name }) => name)).not.toContain(ProcessName.navbar)
 })
 
-it('tells the stylesheet what was killed', () => {
-  killProcess(ProcessName.filmGrain)
-  killProcess(ProcessName.glow)
-  const { documentElement } = document
-  expect(documentElement.matches(`[data-killed~='${ProcessName.filmGrain}']`)).toBe(true)
-  expect(documentElement.matches(`[data-killed~='${ProcessName.glow}']`)).toBe(true)
+it('brings everything back on a restart', () => {
+  killProcess(ProcessName.footer)
+  expect(isAlive(ProcessName.footer)).toBe(false)
   restartProcesses()
-  expect(isAlive(ProcessName.glow)).toBe(true)
-  expect(documentElement.hasAttribute('data-killed')).toBe(false)
+  expect(isAlive(ProcessName.footer)).toBe(true)
+})
+
+it('lists only what the mode has on the page', () => {
+  const names = (isFunMode: boolean) => listProcesses(isFunMode).map(({ name }) => name)
+  expect(names(false)).not.toContain(ProcessName.dadJokes)
+  expect(names(true)).toContain(ProcessName.dadJokes)
 })

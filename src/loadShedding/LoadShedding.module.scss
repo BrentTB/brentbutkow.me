@@ -20,37 +20,96 @@
   animation: powerOut 700ms steps(1, end);
 }
 
+// A distribution board: eight breakers, one for each stage. The stage says how many are down, and they go
+// back up one at a time as the power gets closer.
 .notice {
   // At the top, since trophies pop up at the bottom.
   position: fixed;
   z-index: 28;
   top: max(20px, env(safe-area-inset-top));
   left: 50%;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: center;
-  gap: 10px 16px;
+  gap: 14px 20px;
   width: max-content;
   max-width: calc(100vw - 32px);
-  padding: 10px 12px 10px 18px;
+  padding: 14px 16px;
   transform: translateX(-50%);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
+  border-radius: 10px;
   background: var(--bg-elevated);
+  box-shadow:
+    inset 0 0 0 1px var(--border-strong),
+    0 0 60px rgba(var(--accent-rgb), 0.1);
+
+  @include compact-viewport {
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+  }
 }
 
-.text {
+.board {
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 5px;
+  background: #000; // the gap behind the breakers
+}
+
+.breaker {
+  position: relative;
+  width: 11px;
+  height: 34px;
+  border-radius: 2px;
+  background: var(--surface-strong);
+
+  // The switch.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 3px 2px auto;
+    height: 14px;
+    border-radius: 1px;
+    background: var(--accent);
+    transition:
+      transform 120ms ease-in,
+      background-color 120ms;
+  }
+}
+
+.tripped::after {
+  background: var(--muted);
+  transform: translateY(14px);
+}
+
+.stage,
+.back {
   margin: 0;
+  line-height: 1.35;
+}
+
+.stage {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.back {
+  color: var(--text-secondary);
 }
 
 .time {
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
   color: var(--accent);
 }
 
 .button {
-  @include bar-button;
+  @include primary-pill;
+
+  @include compact-viewport {
+    grid-column: 1 / -1;
+    min-height: 44px;
+  }
 }
 
 // The lights fail the way they really do: off, on again for a moment, then gone.
@@ -75,5 +134,9 @@
 @media (prefers-reduced-motion: reduce) {
   .dark {
     animation: none;
+  }
+
+  .breaker::after {
+    transition: none;
   }
 }

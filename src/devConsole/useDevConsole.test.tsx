@@ -136,7 +136,7 @@ describe('brent.terminal', () => {
     act(stopScreensaver)
   })
 
-  it.each(['sl', 'cmatrix', 'matrix', 'fullscreen', 'clear', 'exit'])(
+  it.each(['sl', 'cmatrix', 'matrix', 'fullscreen', 'fs', 'clear', 'exit'])(
     'says %s needs the real terminal',
     (command) => {
       open()
@@ -159,6 +159,7 @@ describe('brent.terminal', () => {
     expect(call((brent) => brent.terminal(code))).toContain(CHEATS_REFUSED)
     call((brent) => brent.fun())
     call((brent) => brent.terminal(code))
+    call((brent) => brent.terminal('loadshedding 4'))
     expect(getCheatState()).toEqual(INITIAL_CHEAT_STATE)
     for (const input of [42, undefined, null]) {
       expect(call((brent) => brent.terminal(input))).toContain('It needs a command')

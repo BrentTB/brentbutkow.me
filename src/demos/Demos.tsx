@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react'
-import { startLoadShedding } from '../loadShedding/load-shedding'
+import { startLoadShedding } from '../loadShedding/outage-store'
 import { startExploded } from './exploded'
 import { startGrapple } from './grapple'
 import { startGravity } from './gravity'

@@ -11,6 +11,8 @@ export function TeapotPage() {
   const [asked, setAsked] = useState(0)
   const reply = asked % REPLIES.length
   const gaveIn = reply === REPLIES.length - 1
+  const answer = gaveIn ? styles.pour : styles.refuse
+  const movement = asked > 0 ? answer : undefined
 
   return (
     <PageLayout>
@@ -26,8 +28,8 @@ export function TeapotPage() {
                 </pre>
               ))}
             </div>
-            {/* A new key each time replays the pour. */}
-            <pre key={asked} className={asked > 0 ? `${styles.art} ${styles.pour}` : styles.art}>
+            {/* A new key each time replays the movement. */}
+            <pre key={asked} className={[styles.art, movement].filter(Boolean).join(' ')}>
               {TEAPOT}
             </pre>
           </div>

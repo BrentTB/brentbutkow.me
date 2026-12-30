@@ -1,5 +1,5 @@
 import { activateCheat } from '../../../../cheats/cheat-store'
-import { endLoadShedding, startLoadShedding } from '../../../../loadShedding/load-shedding'
+import { endLoadShedding, startLoadShedding } from '../../../../loadShedding/outage-store'
 import { killProcess } from '../../../../processes/processes'
 import { startScreensaver } from '../../../../screensaver/screensaver-store'
 import { downloadCv } from '../../../../utils/download-cv'

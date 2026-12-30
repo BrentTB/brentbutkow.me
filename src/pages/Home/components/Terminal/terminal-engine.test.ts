@@ -23,6 +23,7 @@ const ctx: TerminalContext = {
   pickJoke: () => 'a joke',
   isCheatOn: () => false,
   listProcesses: () => listProcesses(false),
+  isAlive: () => true,
 }
 
 const funCtx: TerminalContext = { ...ctx, isFunMode: true }
@@ -426,7 +427,8 @@ describe('execute — easter eggs and misc', () => {
     expect(result.action.text).toContain('====')
   })
 
-  it('fullscreen toggles the mode; cmatrix and matrix start the rain', () => {
+  it('fullscreen and fs toggle the mode; cmatrix and matrix start the rain', () => {
+    expect(execute('fs', ctx).action.type).toBe(TerminalActionType.toggleFullscreen)
     expect(execute('fullscreen', ctx).action.type).toBe(TerminalActionType.toggleFullscreen)
     expect(execute('cmatrix', ctx).action.type).toBe(TerminalActionType.matrix)
     expect(execute('matrix', ctx).action.type).toBe(TerminalActionType.matrix)
@@ -701,8 +703,10 @@ describe('top and kill', () => {
     }
   })
 
-  it('tells no jokes once they are killed', () => {
-    expect(execute('joke', { ...ctx, listProcesses: () => [] }).failed).toBe(true)
+  it('tells no jokes once they are killed, but tells them in Professional, where they are not listed', () => {
+    expect(execute('joke', { ...ctx, isAlive: () => false }).failed).toBe(true)
+    expect(execute('top', ctx).output.join('\n')).not.toContain(ProcessName.dadJokes)
+    expect(execute('joke', ctx).output).toEqual(['a joke'])
   })
 
   it('gives every process a number of its own', () => {
@@ -739,22 +743,26 @@ describe('git', () => {
     const first = [...commits].reverse().find(({ added }) => added.includes('TypeScript'))!
     expect(typeScript).toHaveLength(1)
     expect(typeScript[0]).toContain(first.hash)
-    const awards = execute('git blame awards.txt', ctx).output
-    expect(awards.length).toBeGreaterThan(0)
-    expect(blame).not.toContain(awards[0])
     expect(execute('git blame narnia', ctx).failed).toBe(true)
   })
 })
 
 describe('loadshedding', () => {
   it('starts the stage it is given, and ends at 0', () => {
-    const stageOf = (command: string) => execute(command, ctx).action.stage
+    const stageOf = (command: string) => execute(command, funCtx).action.stage
     expect(stageOf(`loadshedding ${MAX_STAGE}`)).toBe(MAX_STAGE)
     expect(stageOf('loadshedding')).toBeGreaterThan(0)
     expect(stageOf('loadshedding 0')).toBe(0)
   })
 
   it.each([MAX_STAGE + 1, -1, 1.5, 'x'])('has no stage %s', (stage) => {
-    expect(execute(`loadshedding ${stage}`, ctx).failed).toBe(true)
+    expect(execute(`loadshedding ${stage}`, funCtx).failed).toBe(true)
+  })
+
+  it('is turned down in Professional mode with the offer of Fun mode, like a cheat', () => {
+    const result = execute('loadshedding 4', ctx)
+    expect(result.output).toEqual([CHEATS_REFUSED])
+    expect(result.offersFun).toBe(true)
+    expect(result.action.type).toBe(TerminalActionType.none)
   })
 })

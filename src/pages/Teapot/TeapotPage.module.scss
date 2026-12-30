@@ -88,6 +88,12 @@
   animation: pour 900ms ease-in-out;
 }
 
+// No.
+.refuse {
+  transform-origin: 50% 100%;
+  animation: refuse 480ms ease-in-out;
+}
+
 .reply {
   // Holds two lines, so a longer reply doesn't move the note.
   min-height: 3.2em;
@@ -128,7 +134,19 @@
   }
 }
 
+@keyframes refuse {
+  15%,
+  55% {
+    transform: translateX(-0.7ch) rotate(-2.5deg);
+  }
+  35%,
+  75% {
+    transform: translateX(0.7ch) rotate(2.5deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .refuse,
   .puff,
   .pour {
     animation: none;

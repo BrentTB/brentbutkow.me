@@ -8,8 +8,6 @@ export const ProcessName = {
   favicon: 'favicon',
   terminal: 'terminal',
   eyebrow: 'eyebrow',
-  filmGrain: 'film-grain',
-  glow: 'glow',
   glyphField: 'glyph-field',
   dadJokes: 'dad-jokes',
 } as const
@@ -26,9 +24,7 @@ const processes: Record<ProcessName, ProcessInfo> = {
   [ProcessName.favicon]: { pid: 132, cpu: 6 },
   [ProcessName.terminal]: { pid: 149, cpu: 8 },
   [ProcessName.eyebrow]: { pid: 200, cpu: 1.5 },
-  [ProcessName.filmGrain]: { pid: 404, cpu: 0.8 },
-  [ProcessName.glow]: { pid: 418, cpu: 0.6 },
-  [ProcessName.dadJokes]: { pid: 1993, cpu: 42 },
+  [ProcessName.dadJokes]: { pid: 1993, cpu: 42, funOnly: true },
   [ProcessName.glyphField]: { pid: 2048, cpu: 17, funOnly: true },
 }
 
@@ -47,17 +43,7 @@ export const findProcess = (target: string): ProcessName | undefined =>
 const killed = new Set<ProcessName>()
 const listeners = new Set<() => void>()
 
-/** Lists what was killed on <html>, for the parts that are only CSS. */
-const KILLED_ATTRIBUTE = 'data-killed'
-
-function publish() {
-  if (killed.size > 0) {
-    document.documentElement.setAttribute(KILLED_ATTRIBUTE, [...killed].join(' '))
-  } else {
-    document.documentElement.removeAttribute(KILLED_ATTRIBUTE)
-  }
-  listeners.forEach((listener) => listener())
-}
+const publish = () => listeners.forEach((listener) => listener())
 
 export function killProcess(name: ProcessName) {
   killed.add(name)

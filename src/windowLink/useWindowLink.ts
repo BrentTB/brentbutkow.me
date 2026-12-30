@@ -10,21 +10,29 @@ import {
   parseMessage,
   Peer,
   PEER_TIMEOUT_MS,
+  settlePanes,
   streamBetween,
   updatePeers,
 } from './window-link'
 
 const CHANNEL = 'bb-windows'
 const SPEAK_MS = 120
-const FONT = '500 15px "IBM Plex Mono", monospace'
+const FONT = '600 18px "IBM Plex Mono", monospace'
 const FALLBACK_COLOUR = '#e9b872' // matches --accent
 
-/** Where this page sits on the screen. The browser's own bars are taken to be above it. */
-const readPane = (): Pane => ({
-  x: window.screenX + Math.max(0, (window.outerWidth - window.innerWidth) / 2),
-  y: window.screenY + Math.max(0, window.outerHeight - window.innerHeight),
+/** Where the page starts inside its window, as last shown by a pointer. */
+type Offset = { x: number; y: number }
+
+/**
+ * Where this page sits on the screen. Without an offset the page is taken to be centred in its window,
+ * under the browser's own bars, which is wrong for one half of a split window.
+ */
+const readPane = (offset: Offset | null): Pane => ({
+  x: window.screenX + (offset?.x ?? Math.max(0, (window.outerWidth - window.innerWidth) / 2)),
+  y: window.screenY + (offset?.y ?? Math.max(0, window.outerHeight - window.innerHeight)),
   width: window.innerWidth,
   height: window.innerHeight,
+  measured: offset !== null,
 })
 
 /** Joins this window to the others the site is open in, and draws glyphs flying between them. */
@@ -34,6 +42,8 @@ function link(): () => void {
   let peers: Peer[] = []
   let canvas: HTMLCanvasElement | null = null
   let frame = 0
+  let colour = FALLBACK_COLOUR
+  let offset: Offset | null = null
 
   const say = (pane: Pane | null) => channel.postMessage({ id, pane } satisfies LinkMessage)
 
@@ -56,17 +66,18 @@ function link(): () => void {
       canvas.width = width
       canvas.height = height
     }
-    const own = readPane()
+    const own = readPane(offset)
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     ctx.clearRect(0, 0, own.width, own.height)
     ctx.font = FONT
-    ctx.fillStyle =
-      getComputedStyle(document.documentElement).getPropertyValue('--accent') || FALLBACK_COLOUR
+    ctx.fillStyle = colour
     for (const peer of peers) {
-      const [a, b] = id < peer.id ? [own, peer.pane] : [peer.pane, own]
+      const isFirst = id < peer.id
+      const [a, b] = isFirst ? settlePanes(own, peer.pane) : settlePanes(peer.pane, own)
+      const { x: left, y: top } = isFirst ? a : b
       for (const { character, x, y, alpha } of streamBetween(a, b, now)) {
         ctx.globalAlpha = alpha
-        ctx.fillText(character, x - own.x, y - own.y)
+        ctx.fillText(character, x - left, y - top)
       }
     }
     frame = requestAnimationFrame(draw)
@@ -74,6 +85,8 @@ function link(): () => void {
 
   const startDrawing = () => {
     if (canvas) return
+    colour =
+      getComputedStyle(document.documentElement).getPropertyValue('--accent') || FALLBACK_COLOUR
     canvas = document.createElement('canvas')
     canvas.className = styles.stream
     canvas.setAttribute('aria-hidden', 'true')
@@ -90,7 +103,7 @@ function link(): () => void {
 
   // A tab behind another one has no place on the screen, so it says nothing.
   const speak = () => {
-    if (!document.hidden) say(readPane())
+    if (!document.hidden) say(readPane(offset))
   }
   const onVisibility = () => {
     if (!document.hidden) return speak()
@@ -98,15 +111,23 @@ function link(): () => void {
     stopDrawing()
   }
   const leave = () => say(null)
+  // Kept relative to the window, so it holds when the window is dragged somewhere else.
+  const measure = ({ screenX, screenY, clientX, clientY }: PointerEvent) => {
+    offset = { x: screenX - clientX - window.screenX, y: screenY - clientY - window.screenY }
+  }
   speak()
   const timer = setInterval(speak, SPEAK_MS)
   document.addEventListener('visibilitychange', onVisibility)
   window.addEventListener('pagehide', leave)
+  window.addEventListener('pointermove', measure)
+  window.addEventListener('pointerdown', measure)
 
   return () => {
     clearInterval(timer)
     document.removeEventListener('visibilitychange', onVisibility)
     window.removeEventListener('pagehide', leave)
+    window.removeEventListener('pointermove', measure)
+    window.removeEventListener('pointerdown', measure)
     leave()
     channel.close()
     stopDrawing()
