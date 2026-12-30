@@ -60,6 +60,8 @@ Every easter egg is listed in [EASTER_EGGS.md](EASTER_EGGS.md).
 - Commands and Tab completion, without React: [terminal-engine.ts](src/pages/Home/components/Terminal/terminal-engine.ts)
 - Input and history: [useTerminal.ts](src/pages/Home/components/Terminal/useTerminal.ts)
 - What commands do to the rest of the site, shared with `brent.terminal()`: [terminal-actions.ts](src/pages/Home/components/Terminal/terminal-actions.ts)
+- What `top` lists and `kill` removes: [processes.ts](src/processes/processes.ts), with [Killable.tsx](src/processes/Killable.tsx) around each part
+- Commits for `git log`: [git-log.ts](src/pages/Home/components/Terminal/git-log.ts)
 
 ### Visitor trophies
 
@@ -92,6 +94,14 @@ The ~bb that bounces around an idle Fun-mode page.
 
 - When it starts: [useIdleStart.ts](src/screensaver/useIdleStart.ts), [screensaver-paths.ts](src/screensaver/screensaver-paths.ts); what stops it: [useDismissOnInput.ts](src/screensaver/useDismissOnInput.ts)
 - Its path, planned so it hits a corner: [bounce.ts](src/screensaver/bounce.ts)
+
+### Load shedding
+
+The page goes dark and the cursor is a torch, from the terminal only: [load-shedding.ts](src/loadShedding/load-shedding.ts), [LoadShedding.tsx](src/loadShedding/LoadShedding.tsx)
+
+### Two windows
+
+Glyphs stream between two open windows of the site. What both windows work out: [window-link.ts](src/windowLink/window-link.ts); finding each other and drawing: [useWindowLink.ts](src/windowLink/useWindowLink.ts)
 
 ### Outside the page
 

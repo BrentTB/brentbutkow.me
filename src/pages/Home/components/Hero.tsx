@@ -1,5 +1,7 @@
 import { HeroActionVariant, HeroContent } from '../../../data/data.types'
 import { SafeLink } from '../../../components/utils/SafeLink'
+import { Killable } from '../../../processes/Killable'
+import { ProcessName } from '../../../processes/processes'
 import { Eyebrow } from './Eyebrow'
 import styles from './Hero.module.scss'
 import { useMemo } from 'react'
@@ -17,17 +19,19 @@ export function Hero({ content, isFunMode }: HeroProps) {
 
   return (
     <div className={styles.hero}>
-      <p className={styles.eyebrow}>
-        <Eyebrow
-          label={content.eyebrow}
-          typed
-          alternates={
-            isFunMode
-              ? [...(content.eyebrowAlternates ?? []), ...(content.eyebrowAlternatesFun ?? [])]
-              : content.eyebrowAlternates
-          }
-        />
-      </p>
+      <Killable process={ProcessName.eyebrow}>
+        <p className={styles.eyebrow}>
+          <Eyebrow
+            label={content.eyebrow}
+            typed
+            alternates={
+              isFunMode
+                ? [...(content.eyebrowAlternates ?? []), ...(content.eyebrowAlternatesFun ?? [])]
+                : content.eyebrowAlternates
+            }
+          />
+        </p>
+      </Killable>
       <h1 className={styles.title}>{content.title}</h1>
       <p className={styles.subtitle}>{isFunMode ? content.subtitleFun : content.subtitle}</p>
       <div className={styles.actions}>

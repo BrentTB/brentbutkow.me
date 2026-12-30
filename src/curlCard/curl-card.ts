@@ -7,6 +7,7 @@ import { heroContent } from '../pages/Home/data'
 import { TERMINAL_PROMPT } from '../data/terminal-prompt'
 import { routesMeta, SITE_URL } from '../routes/routes.meta'
 import { routePaths } from '../routes/routes.paths'
+import { wrapText } from '../utils/wrap-text'
 
 export const CURL_CARD_FILE = 'curl-card.txt'
 
@@ -20,23 +21,9 @@ const GOLD = '\u001b[38;5;179m'
 const BOLD = '\u001b[1m'
 const DIM = '\u001b[2m'
 
-const SIGN_OFF = 'It looks better in a browser. With extra easter eggs to boot.'
+const SIGN_OFF = ['It looks better in a browser.', 'With extra easter eggs to boot.']
 
 type Part = { text: string; style?: string }
-
-/** Splits text into lines of at most `width` characters, breaking between words. */
-export function wrap(text: string, width: number): string[] {
-  const lines: string[] = []
-  for (const word of text.split(' ')) {
-    const last = lines[lines.length - 1]
-    if (last !== undefined && last.length + 1 + word.length <= width) {
-      lines[lines.length - 1] = `${last} ${word}`
-    } else {
-      lines.push(word)
-    }
-  }
-  return lines
-}
 
 const paint = ({ text, style }: Part) => (style ? `${style}${text}${RESET}` : text)
 
@@ -62,7 +49,7 @@ export function renderCurlCard(): string {
     row(),
     command('whoami'),
     row({ text: heroContent.title, style: BOLD }),
-    ...wrap(routesMeta[routePaths.home].description, INNER_WIDTH).map((text) => row({ text })),
+    ...wrapText(routesMeta[routePaths.home].description, INNER_WIDTH).map((text) => row({ text })),
     row(),
     command('cat contact'),
     ...contactPlatforms.map(({ platform, url }) =>
@@ -73,7 +60,7 @@ export function renderCurlCard(): string {
     ),
     row(),
     command(`open ${SITE_URL}`),
-    ...wrap(SIGN_OFF, INNER_WIDTH).map((text) => row({ text })),
+    ...SIGN_OFF.map((text) => row({ text })),
     row(),
     border('╰', '╯'),
     '',

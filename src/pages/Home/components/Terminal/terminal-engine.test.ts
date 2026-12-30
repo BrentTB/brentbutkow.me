@@ -3,6 +3,15 @@ import { completions, execute, TerminalActionType, TerminalContext } from './ter
 import { routePaths } from '../../../../routes/routes.paths'
 import { browsableRoutePaths, routesMeta } from '../../../../routes/routes.meta'
 import { plainCurlCard } from '../../../../curlCard/curl-card'
+import {
+  INIT,
+  listProcesses,
+  pidOf,
+  processNames,
+  ProcessName,
+} from '../../../../processes/processes'
+import { MAX_STAGE } from '../../../../loadShedding/load-shedding'
+import { commits } from './git-log'
 import { TEAPOT_ERROR } from '../../../Teapot/data'
 import { projects } from '../../../Projects/data'
 import { Cheat, cheatIds, cheats, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
@@ -13,6 +22,7 @@ const ctx: TerminalContext = {
   cvHref: null,
   pickJoke: () => 'a joke',
   isCheatOn: () => false,
+  listProcesses: () => listProcesses(false),
 }
 
 const funCtx: TerminalContext = { ...ctx, isFunMode: true }
@@ -662,5 +672,89 @@ describe('curl', () => {
     expect(result.failed).toBe(true)
     expect(execute('curl brentbutkow.me.evil.com', ctx).failed).toBe(true)
     expect(execute('curl -L', ctx).failed).toBe(true)
+  })
+})
+
+describe('top and kill', () => {
+  it('lists every running part of the site with its number', () => {
+    const output = execute('top', ctx).output.join('\n')
+    for (const { pid, name } of listProcesses(false)) expect(output).toContain(`${pid}  ${name}`)
+    expect(output).not.toContain(ProcessName.glyphField) // only drawn in Fun mode
+  })
+
+  it('kills by number or name, whatever the flags', () => {
+    const expected = { type: TerminalActionType.kill, process: ProcessName.navbar }
+    for (const command of [
+      `kill ${pidOf(ProcessName.navbar)}`,
+      'kill -9 navbar',
+      'killall navbar',
+    ]) {
+      expect(execute(command, ctx).action).toEqual(expected)
+    }
+  })
+
+  it('refuses the process everything depends on, and any that is not running', () => {
+    for (const target of [INIT, pidOf(INIT), 99999, ProcessName.glyphField, '']) {
+      const result = execute(`kill ${target}`, ctx)
+      expect(result.failed).toBe(true)
+      expect(result.action.type).toBe(TerminalActionType.none)
+    }
+  })
+
+  it('tells no jokes once they are killed', () => {
+    expect(execute('joke', { ...ctx, listProcesses: () => [] }).failed).toBe(true)
+  })
+
+  it('gives every process a number of its own', () => {
+    expect(new Set(processNames.map(pidOf)).size).toBe(processNames.length)
+  })
+})
+
+describe('git', () => {
+  it('logs every commit, newest first', () => {
+    const log = execute('git log', ctx).output.join('\n')
+    const places = commits.map(({ hash, subject }) => {
+      expect(log).toContain(subject)
+      return log.indexOf(`commit ${hash}`)
+    })
+    expect(places).toEqual([...places].sort((a, b) => a - b))
+    expect(new Set(commits.map(({ hash }) => hash)).size).toBe(commits.length)
+    expect(execute('git log --oneline', ctx).output).toHaveLength(commits.length)
+  })
+
+  it('shows a commit by its hash or its distance from HEAD', () => {
+    const [head, previous] = commits
+    expect(execute('git show', ctx).output.join('\n')).toContain(head.subject)
+    const shown = execute(`git show ${previous.hash.slice(0, 4)}`, ctx).output
+    expect(shown.join('\n')).toContain(previous.subject)
+    expect(execute('git show HEAD~1', ctx).output).toEqual(shown)
+    for (const ref of ['zzzzzzz', 'HEAD~99']) {
+      expect(execute(`git show ${ref}x`, ctx).failed).toBe(true)
+    }
+  })
+
+  it('blames each skill once, on the first commit to use it', () => {
+    const blame = execute('git blame', ctx).output
+    const typeScript = blame.filter((line) => line.endsWith(' TypeScript'))
+    const first = [...commits].reverse().find(({ added }) => added.includes('TypeScript'))!
+    expect(typeScript).toHaveLength(1)
+    expect(typeScript[0]).toContain(first.hash)
+    const awards = execute('git blame awards.txt', ctx).output
+    expect(awards.length).toBeGreaterThan(0)
+    expect(blame).not.toContain(awards[0])
+    expect(execute('git blame narnia', ctx).failed).toBe(true)
+  })
+})
+
+describe('loadshedding', () => {
+  it('starts the stage it is given, and ends at 0', () => {
+    const stageOf = (command: string) => execute(command, ctx).action.stage
+    expect(stageOf(`loadshedding ${MAX_STAGE}`)).toBe(MAX_STAGE)
+    expect(stageOf('loadshedding')).toBeGreaterThan(0)
+    expect(stageOf('loadshedding 0')).toBe(0)
+  })
+
+  it.each([MAX_STAGE + 1, -1, 1.5, 'x'])('has no stage %s', (stage) => {
+    expect(execute(`loadshedding ${stage}`, ctx).failed).toBe(true)
   })
 })

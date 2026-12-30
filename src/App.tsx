@@ -7,6 +7,10 @@ import { Footer } from './components/footer/Footer'
 import { AchievementToast } from './components/AchievementToast/AchievementToast'
 import { CheatHud } from './components/CheatHud/CheatHud'
 import { PageCheats } from './cheats/effects/PageCheats'
+import { LoadShedding } from './loadShedding/LoadShedding'
+import { Killable } from './processes/Killable'
+import { ProcessName } from './processes/processes'
+import { WindowLink } from './windowLink/WindowLink'
 import { DevConsole } from './devConsole/DevConsole'
 import { Screensaver } from './screensaver/Screensaver'
 import { BrowserRouter } from 'react-router-dom'
@@ -21,15 +25,22 @@ const GlyphField = lazy(() =>
   }))
 )
 
+// Rough versions to try before any of them is built properly. Never part of a build.
+const Demos = import.meta.env.DEV
+  ? lazy(() => import('./demos/Demos').then((module) => ({ default: module.Demos })))
+  : null
+
 const enableVercelAnalytics = import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS === 'true'
 const enableVercelSpeedInsights = import.meta.env.VITE_ENABLE_VERCEL_SPEED_INSIGHTS === 'true'
 
 const FunBackground = () => {
   const { isFunMode } = useFunMode()
   return isFunMode ? (
-    <Suspense fallback={null}>
-      <GlyphField />
-    </Suspense>
+    <Killable process={ProcessName.glyphField}>
+      <Suspense fallback={null}>
+        <GlyphField />
+      </Suspense>
+    </Killable>
   ) : null
 }
 
@@ -38,15 +49,26 @@ export function AppShell() {
     <FunModeProvider>
       <FunBackground />
       <div className={styles.shell}>
-        <Navbar />
+        <Killable process={ProcessName.navbar}>
+          <Navbar />
+        </Killable>
         <Router />
       </div>
-      <Footer />
+      <Killable process={ProcessName.footer}>
+        <Footer />
+      </Killable>
       <AchievementToast />
       <CheatHud />
       <PageCheats />
       <Screensaver />
+      <LoadShedding />
+      <WindowLink />
       <DevConsole />
+      {Demos && (
+        <Suspense fallback={null}>
+          <Demos />
+        </Suspense>
+      )}
       {enableVercelAnalytics && <Analytics />}
       {enableVercelSpeedInsights && <SpeedInsights />}
     </FunModeProvider>

@@ -40,7 +40,10 @@ export function Navbar() {
     }
     publish()
     window.addEventListener('resize', publish)
-    return () => window.removeEventListener('resize', publish)
+    return () => {
+      window.removeEventListener('resize', publish)
+      document.documentElement.style.setProperty('--site-nav-height', '0px')
+    }
   }, [])
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false)

@@ -15,6 +15,7 @@ import {
   idleSteps,
   toggleSteps,
 } from './favicon-timeline'
+import { killProcess, ProcessName, restartProcesses } from '../processes/processes'
 import { useAnimatedFavicon } from './useAnimatedFavicon'
 import { FunModeProvider } from '../contexts/FunModeProvider'
 import { useFunMode } from '../contexts/useFunMode'
@@ -112,6 +113,14 @@ describe('useAnimatedFavicon', () => {
     vi.useRealTimers()
     vi.restoreAllMocks()
     document.head.querySelectorAll('link[rel="icon"]').forEach((link) => link.remove())
+  })
+
+  it('goes blank when its process is killed', () => {
+    renderFavicon(gulagSort)
+    act(() => killProcess(ProcessName.favicon))
+    advance(IDLE_REST_MS + LONGEST_IDLE_MS)
+    expect(new Set(hrefs())).toEqual(new Set(['data:,']))
+    act(restartProcesses)
   })
 
   it('plays the switch flipping on, then types the path back, when Fun mode turns on', () => {

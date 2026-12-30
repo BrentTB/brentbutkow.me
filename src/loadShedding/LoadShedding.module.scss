@@ -1,0 +1,79 @@
+@use '../styles/shared' as *;
+
+// Over everything on the page, but under the trophy toast, which has to stay readable.
+.dark {
+  --x: 50vw;
+  --y: 40vh;
+  --beam: clamp(110px, 16vw, 190px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--x) var(--y),
+    rgba(var(--accent-rgb), 0.07) 0,
+    rgba(var(--accent-rgb), 0.04) calc(var(--beam) * 0.55),
+    rgba(0, 0, 0, 0.7) var(--beam),
+    rgba(0, 0, 0, 0.97) calc(var(--beam) * 1.45)
+  );
+  animation: powerOut 700ms steps(1, end);
+}
+
+.notice {
+  // At the top, since trophies pop up at the bottom.
+  position: fixed;
+  z-index: 28;
+  top: max(20px, env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 12px 10px 18px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.text {
+  margin: 0;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.button {
+  @include bar-button;
+}
+
+// The lights fail the way they really do: off, on again for a moment, then gone.
+@keyframes powerOut {
+  0% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.2;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark {
+    animation: none;
+  }
+}

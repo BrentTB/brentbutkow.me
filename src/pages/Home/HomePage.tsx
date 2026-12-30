@@ -7,6 +7,8 @@ import { heroContent, aboutSectionEnabled, aboutParagraphs } from './data'
 import { cvHref } from '../../data/cv'
 import { useFunMode } from '../../contexts/useFunMode'
 import { experience } from '../Experience/data'
+import { Killable } from '../../processes/Killable'
+import { ProcessName } from '../../processes/processes'
 import { Jokes } from './components/Jokes/Jokes'
 
 const currentRole = experience.find((role) => role.period.toLowerCase().includes('present'))
@@ -18,11 +20,17 @@ export function HomePage() {
     <main className={styles.main}>
       <section id="hero" className={styles.section}>
         <Hero content={heroContent} isFunMode={isFunMode} />
-        <Terminal />
+        <Killable process={ProcessName.terminal}>
+          <Terminal />
+        </Killable>
         {currentRole && <CurrentWork role={currentRole.role} company={currentRole.company} />}
       </section>
       {aboutSectionEnabled && <About paragraphs={aboutParagraphs} cvHref={cvHref} />}
-      {isFunMode && <Jokes />}
+      {isFunMode && (
+        <Killable process={ProcessName.dadJokes}>
+          <Jokes />
+        </Killable>
+      )}
     </main>
   )
 }

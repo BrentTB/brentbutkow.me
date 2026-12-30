@@ -1,0 +1,83 @@
+import { act, cleanup, renderHook } from '@testing-library/react'
+import { ReactNode } from 'react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { FunModeProvider } from '../contexts/FunModeProvider'
+import { FUN_MODE_CLASS } from '../modes/fun-mode'
+import { funStuffSubRoutes } from '../pages/FunStuff/data'
+import { routePaths } from '../routes/routes.paths'
+import { useWindowLink } from './useWindowLink'
+import { PEER_TIMEOUT_MS } from './window-link'
+
+class FakeChannel {
+  static open: FakeChannel[] = []
+  sent: { id: string; pane: unknown }[] = []
+  onmessage: ((event: { data: unknown }) => void) | null = null
+  constructor() {
+    FakeChannel.open.push(this)
+  }
+  postMessage(message: { id: string; pane: unknown }) {
+    this.sent.push(message)
+  }
+  close() {
+    FakeChannel.open = FakeChannel.open.filter((channel) => channel !== this)
+  }
+}
+
+const pane = { x: 2000, y: 0, width: 500, height: 500 }
+const stream = () => document.querySelector('body > canvas')
+
+function open(path: string = routePaths.home) {
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <MemoryRouter initialEntries={[path]}>
+      <FunModeProvider>{children}</FunModeProvider>
+    </MemoryRouter>
+  )
+  return renderHook(() => useWindowLink(), { wrapper })
+}
+
+const hear = (data: unknown) => act(() => FakeChannel.open[0].onmessage?.({ data }))
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.stubGlobal('BroadcastChannel', FakeChannel)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    setTransform: () => {},
+    clearRect: () => {},
+    fillText: () => {},
+  } as unknown as CanvasRenderingContext2D)
+  localStorage.setItem(FUN_MODE_CLASS, 'true')
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+  localStorage.clear()
+})
+
+it('draws while another window is there, and stops once it goes quiet', () => {
+  open()
+  expect(stream()).toBeNull()
+  hear({ id: 'other', pane })
+  expect(stream()).not.toBeNull()
+  act(() => vi.advanceTimersByTime(PEER_TIMEOUT_MS + 100))
+  expect(stream()).toBeNull()
+})
+
+it('says goodbye and cleans up when it ends', () => {
+  const { unmount } = open()
+  hear({ id: 'other', pane })
+  const [channel] = FakeChannel.open
+  unmount()
+  expect(channel.sent[channel.sent.length - 1].pane).toBeNull()
+  expect(FakeChannel.open).toEqual([])
+  expect(stream()).toBeNull()
+})
+
+it('stays off in Professional mode and on pages people watch', () => {
+  open(`${routePaths.funStuff}${funStuffSubRoutes.gulagSort}`)
+  localStorage.clear()
+  open()
+  expect(FakeChannel.open).toEqual([])
+})

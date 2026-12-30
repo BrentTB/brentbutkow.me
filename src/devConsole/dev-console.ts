@@ -1,3 +1,4 @@
+import { listProcesses } from '../processes/processes'
 import { Cheat, cheatForCode, CHEATS_REFUSED } from '../cheats/cheat-codes'
 import {
   endsChain,
@@ -13,7 +14,7 @@ import {
   TerminalContext,
 } from '../pages/Home/components/Terminal/terminal-engine'
 
-export type DevConsoleContext = Omit<TerminalContext, 'pickJoke'> & {
+export type DevConsoleContext = Omit<TerminalContext, 'pickJoke' | 'listProcesses'> & {
   /** Null Space keeps the cheats to itself. */
   cheatsWorkHere: boolean
   pickJoke: (isFunMode: boolean) => string
@@ -58,6 +59,7 @@ function runLine(line: string, context: DevConsoleContext): string {
       ...context,
       isFunMode,
       pickJoke: () => context.pickJoke(isFunMode),
+      listProcesses: () => listProcesses(isFunMode),
     })
     if (needsScreen(result.action)) {
       printed.push(NEEDS_SCREEN)

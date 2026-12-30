@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { contactPlatforms } from '../pages/ContactMe/data'
 import { routePaths } from '../routes/routes.paths'
-import { CARD_WIDTH, CURL_CARD_FILE, plainCurlCard, wrap } from './curl-card'
+import { CARD_WIDTH, CURL_CARD_FILE, plainCurlCard } from './curl-card'
 
 type VercelRoute = {
   src: string
@@ -23,13 +23,6 @@ describe('the card', () => {
     for (const { url } of contactPlatforms) {
       expect(card).toContain(url.replace(/^(mailto:|https:\/\/)/, ''))
     }
-  })
-})
-
-describe('wrap', () => {
-  it('breaks between words without losing any', () => {
-    const lines = wrap('one two three four', 9)
-    expect(lines).toEqual(['one two', 'three', 'four'])
   })
 })
 

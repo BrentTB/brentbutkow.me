@@ -12,32 +12,36 @@ Open the terminal on the home page (`/` or `~` focuses it). None of these appear
 completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/terminal-engine.ts)
 (full index in its header comment).
 
-| Type                                       | What happens                                                                                          |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `I'm hungry` / `im hungry` / `i am hungry` | "Hi Hungry, I'm Brent." In Fun mode: "Hi Hungry, I'm the terminal!" `I'm Brent` gets "No you're not." |
-| `whoami`                                   | "full-stack engineer", or "full-snack engineer" in Fun mode                                           |
-| `make-me-a-sandwich`                       | "What? Make it yourself." (xkcd 149)                                                                  |
-| `sudo make-me-a-sandwich`                  | "Okay." Any other `sudo` gets the sudoers warning                                                     |
-| `fun`                                      | Flips the Professional/Fun toggle                                                                     |
-| `rm -rf /` (also `.`, `*`, `~`, `./*` …)   | Fake delete, then lands on the 404 page at `/dev/null`                                                |
-| `ls -a` / `tree -a`                        | Shows the hidden `.404/` and `.coffee/` folders and the dotfiles below                                |
-| `cd .404`                                  | Walks into the 404 page. `cd .coffee` walks into the teapot                                           |
-| `cat .the-game`                            | "You just lost the game."                                                                             |
-| `cat .homework`                            | Rickroll in a new tab                                                                                 |
-| `cat .eyebrow`                             | Explains the line below                                                                               |
-| `cat .cheats`                              | A torn magazine page of cheat codes, with letters smudged out                                         |
-| `HESOYAM` and the other cheat codes        | Same as typing them on the page (see Cheat codes)                                                     |
-| `echo hello > .eyebrow`                    | The hero eyebrow types "hello" next (once)                                                            |
-| `try 'help'`                               | "real funny." (typing the placeholder literally)                                                      |
-| `sl`                                       | Steam locomotive chugs across the log                                                                 |
-| `cowsay moo`                               | ASCII cow says it                                                                                     |
-| `fullscreen`                               | Terminal grows to fill the screen; Esc shrinks it                                                     |
-| `cmatrix` / `matrix`                       | Fullscreen green glyph rain; any key or click exits                                                   |
-| `screensaver`                              | Starts the bouncing ~bb straight away, in either mode (see Screensaver)                               |
-| `brew coffee`                              | "418: I'm a teapot", then the teapot page. `brew tea` is fine, anything else gets refused             |
-| `curl brentbutkow.me`                      | Prints the card the real curl gets. `/coffee` answers 418, any other host fails                       |
-| `cat cv.pdf`                               | Downloads the CV (listed in Tab completion, but not in `help`)                                        |
-| `cd projects/nimble-toolbox.url`           | Projects on their own domain are `.url` link files: `cat` reads, `cd` opens                           |
+| Type                                       | What happens                                                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `I'm hungry` / `im hungry` / `i am hungry` | "Hi Hungry, I'm Brent." In Fun mode: "Hi Hungry, I'm the terminal!" `I'm Brent` gets "No you're not."                       |
+| `whoami`                                   | "full-stack engineer", or "full-snack engineer" in Fun mode                                                                 |
+| `make-me-a-sandwich`                       | "What? Make it yourself." (xkcd 149)                                                                                        |
+| `sudo make-me-a-sandwich`                  | "Okay." Any other `sudo` gets the sudoers warning                                                                           |
+| `fun`                                      | Flips the Professional/Fun toggle                                                                                           |
+| `rm -rf /` (also `.`, `*`, `~`, `./*` …)   | Fake delete, then lands on the 404 page at `/dev/null`                                                                      |
+| `ls -a` / `tree -a`                        | Shows the hidden `.404/` and `.coffee/` folders and the dotfiles below                                                      |
+| `cd .404`                                  | Walks into the 404 page. `cd .coffee` walks into the teapot                                                                 |
+| `cat .the-game`                            | "You just lost the game."                                                                                                   |
+| `cat .homework`                            | Rickroll in a new tab                                                                                                       |
+| `cat .eyebrow`                             | Explains the line below                                                                                                     |
+| `cat .cheats`                              | A torn magazine page of cheat codes, with letters smudged out                                                               |
+| `HESOYAM` and the other cheat codes        | Same as typing them on the page (see Cheat codes)                                                                           |
+| `echo hello > .eyebrow`                    | The hero eyebrow types "hello" next (once)                                                                                  |
+| `try 'help'`                               | "real funny." (typing the placeholder literally)                                                                            |
+| `sl`                                       | Steam locomotive chugs across the log                                                                                       |
+| `cowsay moo`                               | ASCII cow says it                                                                                                           |
+| `fullscreen`                               | Terminal grows to fill the screen; Esc shrinks it                                                                           |
+| `cmatrix` / `matrix`                       | Fullscreen green glyph rain; any key or click exits                                                                         |
+| `screensaver`                              | Starts the bouncing ~bb straight away, in either mode (see Screensaver)                                                     |
+| `brew coffee`                              | "418: I'm a teapot", then the teapot page. `brew tea` is fine, anything else gets refused                                   |
+| `curl brentbutkow.me`                      | Prints the card the real curl gets. `/coffee` answers 418, any other host fails                                             |
+| `top`                                      | Lists the site's own parts as running processes. The numbers wander                                                         |
+| `kill navbar` (or its number)              | Really removes that part of the site until a reload. Also `killall`, `pkill`. `brent` can't be killed                       |
+| `git log` / `git show` / `git blame`       | A career as commits, from the Experience and Education pages. `blame` lists each skill beside the commit that brought it in |
+| `loadshedding 4`                           | The lights go out (see Load shedding)                                                                                       |
+| `cat cv.pdf`                               | Downloads the CV (listed in Tab completion, but not in `help`)                                                              |
+| `cd projects/nimble-toolbox.url`           | Projects on their own domain are `.url` link files: `cat` reads, `cd` opens                                                 |
 
 ## Trophies
 
@@ -124,6 +128,20 @@ scroll or real mouse movement wakes the page. Source: [src/screensaver/](src/scr
 
 It never starts by itself in Professional mode, under reduced motion, on the pages under Fun Stuff, with
 a dialog open or while a field has focus. Under reduced motion the terminal command shows it standing still.
+
+## Load shedding
+
+`loadshedding [stage]` in the terminal turns the page dark, in either mode, with the cursor as a torch. On a
+touch screen the torch goes where you tap, and with the keyboard it follows the focus. Stages go from 1 to 8 and
+each adds 15 seconds. The notice counts down and has a generator to end it early, and `loadshedding 0` works
+too. It never starts by itself. Source: [src/loadShedding/](src/loadShedding/).
+
+## Two windows
+
+Open the site in two windows side by side, both in Fun mode, and glyphs stream between them. Move one and the
+stream follows. Any number of windows join in. Two tabs of one window don't count, since only one of them shows.
+Off under reduced motion and on the pages under Fun Stuff. Nothing on the site hints at it. Source:
+[src/windowLink/](src/windowLink/).
 
 ## Outside the page
 

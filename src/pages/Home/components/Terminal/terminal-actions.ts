@@ -1,4 +1,6 @@
 import { activateCheat } from '../../../../cheats/cheat-store'
+import { endLoadShedding, startLoadShedding } from '../../../../loadShedding/load-shedding'
+import { killProcess } from '../../../../processes/processes'
 import { startScreensaver } from '../../../../screensaver/screensaver-store'
 import { downloadCv } from '../../../../utils/download-cv'
 import { queueEyebrowText } from '../../eyebrow-queue'
@@ -40,7 +42,10 @@ function openInNewTab(url: string) {
 }
 
 /** Carries out what a command does to the site. The terminal looks after what it does to itself. */
-export function runSiteAction({ type, path, text, cheat }: TerminalAction, site: Site) {
+export function runSiteAction(
+  { type, path, text, cheat, process, stage }: TerminalAction,
+  site: Site
+) {
   switch (type) {
     case TerminalActionType.navigate:
       if (path) site.goTo(path)
@@ -62,6 +67,13 @@ export function runSiteAction({ type, path, text, cheat }: TerminalAction, site:
       break
     case TerminalActionType.screensaver:
       startScreensaver()
+      break
+    case TerminalActionType.kill:
+      if (process) killProcess(process)
+      break
+    case TerminalActionType.loadShedding:
+      if (stage) startLoadShedding(stage)
+      else endLoadShedding()
       break
     case TerminalActionType.cheat:
       if (cheat) activateCheat(cheat)

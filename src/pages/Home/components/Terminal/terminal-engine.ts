@@ -4,6 +4,10 @@ import { browsableRoutePaths, routesMeta, SITE_URL } from '../../../../routes/ro
 import { Cheat, cheatForCode, CHEATS_REFUSED } from '../../../../cheats/cheat-codes'
 import { STEAM_LOCOMOTIVE, cowsay } from './ascii'
 import { cheatSheet } from './cheat-sheet'
+import { DEFAULT_STAGE, MAX_STAGE } from '../../../../loadShedding/load-shedding'
+import { findProcess, INIT, Process, ProcessName } from '../../../../processes/processes'
+import { pluralize } from '../../../../utils/pluralize'
+import { gitBlame, gitLog, gitShow } from './git-log'
 import { TEAPOT_ERROR } from '../../../Teapot/data'
 import { plainCurlCard } from '../../../../curlCard/curl-card'
 
@@ -51,6 +55,10 @@ import { plainCurlCard } from '../../../../curlCard/curl-card'
 //   screensaver                   starts the bouncing ~bb early; anything dismisses it
 //   brew coffee                   the teapot page, which answers with a real HTTP 418
 //   curl brentbutkow.me           the text card the real curl gets; /coffee is a 418, other hosts fail
+//   top                           the site's own parts as running processes
+//   kill [pid or name]            really removes one until a reload; also killall and pkill
+//   git log / show / blame        a career as commits — see git-log.ts
+//   loadshedding [stage]          the lights go out and the cursor is a torch; 0 brings them back
 //   I'm [x] / im [x] / i am [x]   the dad joke: "Hi [X], I'm Brent." (fun mode: "I'm the terminal!")
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -146,6 +154,12 @@ const TerminalCommand = {
   screensaver: 'screensaver',
   brew: 'brew',
   curl: 'curl',
+  top: 'top',
+  kill: 'kill',
+  killall: 'killall',
+  pkill: 'pkill',
+  git: 'git',
+  loadshedding: 'loadshedding',
 } as const
 type TerminalCommand = (typeof TerminalCommand)[keyof typeof TerminalCommand]
 
@@ -173,6 +187,8 @@ export const TerminalActionType = {
   downloadCv: 'downloadCv',
   cheat: 'cheat',
   screensaver: 'screensaver',
+  kill: 'kill',
+  loadShedding: 'loadShedding',
   clear: 'clear',
   exit: 'exit',
   none: 'none',
@@ -184,6 +200,9 @@ export type TerminalAction = {
   path?: string
   text?: string
   cheat?: Cheat
+  process?: ProcessName
+  /** The load shedding stage to start. None brings the power back. */
+  stage?: number
 }
 
 export type TerminalResult = {
@@ -204,6 +223,8 @@ export type TerminalContext = {
   cvHref: string | null
   pickJoke: () => string
   isCheatOn: (cheat: Cheat) => boolean
+  /** What is running, busiest first. */
+  listProcesses: () => Process[]
 }
 
 /** What clicking the offer of Fun mode types. Any words after `fun` are ignored. */
@@ -522,6 +543,71 @@ function brew(args: string[]): TerminalResult {
   }
 }
 
+function top(processes: Process[]): string[] {
+  const total = processes.reduce((sum, { cpu }) => sum + cpu, 0)
+  return [
+    `${pluralize(processes.length, 'process', 'processes')} running, ${total.toFixed(1)}% CPU`,
+    '',
+    ' PID  COMMAND       %CPU',
+    ...processes.map(
+      ({ pid, name, cpu }) =>
+        `${String(pid).padStart(4)}  ${name.padEnd(12)}${cpu.toFixed(1).padStart(6)}`
+    ),
+    '',
+    'kill [pid] stops one. Reload the page to get it back.',
+  ]
+}
+
+function kill(command: string, args: string[], running: Process[]): TerminalResult {
+  const target = args.find((arg) => !arg.startsWith('-'))
+  if (!target) return fail(`usage: ${command} [pid or name]`)
+  const name = findProcess(target)
+  if (!name || !running.some((process) => process.name === name)) {
+    return fail(`${command}: ${target}: no such process`)
+  }
+  if (name === INIT) return fail(`${command}: ${target}: operation not permitted. Nice try.`)
+  return {
+    output: [`killed ${name}`],
+    action: { type: TerminalActionType.kill, process: name },
+  }
+}
+
+function git([subcommand, ...args]: string[]): TerminalResult {
+  const target = args.find((arg) => !arg.startsWith('-'))
+  const print = (output: string[]): TerminalResult => ({ output, action: none, art: true })
+  switch (subcommand) {
+    case 'log':
+      return print(gitLog(args.includes('--oneline')))
+    case 'show': {
+      const shown = gitShow(target)
+      return shown ? print(shown) : fail(`fatal: bad revision '${target}'`)
+    }
+    case 'blame': {
+      const blamed = gitBlame(target)
+      return blamed ? print(blamed) : fail(`fatal: no such path '${target}' in HEAD`)
+    }
+    case 'status':
+      return { output: ['On branch main', 'nothing to commit, working tree clean'], action: none }
+    case undefined:
+      return fail('usage: git [log | show | blame | status]')
+    default:
+      return fail(`git: '${subcommand}' is not a git command. Try 'git log'.`)
+  }
+}
+
+function loadShedding(stageArg: string | undefined): TerminalResult {
+  const stage = stageArg === undefined ? DEFAULT_STAGE : Number(stageArg)
+  if (!Number.isInteger(stage) || stage < 0 || stage > MAX_STAGE) {
+    return fail(`loadshedding: stages go from 1 to ${MAX_STAGE}, and 0 brings the power back`)
+  }
+  return {
+    output: [
+      stage === 0 ? 'And there was light.' : `Stage ${stage}. I hope your laptop is charged.`,
+    ],
+    action: { type: TerminalActionType.loadShedding, stage },
+  }
+}
+
 const SITE_HOST = new URL(SITE_URL).host
 
 /** Reads an address the way curl does: the scheme is optional, and `www.` is the same site. */
@@ -605,6 +691,9 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
         action: none,
       }
     case TerminalCommand.joke:
+      if (!ctx.listProcesses().some(({ name }) => name === ProcessName.dadJokes)) {
+        return fail("joke: dad-jokes isn't running. I wonder who did that.")
+      }
       return { output: [ctx.pickJoke()], action: none }
     case TerminalCommand.clear:
       return { output: [], action: { type: TerminalActionType.clear } }
@@ -660,6 +749,16 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
       return brew(args)
     case TerminalCommand.curl:
       return curl(args)
+    case TerminalCommand.top:
+      return { output: top(ctx.listProcesses()), action: none, art: true }
+    case TerminalCommand.kill:
+    case TerminalCommand.killall:
+    case TerminalCommand.pkill:
+      return kill(command, args, ctx.listProcesses())
+    case TerminalCommand.git:
+      return git(args)
+    case TerminalCommand.loadshedding:
+      return loadShedding(args[0])
     case TerminalCommand.try:
       // Pays off the input placeholder — typing `try 'help'` literally instead of `help`.
       if (args.join(' ').replace(/['"]/g, '') === 'help') {

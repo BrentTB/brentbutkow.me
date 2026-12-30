@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useFunMode } from '../contexts/useFunMode'
+import { ProcessName, useIsAlive } from '../processes/processes'
 import { FaviconPlayer } from './favicon-player'
 import { drawFavicon } from './favicon-renderer'
 import { CHROME_MIN_FRAME_MS, HOME_TAB_ICON, tabIconFor, type Frame } from './favicon-timeline'
 
 /** Pixel size of the drawn frames: a 16px tab icon on a 2× screen. */
 const ICON_PX = 32
+/** An empty image, so the browser has nothing to draw. */
+const NO_ICON = 'data:,'
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 /** Never wake sooner than a frame at 60 Hz, whatever a keyframe asks for. */
 const MIN_WAKE_MS = 16
@@ -36,12 +39,17 @@ export function useAnimatedFavicon() {
   const flipRef = useRef<((on: boolean) => void) | null>(null)
   const { isFunMode } = useFunMode()
   const shownMode = useRef(isFunMode)
+  const alive = useIsAlive(ProcessName.favicon)
 
-  // Mounted once. The motion preference is read here rather than through React state: a re-render of
+  // Runs until the terminal kills it. The motion preference is read here rather than through React state: a re-render of
   // the router while the prerendered page hydrates would make React discard the server HTML.
   useEffect(() => {
     const links = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="icon"]'))
     if (!links.length) return
+    if (!alive) {
+      links.forEach((link) => link.setAttribute('href', NO_ICON))
+      return
+    }
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = ICON_PX
     const ctx = canvas.getContext('2d')
@@ -116,7 +124,7 @@ export function useAnimatedFavicon() {
       motionQuery?.removeEventListener('change', onMotionChange)
       links.forEach((link, i) => link.setAttribute('href', originals[i]))
     }
-  }, [])
+  }, [alive])
 
   useEffect(() => {
     navigateRef.current?.(tabIconFor(pathname))
