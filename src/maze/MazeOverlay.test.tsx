@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { doors, mazeCopy, START } from './data'
@@ -97,7 +97,9 @@ it('says which page is behind a door, and Enter goes there', async () => {
   press('Enter')
   expect(isMazeOpen()).toBe(true)
   TO_PROJECTS.forEach(press)
-  expect(screen.getByRole('status').textContent).toBe(mazeCopy.open(doors.P.label))
+  expect(
+    within(screen.getByRole('status')).getByRole('button', { name: mazeCopy.open(doors.P.label) })
+  ).toBeTruthy()
   press('Enter')
   expect(screen.getByTestId('path').textContent).toBe(doors.P.path)
   expect(isMazeOpen()).toBe(false)

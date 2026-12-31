@@ -1,5 +1,5 @@
-/** Room for every page in the navbar, whatever has been stored. */
-export const MAX_PRINTED_PAGES = 12
+/** Room for the whole site and a good few recalls. Past that, the latest pages are kept. */
+export const MAX_PRINTED_PAGES = 40
 
 export const slipCopy = {
   shop: 'BRENT BUTKOW',

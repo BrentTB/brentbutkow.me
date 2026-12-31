@@ -11,6 +11,7 @@ import { CHAIN_ERROR, FUN_MODE_COMMAND, joinChain } from './terminal-engine'
 import { TerminalLineKind, TerminalMode, useTerminal } from './useTerminal'
 import { Cheat, cheats } from '../../../../cheats/cheat-codes'
 import { getCheatState } from '../../../../cheats/cheat-store'
+import { isGrappleOut } from '../../../../grapple/grapple-store'
 import { isPageExploded, rebuildPage } from '../../../../explodedView/exploded-store'
 import { closeMaze, isMazeOpen } from '../../../../maze/maze-store'
 import { isScreensaverRunning, stopScreensaver } from '../../../../screensaver/screensaver-store'
@@ -60,6 +61,14 @@ describe('useTerminal', () => {
     expect(isPageExploded()).toBe(true)
     act(closeMaze)
     act(rebuildPage)
+  })
+
+  it('gets the grapple out, and puts it away again', () => {
+    const { result } = renderTerminal()
+    runCommand(result, 'grapple')
+    expect(isGrappleOut()).toBe(true)
+    runCommand(result, 'grapple')
+    expect(isGrappleOut()).toBe(false)
   })
 
   it('starts the screensaver', () => {

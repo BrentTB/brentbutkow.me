@@ -53,7 +53,7 @@ Copy: [achievements/data.ts](src/achievements/data.ts). Ids: [visitor-achievemen
 | Trophy                  | How                                                      |
 | ----------------------- | -------------------------------------------------------- |
 | The journey begins      | Turn Fun mode on                                         |
-| Tourist                 | Visit every page in the navbar, plus home                |
+| Tourist                 | Visit every public page, the games included              |
 | I'm in                  | Run any terminal command                                 |
 | Like the number 404?    | Land on the 404 page                                     |
 | Make up your mind       | Flip the mode toggle 10 times                            |

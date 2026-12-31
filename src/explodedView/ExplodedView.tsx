@@ -30,6 +30,12 @@ function LayerPlane({ layer: { boxes, pieces }, z }: { layer: Layer; z: number }
   )
 }
 
+const Attribute = ({ name, value }: { name: string; value: string }) => (
+  <span className={styles.attribute}>
+    <span className={styles.name}>{name}</span>="{value}"
+  </span>
+)
+
 /** The page pulled apart into its layers, to turn over and look at from the side. */
 export function ExplodedView() {
   const stageRef = useRef<HTMLDivElement>(null)
@@ -97,13 +103,27 @@ export function ExplodedView() {
           ))}
         </div>
       </div>
-      <div ref={panelRef} className={leaving ? `${styles.bar} ${styles.barLeaving}` : styles.bar}>
-        <p className={styles.hint}>
-          <span className={styles.forMouse}>Drag to turn it. Scroll to spread the layers.</span>
-          <span className={styles.forTouch}>Drag to turn it. Pinch to spread the layers.</span>
+      <div
+        ref={panelRef}
+        className={leaving ? `${styles.source} ${styles.sourceLeaving}` : styles.source}
+      >
+        <p className={styles.opening}>
+          &lt;page <Attribute name="drag" value="turn it" />{' '}
+          <span className={styles.forMouse}>
+            <Attribute name="scroll" value="spread the layers" />
+          </span>
+          <span className={styles.forTouch}>
+            <Attribute name="pinch" value="spread the layers" />
+          </span>
+          &gt;
         </p>
-        <button type="button" className={styles.button} onClick={close}>
-          Put it back together
+        <button type="button" className={styles.closing} onClick={close}>
+          <span aria-hidden="true">&lt;/page&gt;</span>
+          <span className={styles.comment}>
+            <span aria-hidden="true">&lt;!-- </span>
+            Put it back together
+            <span aria-hidden="true"> --&gt;</span>
+          </span>
         </button>
       </div>
     </div>

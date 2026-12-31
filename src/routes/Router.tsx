@@ -9,14 +9,9 @@ import {
   recordPageVisit,
   unlock,
 } from '../achievements/visitor-achievements'
-import { routePaths } from './routes.paths'
+import { browsableRoutePaths } from './routes.meta'
+import { recordPageThisVisit } from '../tillSlip/visit'
 import { useAnimatedFavicon } from '../favicon/useAnimatedFavicon'
-
-// The pages a visitor must see for the "every page" trophy: home plus every navbar tab.
-const TOUR_PATHS = [
-  routePaths.home,
-  ...routes.filter((route) => !route.dontShowInNavbar).map((route) => route.path),
-]
 
 export function Router() {
   const { pathname } = useLocation()
@@ -28,7 +23,8 @@ export function Router() {
   useEffect(() => {
     window.scrollTo(0, 0)
     recordVisit(pathname)
-    recordPageVisit(pathname, TOUR_PATHS)
+    recordPageVisit(pathname, browsableRoutePaths)
+    recordPageThisVisit(pathname)
   }, [pathname])
 
   return (

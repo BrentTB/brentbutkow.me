@@ -1,5 +1,6 @@
 import { activateCheat } from '../../../../cheats/cheat-store'
 import { explodePage } from '../../../../explodedView/exploded-store'
+import { isGrappleOut, startGrapple, stopGrapple } from '../../../../grapple/grapple-store'
 import { openMaze } from '../../../../maze/maze-store'
 import { endLoadShedding, startLoadShedding } from '../../../../loadShedding/outage-store'
 import { killProcess } from '../../../../processes/processes'
@@ -82,6 +83,10 @@ export function runSiteAction(
       break
     case TerminalActionType.explode:
       explodePage()
+      break
+    case TerminalActionType.grapple:
+      if (isGrappleOut()) stopGrapple()
+      else startGrapple()
       break
     case TerminalActionType.cheat:
       if (cheat) activateCheat(cheat)

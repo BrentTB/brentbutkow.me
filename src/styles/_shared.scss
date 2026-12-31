@@ -111,6 +111,41 @@ $ease-shoot: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 }
 
+/**
+ * A button with no box, for a control made out of the thing it belongs to: a tag, a door, a breaker. It brings the
+ * size, the focus ring and a quiet hover; the feature draws the rest.
+ */
+@mixin bare-button {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 160ms ease;
+
+  &:hover {
+    color: var(--accent-strong);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+/** Keeps text readable straight over a moving scene, so it needs no panel behind it. */
+@mixin over-anything {
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 6px var(--bg),
+    0 0 12px var(--bg);
+}
+
 /** A box you type into. Focus lights its edge, so it needs no second ring outside it. */
 @mixin field-box($padding: 10px 16px, $radius: var(--radius)) {
   @include field-font;

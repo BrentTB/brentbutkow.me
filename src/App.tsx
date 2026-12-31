@@ -13,6 +13,7 @@ import { ProcessName } from './processes/processes'
 import { WindowLink } from './windowLink/WindowLink'
 import { DevConsole } from './devConsole/DevConsole'
 import { ExplodedOverlay } from './explodedView/ExplodedOverlay'
+import { Grapple } from './grapple/Grapple'
 import { MazeOverlay } from './maze/MazeOverlay'
 import { TillSlip } from './tillSlip/TillSlip'
 import { Screensaver } from './screensaver/Screensaver'
@@ -27,11 +28,6 @@ const GlyphField = lazy(() =>
     default: module.GlyphField,
   }))
 )
-
-// Rough versions to try before any of them is built properly. Never part of a build.
-const Demos = import.meta.env.DEV
-  ? lazy(() => import('./demos/Demos').then((module) => ({ default: module.Demos })))
-  : null
 
 const enableVercelAnalytics = import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS === 'true'
 const enableVercelSpeedInsights = import.meta.env.VITE_ENABLE_VERCEL_SPEED_INSIGHTS === 'true'
@@ -67,14 +63,10 @@ export function AppShell() {
       <LoadShedding />
       <MazeOverlay />
       <ExplodedOverlay />
+      <Grapple />
       <TillSlip />
       <WindowLink />
       <DevConsole />
-      {Demos && (
-        <Suspense fallback={null}>
-          <Demos />
-        </Suspense>
-      )}
       {enableVercelAnalytics && <Analytics />}
       {enableVercelSpeedInsights && <SpeedInsights />}
     </FunModeProvider>

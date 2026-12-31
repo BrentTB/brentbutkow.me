@@ -3,7 +3,7 @@ import { VisitorProgress } from '../achievements/visitor-achievements'
 import { contactPlatforms } from '../pages/ContactMe/data'
 import { SITE_URL } from '../routes/routes.meta'
 import { routePaths } from '../routes/routes.paths'
-import { MAX_PRINTED_PAGES, slipCopy } from './data'
+import { slipCopy } from './data'
 
 /** Characters across the paper. */
 export const SLIP_WIDTH = 34
@@ -22,14 +22,14 @@ const VAT = 0.15
 type Visit = {
   now: Date
   progress: VisitorProgress
+  /** The pages seen, in order. */
+  pages: readonly string[]
   /** How long the site has been open. */
   openMs: number
 }
 
 /** The lines of a till slip for this visit. */
-export function receipt({ now, progress: { unlocked, visited }, openMs }: Visit): string[] {
-  const pages = visited.length > 0 ? visited : [routePaths.home]
-  const shown = pages.slice(0, MAX_PRINTED_PAGES)
+export function receipt({ now, progress: { unlocked }, pages, openMs }: Visit): string[] {
   return [
     centre(slipCopy.shop),
     centre(new URL(SITE_URL).host),
@@ -38,7 +38,7 @@ export function receipt({ now, progress: { unlocked, visited }, openMs }: Visit)
     line(now.toLocaleDateString('en-ZA'), now.toLocaleTimeString('en-ZA')),
     line(slipCopy.till, slipCopy.cashier),
     RULE,
-    ...shown.map((path) => line(path === routePaths.home ? '~' : `~${path}`, rand(0))),
+    ...pages.map((path) => line(path === routePaths.home ? '~' : `~${path}`, rand(0))),
     line(`Trophies (${unlocked.length} of ${VISITOR_ACHIEVEMENT_ORDER.length})`, rand(0)),
     line('Dad jokes', 'No refunds'),
     line('Plastic bag', rand(BAG_PRICE)),

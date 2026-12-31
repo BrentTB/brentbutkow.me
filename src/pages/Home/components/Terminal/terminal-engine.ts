@@ -62,6 +62,7 @@ import { plainCurlCard } from '../../../../curlCard/curl-card'
 //                                 in Professional like the cheat codes. `ESKOM` is the same at stage 4
 //   doom                          a first-person maze whose doors are the site's pages
 //   explode                       the page pulled apart into its layers
+//   grapple                       a ball on a rope to hook with the mouse and throw; again puts it away
 //   I'm [x] / im [x] / i am [x]   the dad joke: "Hi [X], I'm Brent." (fun mode: "I'm the terminal!")
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -166,6 +167,7 @@ const TerminalCommand = {
   loadshedding: 'loadshedding',
   doom: 'doom',
   explode: 'explode',
+  grapple: 'grapple',
 } as const
 type TerminalCommand = (typeof TerminalCommand)[keyof typeof TerminalCommand]
 
@@ -197,6 +199,7 @@ export const TerminalActionType = {
   loadShedding: 'loadShedding',
   maze: 'maze',
   explode: 'explode',
+  grapple: 'grapple',
   clear: 'clear',
   exit: 'exit',
   none: 'none',
@@ -769,6 +772,8 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
       return { output: [], action: { type: TerminalActionType.maze } }
     case TerminalCommand.explode:
       return { output: [], action: { type: TerminalActionType.explode } }
+    case TerminalCommand.grapple:
+      return { output: [], action: { type: TerminalActionType.grapple } }
     case TerminalCommand.brew:
       return brew(args)
     case TerminalCommand.curl:

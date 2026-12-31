@@ -61,38 +61,57 @@
   color: var(--muted);
 }
 
-.bar {
-  @include tool-bar;
+// The controls are the page's own opening and closing tags, with everything it was made of in between.
+.source {
+  @include over-anything;
 
   position: absolute;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  left: 50%;
+  inset: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px 20px;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 10px 10px 10px 20px;
-  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+  color: var(--accent);
+  pointer-events: none;
   transition: opacity 200ms;
 }
 
-.barLeaving {
+.sourceLeaving {
   opacity: 0;
 }
 
-.hint {
+.opening {
   margin: 0;
-  font-size: 0.95rem;
-  color: var(--text-secondary);
 }
 
-.button {
-  @include bar-button;
+.attribute {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
 
-  min-height: 44px;
+.name {
+  color: var(--patina);
+}
+
+.closing {
+  @include bare-button;
+
+  flex-wrap: wrap;
+  column-gap: 1.5ch;
+  pointer-events: auto;
+}
+
+.comment {
+  color: var(--muted);
+  transition: color 160ms ease;
+
+  .closing:hover & {
+    color: var(--text-secondary);
+  }
 }
 
 .forTouch {

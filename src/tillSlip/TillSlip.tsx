@@ -5,6 +5,7 @@ import { useFunMode } from '../contexts/useFunMode'
 import { slipCopy } from './data'
 import { receipt } from './receipt'
 import styles from './TillSlip.module.scss'
+import { pagesThisVisit } from './visit'
 
 /**
  * What a page prints as in Fun mode: a till slip for the visit, in place of the page. It only exists while
@@ -19,7 +20,14 @@ export function TillSlip() {
     // The browser takes its copy as soon as this returns, so React can't leave the update for later.
     const onBeforePrint = () =>
       flushSync(() =>
-        setSlip(receipt({ now: new Date(), progress: getProgress(), openMs: performance.now() }))
+        setSlip(
+          receipt({
+            now: new Date(),
+            progress: getProgress(),
+            pages: pagesThisVisit(),
+            openMs: performance.now(),
+          })
+        )
       )
     const onAfterPrint = () => setSlip(null)
     window.addEventListener('beforeprint', onBeforePrint)
