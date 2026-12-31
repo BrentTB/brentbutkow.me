@@ -12,6 +12,9 @@ import { Killable } from './processes/Killable'
 import { ProcessName } from './processes/processes'
 import { WindowLink } from './windowLink/WindowLink'
 import { DevConsole } from './devConsole/DevConsole'
+import { ExplodedOverlay } from './explodedView/ExplodedOverlay'
+import { MazeOverlay } from './maze/MazeOverlay'
+import { TillSlip } from './tillSlip/TillSlip'
 import { Screensaver } from './screensaver/Screensaver'
 import { BrowserRouter } from 'react-router-dom'
 import { FunModeProvider } from './contexts/FunModeProvider'
@@ -62,6 +65,9 @@ export function AppShell() {
       <PageCheats />
       <Screensaver />
       <LoadShedding />
+      <MazeOverlay />
+      <ExplodedOverlay />
+      <TillSlip />
       <WindowLink />
       <DevConsole />
       {Demos && (

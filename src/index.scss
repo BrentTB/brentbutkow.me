@@ -158,3 +158,62 @@ a {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* On paper: dark ink on white, without the site's furniture. */
+@media print {
+  :root {
+    --bg: #fff;
+    --bg-elevated: #fff;
+    --surface: transparent;
+    --surface-strong: transparent;
+    --border: rgba(0, 0, 0, 0.25);
+    --border-strong: rgba(0, 0, 0, 0.4);
+    --border-control: rgba(0, 0, 0, 0.4);
+    --text: #000;
+    --text-secondary: #222;
+    --muted: #555;
+    --accent: #7a5310; /* the gold, dark enough to read on white */
+    --accent-rgb: 122, 83, 16;
+    --accent-strong: #7a5310;
+  }
+
+  body {
+    display: block;
+    background: none;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  /* Browsers break pages badly inside a flex container. */
+  #root {
+    display: block;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  article {
+    break-inside: avoid;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  #root > header,
+  #root header:has(> nav),
+  #root > footer {
+    display: none;
+  }
+
+  /* Fun mode prints a till slip in place of the page. */
+  #root:has(> [data-till-slip]) > :not([data-till-slip]) {
+    display: none;
+  }
+}

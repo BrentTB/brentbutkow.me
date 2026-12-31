@@ -13,6 +13,7 @@
   position: absolute;
   margin: 0;
   white-space: pre;
+  list-style: none; // a copied list item has no list around it
   // The clones carry their originals' classes, whose own movement would fight the effect.
   transition: none !important;
   animation: none !important;

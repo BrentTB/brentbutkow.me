@@ -1,4 +1,5 @@
-import { everyFrame, onPanel, overlayCanvas } from './overlay-canvas'
+import { everyFrame } from '../utils/every-frame'
+import { onPanel, overlayCanvas } from './overlay-canvas'
 
 const GRAVITY = 1500
 const HOOK_SPEED = 3200

@@ -1,7 +1,7 @@
 export const EMPTY = 0
 /** Something the sand can't get into, such as a word. */
 export const SOLID = 255
-export const SHADES = 4
+const SHADES = 4
 
 /** Set on a grain that is sliding left. The rest of the number is its shade, from 1. */
 const LEFTWARDS = 8

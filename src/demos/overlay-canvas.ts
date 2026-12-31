@@ -26,14 +26,3 @@ export const DEMO_PANEL = 'demo-panel'
 
 export const onPanel = (event: Event): boolean =>
   event.target instanceof Element && event.target.closest(`#${DEMO_PANEL}`) !== null
-
-/** Calls `step` every frame with the seconds since the last one. */
-export function everyFrame(step: (dt: number) => void): () => void {
-  let last = performance.now()
-  let frame = requestAnimationFrame(function run(now) {
-    step(Math.min(0.033, (now - last) / 1000))
-    last = now
-    frame = requestAnimationFrame(run)
-  })
-  return () => cancelAnimationFrame(frame)
-}

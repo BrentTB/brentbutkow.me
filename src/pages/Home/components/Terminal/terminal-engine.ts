@@ -60,6 +60,8 @@ import { plainCurlCard } from '../../../../curlCard/curl-card'
 //   git log / show / blame        a career as commits — see git-log.ts
 //   loadshedding [stage]          the lights go out and the cursor is a torch; 0 brings them back. Refused
 //                                 in Professional like the cheat codes. `ESKOM` is the same at stage 4
+//   doom                          a first-person maze whose doors are the site's pages
+//   explode                       the page pulled apart into its layers
 //   I'm [x] / im [x] / i am [x]   the dad joke: "Hi [X], I'm Brent." (fun mode: "I'm the terminal!")
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -162,6 +164,8 @@ const TerminalCommand = {
   pkill: 'pkill',
   git: 'git',
   loadshedding: 'loadshedding',
+  doom: 'doom',
+  explode: 'explode',
 } as const
 type TerminalCommand = (typeof TerminalCommand)[keyof typeof TerminalCommand]
 
@@ -191,6 +195,8 @@ export const TerminalActionType = {
   screensaver: 'screensaver',
   kill: 'kill',
   loadShedding: 'loadShedding',
+  maze: 'maze',
+  explode: 'explode',
   clear: 'clear',
   exit: 'exit',
   none: 'none',
@@ -759,6 +765,10 @@ export function execute(rawInput: string, ctx: TerminalContext): TerminalResult 
       return { output: [], action: { type: TerminalActionType.matrix } }
     case TerminalCommand.screensaver:
       return { output: [], action: { type: TerminalActionType.screensaver } }
+    case TerminalCommand.doom:
+      return { output: [], action: { type: TerminalActionType.maze } }
+    case TerminalCommand.explode:
+      return { output: [], action: { type: TerminalActionType.explode } }
     case TerminalCommand.brew:
       return brew(args)
     case TerminalCommand.curl:

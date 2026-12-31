@@ -1,4 +1,6 @@
 import { activateCheat } from '../../../../cheats/cheat-store'
+import { explodePage } from '../../../../explodedView/exploded-store'
+import { openMaze } from '../../../../maze/maze-store'
 import { endLoadShedding, startLoadShedding } from '../../../../loadShedding/outage-store'
 import { killProcess } from '../../../../processes/processes'
 import { startScreensaver } from '../../../../screensaver/screensaver-store'
@@ -74,6 +76,12 @@ export function runSiteAction(
     case TerminalActionType.loadShedding:
       if (stage) startLoadShedding(stage)
       else endLoadShedding()
+      break
+    case TerminalActionType.maze:
+      openMaze()
+      break
+    case TerminalActionType.explode:
+      explodePage()
       break
     case TerminalActionType.cheat:
       if (cheat) activateCheat(cheat)

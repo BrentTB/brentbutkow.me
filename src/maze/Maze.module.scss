@@ -1,0 +1,168 @@
+@use '../styles/shared' as *;
+
+// Two rooms side by side: the maze, and everything that isn't the maze. The map never covers a wall.
+.maze {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr clamp(220px, 24vw, 320px);
+  background: #000; // the screensaver's black
+
+  @media (max-width: 640px) and (orientation: portrait) {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+}
+
+.view {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+
+  &:focus-visible {
+    @include focus-ring(-4px);
+  }
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.side {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 20px;
+  min-height: 0;
+  padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) 20px;
+  overflow: auto;
+  border-left: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+
+  @media (max-width: 640px) and (orientation: portrait) {
+    grid-template-columns: 116px 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 14px 16px;
+    align-items: center;
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-strong);
+    border-left: 0;
+  }
+
+  @include compact-landscape {
+    gap: 10px;
+  }
+}
+
+.close {
+  justify-self: end;
+  min-width: 44px;
+  min-height: 44px;
+
+  @media (max-width: 640px) and (orientation: portrait) {
+    order: 3;
+    align-self: start;
+  }
+}
+
+.map {
+  width: 100%;
+  max-height: 42vh;
+
+  @media (max-width: 640px) and (orientation: portrait) {
+    order: 1;
+  }
+}
+
+.wall {
+  fill: var(--muted);
+  opacity: 0.55;
+}
+
+.exit {
+  fill: var(--accent);
+}
+
+.player {
+  fill: var(--text);
+}
+
+.door {
+  display: grid;
+  align-content: start;
+
+  @media (max-width: 640px) and (orientation: portrait) {
+    order: 2;
+    align-content: center;
+  }
+}
+
+.enter {
+  @include primary-pill;
+
+  min-height: 48px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.forTouch,
+.pad {
+  display: none;
+}
+
+@media (hover: none) {
+  .forKeys {
+    display: none;
+  }
+
+  .forTouch {
+    display: inline;
+  }
+
+  .pad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+
+    @media (max-width: 640px) and (orientation: portrait) {
+      order: 4;
+      grid-column: 1 / -1;
+    }
+
+    button {
+      @include bar-button(0);
+
+      min-height: 56px;
+      touch-action: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+
+      &:active {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+    }
+
+    svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+  }
+}

@@ -1,4 +1,5 @@
-import { everyFrame, onPanel } from './overlay-canvas'
+import { everyFrame } from '../utils/every-frame'
+import { onPanel } from './overlay-canvas'
 import { addGrain, createGrid, EMPTY, rebuildGrid, shadeOf, SOLID, stepSand } from './sand-grid'
 import { readWordBoxes } from './word-boxes'
 

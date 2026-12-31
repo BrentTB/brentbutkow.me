@@ -99,6 +99,24 @@ The ~bb that bounces around an idle Fun-mode page.
 
 The page goes dark and the cursor is a torch. It is a cheat, so its state is in [cheat-state.ts](src/cheats/cheat-state.ts): stages and timing in [load-shedding.ts](src/loadShedding/load-shedding.ts), the page in [LoadShedding.tsx](src/loadShedding/LoadShedding.tsx)
 
+### Maze
+
+A first-person maze in text, opened by `doom` in the terminal. Its doors are pages.
+
+- Map, doors and copy: [data.ts](src/maze/data.ts); walking and seeing, without React: [raycast.ts](src/maze/raycast.ts), [controls.ts](src/maze/controls.ts)
+- Drawing: [draw-view.ts](src/maze/draw-view.ts); input and the frame loop: [useMaze.ts](src/maze/useMaze.ts); layout: [Maze.tsx](src/maze/Maze.tsx)
+
+### Exploded view
+
+The page pulled apart into its layers, by `explode` in the terminal.
+
+- Taking the page apart: [page-layers.ts](src/explodedView/page-layers.ts), with the pieces the cheats use ([find-debris.ts](src/cheats/effects/debris/find-debris.ts))
+- Turning and spreading it: [pose.ts](src/explodedView/pose.ts), [usePoseControls.ts](src/explodedView/usePoseControls.ts); drawing: [ExplodedView.tsx](src/explodedView/ExplodedView.tsx)
+
+### Printing
+
+Professional mode prints a clean page: the `@media print` rules at the end of [index.scss](src/index.scss). Fun mode prints a till slip instead: [receipt.ts](src/tillSlip/receipt.ts), [TillSlip.tsx](src/tillSlip/TillSlip.tsx)
+
 ### Two windows
 
 Glyphs stream between two open windows of the site. What both windows work out: [window-link.ts](src/windowLink/window-link.ts); finding each other and drawing: [useWindowLink.ts](src/windowLink/useWindowLink.ts)

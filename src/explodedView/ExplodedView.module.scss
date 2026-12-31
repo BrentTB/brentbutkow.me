@@ -1,0 +1,110 @@
+@use '../styles/shared' as *;
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--bg);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1600px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+// One sheet for each depth, however much is on it, so a busy page still turns smoothly.
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.scene,
+.layer {
+  transition: transform var(--fold) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// Follows the finger, not a transition behind it.
+.dragging {
+  cursor: grabbing;
+
+  .scene,
+  .layer {
+    transition: none;
+  }
+}
+
+.box {
+  position: absolute;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  background: rgba(var(--accent-rgb), 0.025);
+}
+
+.tag {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.bar {
+  @include tool-bar;
+
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 20px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 10px 10px 20px;
+  transform: translateX(-50%);
+  transition: opacity 200ms;
+}
+
+.barLeaving {
+  opacity: 0;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.button {
+  @include bar-button;
+
+  min-height: 44px;
+}
+
+.forTouch {
+  display: none;
+}
+
+@media (hover: none) {
+  .forMouse {
+    display: none;
+  }
+
+  .forTouch {
+    display: inline;
+  }
+}

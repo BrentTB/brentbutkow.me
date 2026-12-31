@@ -39,6 +39,8 @@ completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/term
 | `top`                                      | Lists the site's own parts as running processes. The numbers wander. Dad jokes and the glyph field are Fun mode only |
 | `kill navbar` (or its number)              | Really removes that part of the site until a reload. Also `killall`, `pkill`. `brent` can't be killed                |
 | `git log` / `git show` / `git blame`       | A career as commits, from the Experience page. `blame` lists each skill beside the commit that brought it in         |
+| `doom`                                     | A first-person maze drawn in text, whose gold doors are pages (see Maze)                                             |
+| `explode`                                  | The page comes apart into its layers (see Exploded view)                                                             |
 | `loadshedding 4`                           | The lights go out, in Fun mode only (see Load shedding)                                                              |
 | `cat cv.pdf`                               | Downloads the CV (listed in Tab completion, but not in `help`)                                                       |
 | `cd projects/nimble-toolbox.url`           | Projects on their own domain are `.url` link files: `cat` reads, `cd` opens                                          |
@@ -143,6 +145,19 @@ It runs on the cheat codes' logic but isn't dressed as one: no "Cheat activated"
 refusal in Professional ("This site is too professional for load shedding."). Fun mode only, and switching to Professional ends an outage. Off in
 Null Space. It never starts by itself. Source: [src/loadShedding/](src/loadShedding/).
 
+## Maze
+
+`doom` in the terminal, in either mode. Walk with the arrow keys or WASD, or the buttons on a touch screen. The gold
+doors are the pages in the navbar: walk up to one and press Enter, or the button that names it. The map has its own
+space beside the maze. Esc leaves. Under reduced motion each press is one jump. Source: [src/maze/](src/maze/).
+
+## Exploded view
+
+`explode` in the terminal, in either mode, or `brent.terminal('explode')` in the browser console to do it to any page.
+What is on screen comes apart into layers by how deep each part is in the page, with its tag names. Drag to turn it,
+scroll or pinch to spread the layers, or use the arrow, plus and minus keys. Esc folds it back together. Under
+reduced motion it opens and closes at once. Source: [src/explodedView/](src/explodedView/).
+
 ## Two windows
 
 Open the site in two windows side by side, both in Fun mode, and short strands of glyphs fly between
@@ -161,6 +176,8 @@ aside). Nothing on the site hints at it. Source:
 - **Browser console.** Says hello and leaves a `brent` object there: `brent.help()`, `hire()`, `cv()`,
   `joke()`, `fun()`, `cheat('CODE')` and `terminal('command')`, which runs anything the home terminal
   can except the commands that need it on screen. [src/devConsole/](src/devConsole/)
+- **Printing.** In Fun mode every page prints as a till slip for the visit: the pages seen at R0.00 each, trophies, one
+  plastic bag, VAT and time in store. Professional mode prints the page itself, dark on white. [src/tillSlip/](src/tillSlip/)
 - **`/coffee`.** A teapot that won't make coffee, with a real HTTP 418 status on the live site. It
   shakes its head at each request, until it gives in and pours. [TeapotPage.tsx](src/pages/Teapot/TeapotPage.tsx)
 

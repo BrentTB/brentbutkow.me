@@ -65,6 +65,11 @@
     opacity: 0;
     transform: translateY(-100px);
     pointer-events: none;
+
+    // It still takes up room on paper.
+    @media print {
+      display: none;
+    }
   }
 
   &.expanded {

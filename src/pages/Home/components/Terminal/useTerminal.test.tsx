@@ -11,6 +11,8 @@ import { CHAIN_ERROR, FUN_MODE_COMMAND, joinChain } from './terminal-engine'
 import { TerminalLineKind, TerminalMode, useTerminal } from './useTerminal'
 import { Cheat, cheats } from '../../../../cheats/cheat-codes'
 import { getCheatState } from '../../../../cheats/cheat-store'
+import { isPageExploded, rebuildPage } from '../../../../explodedView/exploded-store'
+import { closeMaze, isMazeOpen } from '../../../../maze/maze-store'
 import { isScreensaverRunning, stopScreensaver } from '../../../../screensaver/screensaver-store'
 import { CV_DOWNLOAD_NAME } from '../../../../data/cv'
 import { getProgress, VisitorAchievement } from '../../../../achievements/visitor-achievements'
@@ -48,6 +50,16 @@ describe('useTerminal', () => {
     localStorage.clear()
     document.documentElement.classList.remove('fun-mode')
     takeQueuedEyebrowText()
+  })
+
+  it('opens the maze and the exploded view', () => {
+    const { result } = renderTerminal()
+    runCommand(result, 'doom')
+    expect(isMazeOpen()).toBe(true)
+    runCommand(result, 'explode')
+    expect(isPageExploded()).toBe(true)
+    act(closeMaze)
+    act(rebuildPage)
   })
 
   it('starts the screensaver', () => {
