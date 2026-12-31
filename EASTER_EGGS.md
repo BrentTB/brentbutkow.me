@@ -137,7 +137,7 @@ Type `ESKOM` anywhere, like the other cheat codes, or `loadshedding [stage]` in 
 dark with the cursor as a torch. On a touch screen the torch goes where you tap, and with the keyboard it follows
 the focus. Stages go from 1 to 8 and each adds 15 seconds. The notice is a row of eight breakers: the stage says
 how many trip, and one goes back up every 15 seconds. Its generator ends it early, as does `ESKOM` again or
-`loadshedding 0`.
+`loadshedding 0`. However it ends, the lights flicker on the way they went out.
 
 It runs on the cheat codes' logic but isn't dressed as one: no "Cheat activated", no health or money, and its own
 refusal in Professional ("This site is too professional for load shedding."). Fun mode only, and switching to Professional ends an outage. Off in

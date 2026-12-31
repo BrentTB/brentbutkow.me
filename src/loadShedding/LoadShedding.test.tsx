@@ -11,9 +11,16 @@ import { FUN_MODE_CLASS } from '../modes/fun-mode'
 import { funStuffSubRoutes } from '../pages/FunStuff/data'
 import { gamesSubRoutes } from '../pages/FunStuff/subpages/Games/data'
 import { routePaths } from '../routes/routes.paths'
-import { breakersDown, DEFAULT_STAGE, formatCountdown, MS_PER_STAGE } from './load-shedding'
+import {
+  breakersDown,
+  DEFAULT_STAGE,
+  FLICKER_MS,
+  formatCountdown,
+  MS_PER_STAGE,
+} from './load-shedding'
+import styles from './LoadShedding.module.scss'
 import { LoadShedding } from './LoadShedding'
-import { startLoadShedding } from './outage-store'
+import { endLoadShedding, startLoadShedding } from './outage-store'
 
 const nullSpace = `${routePaths.funStuff}${funStuffSubRoutes.games}${gamesSubRoutes.nullSpace}`
 const GENERATOR = 'Start the generator'
@@ -38,6 +45,9 @@ const type = (code: string) =>
   [...code].forEach((key) => fireEvent.keyDown(document.body, { key: key.toLowerCase() }))
 
 const announced = () => screen.getAllByRole('status').map(({ textContent }) => textContent)
+
+const dark = () => document.querySelector(`.${styles.dark}`)
+const isReturning = () => dark()?.classList.contains(styles.returning)
 
 const generator = () => screen.queryByRole('button', { name: GENERATOR })
 
@@ -100,6 +110,7 @@ it('ends on a switch to Professional mode', () => {
   fireEvent.click(screen.getByText('flip'))
   expect(getCheatState().outage).toBeNull()
   expect(generator()).toBeNull()
+  expect(dark()).toBeNull()
 })
 
 it('gives the stage, and ends when it says it will', () => {
@@ -126,6 +137,32 @@ it('ends early with the generator', () => {
   act(() => startLoadShedding(8))
   fireEvent.click(generator()!)
   expect(getCheatState().outage).toBeNull()
+})
+
+it.each([
+  ['the generator starts', () => fireEvent.click(generator()!)],
+  ['the time is up', () => act(() => vi.advanceTimersByTime(MS_PER_STAGE))],
+  ['ESKOM is typed again', () => type(cheats[Cheat.eskom].code)],
+  ['the terminal ends it', () => act(endLoadShedding)],
+])('flickers the lights back on when %s', (_when, end) => {
+  show()
+  act(() => startLoadShedding(1))
+  expect(isReturning()).toBe(false)
+  end()
+  expect(generator()).toBeNull()
+  expect(isReturning()).toBe(true)
+  act(() => vi.advanceTimersByTime(FLICKER_MS))
+  expect(dark()).toBeNull()
+})
+
+it('goes dark again if a new outage starts while the lights flicker on', () => {
+  show()
+  act(() => startLoadShedding(1))
+  act(endLoadShedding)
+  act(() => startLoadShedding(2))
+  act(() => vi.advanceTimersByTime(FLICKER_MS))
+  expect(isReturning()).toBe(false)
+  expect(generator()).not.toBeNull()
 })
 
 it('puts a breaker back up for each stage worth of time', () => {

@@ -23,12 +23,48 @@
 
 .titleBar {
   display: flex;
-  justify-content: space-between;
-  padding: 6px 16px;
+  align-items: center;
+  gap: 4px;
+  padding-right: 16px;
   border-bottom: 1px solid var(--accent);
   background: rgba(var(--accent-rgb), 0.14);
   font-size: 0.8rem;
   color: var(--accent);
+}
+
+// Square to the corner, and big enough for a thumb.
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+  }
+
+  &:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+  }
+}
+
+.count {
+  margin-left: auto;
 }
 
 .screen {

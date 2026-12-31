@@ -1,96 +1,106 @@
-import { findDebris } from '../cheats/effects/debris/find-debris'
-import { everyFrame, onPanel, overlayCanvas } from './overlay-canvas'
+import { everyFrame, onPanel } from './overlay-canvas'
+import { addGrain, createGrid, EMPTY, rebuildGrid, shadeOf, SOLID, stepSand } from './sand-grid'
+import { readWordBoxes } from './word-boxes'
 
-const CELL = 4
-const EMPTY = 0
-const SOLID = 255
-const SHADES = ['#e9b872', '#d9a65e', '#f3c98c', '#c8934d']
-const POUR = 14
+const CELL = 3
+/** Red, green and blue of each shade of sand. */
+const SHADES = [
+  [233, 184, 114],
+  [217, 166, 94],
+  [243, 201, 140],
+  [200, 147, 77],
+]
+const GRAINS_PER_STEP = 5
 const POUR_RADIUS = 5
-const STEPS_PER_FRAME = 2
+const STEP_SECONDS = 1 / 150
+const MAX_STEPS = 5
+const REREAD_MS = 300
 
-/** Hold the mouse down to pour sand, which piles up on the words. */
-export function startSand(): () => void {
-  const { ctx, remove } = overlayCanvas()
-  let columns = 0
-  let rows = 0
-  let grid = new Uint8Array(0)
+/** Hold the mouse down to pour sand on the page. It stays where it lands when the page scrolls. */
+function pourSand(fluid: boolean): () => void {
+  const root = document.getElementById('root')!
+  // One pixel for each grain, over the whole page, so the browser scrolls it with the words.
+  const canvas = document.createElement('canvas')
+  canvas.style.cssText =
+    'position:absolute;top:0;left:0;z-index:5;max-width:none;pointer-events:none;image-rendering:pixelated'
+  canvas.setAttribute('aria-hidden', 'true')
+  // Beside the navbar, so the sand scrolls away under it.
+  const shell = root.querySelector('nav')?.closest('[class*="shell"]') ?? document.body
+  shell.append(canvas)
+  const ctx = canvas.getContext('2d')!
+  let grid = createGrid(0, 0)
   let mouse: { x: number; y: number } | null = null
+  let owed = 0
 
   const readPage = () => {
-    const nextColumns = Math.ceil(window.innerWidth / CELL)
-    const nextRows = Math.ceil(window.innerHeight / CELL)
-    const next = new Uint8Array(nextColumns * nextRows)
-    for (let y = 0; y < Math.min(rows, nextRows); y++) {
-      for (let x = 0; x < Math.min(columns, nextColumns); x++) {
-        const cell = grid[y * columns + x]
-        if (cell !== SOLID) next[y * nextColumns + x] = cell
-      }
+    const columns = Math.floor(document.documentElement.clientWidth / CELL)
+    const rows = Math.floor(root.getBoundingClientRect().height / CELL)
+    if (canvas.width !== columns || canvas.height !== rows) {
+      canvas.width = columns
+      canvas.height = rows
+      canvas.style.width = `${columns * CELL}px`
+      canvas.style.height = `${rows * CELL}px`
     }
-    for (const { left, top, width, height } of findDebris(document.getElementById('root')!)) {
-      // Letters stand well inside their line's box.
-      const inset = height * 0.24
-      const from = Math.max(0, Math.floor((top + inset) / CELL))
-      const to = Math.min(nextRows - 1, Math.floor((top + height - inset) / CELL))
-      for (let y = from; y <= to; y++) {
-        const start = Math.max(0, Math.floor(left / CELL))
-        const end = Math.min(nextColumns - 1, Math.floor((left + width) / CELL))
-        next.fill(SOLID, y * nextColumns + start, y * nextColumns + end + 1)
-      }
-    }
-    columns = nextColumns
-    rows = nextRows
-    grid = next
-  }
-
-  const step = () => {
-    const leftFirst = Math.random() < 0.5
-    for (let y = rows - 2; y >= 0; y--) {
-      for (let i = 0; i < columns; i++) {
-        const x = leftFirst ? i : columns - 1 - i
-        const at = y * columns + x
-        const grain = grid[at]
-        if (grain === EMPTY || grain === SOLID) continue
-        const below = at + columns
-        const side = Math.random() < 0.5 ? -1 : 1
-        let to = -1
-        if (grid[below] === EMPTY) to = below
-        else if (x + side >= 0 && x + side < columns && grid[below + side] === EMPTY)
-          to = below + side
-        else if (x - side >= 0 && x - side < columns && grid[below - side] === EMPTY)
-          to = below - side
-        if (to < 0) continue
-        grid[to] = grain
-        grid[at] = EMPTY
-      }
-    }
+    canvas.style.left = `${shell === document.body ? 0 : -shell.getBoundingClientRect().left}px`
+    const solid = readWordBoxes(root).map(({ left, top, right, bottom }) => ({
+      left: left / CELL,
+      top: top / CELL,
+      right: right / CELL,
+      bottom: bottom / CELL,
+    }))
+    grid = rebuildGrid(grid, columns, rows, solid)
   }
 
   const pour = () => {
     if (!mouse) return
-    for (let i = 0; i < POUR; i++) {
-      const x = Math.floor(mouse.x / CELL + (Math.random() - 0.5) * 2 * POUR_RADIUS)
-      const y = Math.floor(mouse.y / CELL + (Math.random() - 0.5) * POUR_RADIUS)
-      if (x < 0 || x >= columns || y < 0 || y >= rows) continue
-      const at = y * columns + x
-      if (grid[at] === EMPTY) grid[at] = 1 + Math.floor(Math.random() * SHADES.length)
+    const x = (mouse.x + window.scrollX) / CELL
+    const y = (mouse.y + window.scrollY) / CELL
+    for (let i = 0; i < GRAINS_PER_STEP; i++) {
+      addGrain(
+        grid,
+        Math.floor(x + (Math.random() - 0.5) * 2 * POUR_RADIUS),
+        Math.floor(y + (Math.random() - 0.5) * POUR_RADIUS),
+        Math.random
+      )
+    }
+  }
+
+  const draw = () => {
+    const { columns, rows, cells, dirty } = grid
+    for (let y = 0; y < rows; y++) {
+      if (!dirty[y]) continue
+      const from = y
+      while (y < rows && dirty[y]) dirty[y++] = 0
+      const image = ctx.createImageData(columns, y - from)
+      for (let i = 0; i < image.data.length / 4; i++) {
+        const cell = cells[from * columns + i]
+        if (cell === EMPTY || cell === SOLID) continue
+        const [red, green, blue] = SHADES[shadeOf(cell) - 1]
+        image.data.set([red, green, blue, 255], i * 4)
+      }
+      ctx.putImageData(image, 0, from)
     }
   }
 
   readPage()
-  const stop = everyFrame(() => {
-    pour()
-    for (let i = 0; i < STEPS_PER_FRAME; i++) step()
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
-    SHADES.forEach((shade, index) => {
-      ctx.fillStyle = shade
-      for (let at = 0; at < grid.length; at++) {
-        if (grid[at] === index + 1) {
-          ctx.fillRect((at % columns) * CELL, Math.floor(at / columns) * CELL, CELL, CELL)
-        }
-      }
-    })
+  const stop = everyFrame((dt) => {
+    owed = Math.min(MAX_STEPS, owed + dt / STEP_SECONDS)
+    for (; owed >= 1; owed--) {
+      pour()
+      stepSand(grid, fluid, Math.random)
+    }
+    if (grid.columns > 0) draw()
   })
+
+  let timer = 0
+  const pageChanged = () => {
+    clearTimeout(timer)
+    timer = window.setTimeout(readPage, REREAD_MS)
+  }
+  const mutations = new MutationObserver(pageChanged)
+  mutations.observe(root, { childList: true, subtree: true, characterData: true })
+  const sizes = new ResizeObserver(pageChanged)
+  sizes.observe(root)
 
   const onDown = (event: PointerEvent) => {
     if (onPanel(event)) return
@@ -101,21 +111,22 @@ export function startSand(): () => void {
     if (mouse) mouse = { x: event.clientX, y: event.clientY }
   }
   const onUp = () => (mouse = null)
-  // The page scrolls away under the sand, so what was resting on it falls.
-  window.addEventListener('scroll', readPage, { passive: true })
-  window.addEventListener('resize', readPage)
   window.addEventListener('pointerdown', onDown)
   window.addEventListener('pointermove', onMove)
   window.addEventListener('pointerup', onUp)
   document.body.style.userSelect = 'none'
   return () => {
     stop()
-    remove()
+    clearTimeout(timer)
+    mutations.disconnect()
+    sizes.disconnect()
+    canvas.remove()
     document.body.style.userSelect = ''
-    window.removeEventListener('scroll', readPage)
-    window.removeEventListener('resize', readPage)
     window.removeEventListener('pointerdown', onDown)
     window.removeEventListener('pointermove', onMove)
     window.removeEventListener('pointerup', onUp)
   }
 }
+
+export const startDrySand = () => pourSand(false)
+export const startFluidSand = () => pourSand(true)

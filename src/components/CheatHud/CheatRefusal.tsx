@@ -45,10 +45,20 @@ function Popup({ typed, title, reply, onGoFun }: PopupProps) {
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
-      {/* Hidden from screen readers, which would read out every second. */}
-      <div className={styles.titleBar} aria-hidden="true">
-        <span>{title}</span>
-        <span>
+      <div className={styles.titleBar}>
+        <button
+          type="button"
+          className={styles.close}
+          aria-label="Close"
+          onClick={() => updateCheatState(clearRefusal)}
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 2l8 8M10 2l-8 8" />
+          </svg>
+        </button>
+        <span aria-hidden="true">{title}</span>
+        {/* Hidden from screen readers, which would read out every second. */}
+        <span className={styles.count} aria-hidden="true">
           {second}/{REFUSAL_SECONDS}
         </span>
       </div>

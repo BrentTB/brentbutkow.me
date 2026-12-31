@@ -19,7 +19,8 @@ const refuse = (cheat: Cheat | null = Cheat.tank) =>
 const note = () => screen.getByRole('status').textContent
 const REFUSAL_MS = REFUSAL_SECONDS * SECOND_MS
 const count = (second: number) => `${second}/${REFUSAL_SECONDS}`
-const button = () => screen.getByRole('button')
+const button = () => screen.getByRole('button', { name: /fun mode/i })
+const close = () => screen.getByRole('button', { name: 'Close' })
 
 describe('CheatRefusal', () => {
   beforeEach(() => {
@@ -84,6 +85,13 @@ describe('CheatRefusal', () => {
     expect(note()).toContain(count(3))
     wait(REFUSAL_MS - 2 * SECOND_MS)
     expect(note()).toBe('')
+  })
+
+  it('goes at once when it is closed, and stays in Professional mode', () => {
+    refuse()
+    fireEvent.click(close())
+    expect(note()).toBe('')
+    expect(isFunModeEnabled()).toBe(false)
   })
 
   it('switches to Fun mode and runs the cheat that was typed, once', () => {

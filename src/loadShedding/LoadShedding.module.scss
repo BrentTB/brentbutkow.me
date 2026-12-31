@@ -17,7 +17,11 @@
     rgba(0, 0, 0, 0.7) var(--beam),
     rgba(0, 0, 0, 0.97) calc(var(--beam) * 1.45)
   );
-  animation: powerOut 700ms steps(1, end);
+  animation: powerOut var(--flicker) steps(1, end);
+}
+
+.returning {
+  animation: powerBack var(--flicker) steps(1, end) forwards;
 }
 
 // A distribution board: eight breakers, one for each stage. The stage says how many are down, and they go
@@ -191,7 +195,31 @@
   }
 }
 
+// The same flicker the other way round: on, off again for a moment, then on for good.
+@keyframes powerBack {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .returning {
+    display: none;
+  }
+
   .dark,
   .button {
     animation: none;

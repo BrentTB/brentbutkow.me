@@ -1,12 +1,10 @@
 import { ReactNode, useEffect, useState } from 'react'
 import { startLoadShedding } from '../loadShedding/outage-store'
 import { startExploded } from './exploded'
-import { startGrapple } from './grapple'
-import { startGravity } from './gravity'
-import { LogoOptions } from './LogoOptions'
+import { startGrapple, startMouseGrapple } from './grapple'
 import { Maze } from './Maze'
 import { DEMO_PANEL } from './overlay-canvas'
-import { startSand } from './sand'
+import { startDrySand, startFluidSand } from './sand'
 import { TillSlip } from './TillSlip'
 import styles from './demos.module.scss'
 
@@ -18,18 +16,26 @@ type Demo = {
 }
 
 const demos: Demo[] = [
-  { name: 'Screensaver logos', hint: 'Pick a letter.', view: () => <LogoOptions /> },
   {
-    name: 'Sand',
-    hint: 'Hold the mouse down to pour. It lands on the words. Scroll to tip it off.',
-    start: startSand,
+    name: 'Sand that piles',
+    hint: 'Hold the mouse down to pour. It lands on the words and scrolls with them.',
+    start: startDrySand,
   },
   {
-    name: 'Grapple',
+    name: 'Sand that flows',
+    hint: 'Hold the mouse down to pour. It slides off the words and finds its way down the page.',
+    start: startFluidSand,
+  },
+  {
+    name: 'Grapple, fixed hook',
     hint: 'Hold the mouse to fire the hook and swing. Let go to fly.',
     start: startGrapple,
   },
-  { name: 'Gravity', hint: 'Pick pieces up and throw them.', start: startGravity },
+  {
+    name: 'Grapple, hook on the mouse',
+    hint: 'Hold the mouse down to hook the ball, then swing it about. Let go to throw it.',
+    start: startMouseGrapple,
+  },
   {
     name: 'Exploded view',
     hint: 'Drag to turn it. Scroll to spread the layers.',

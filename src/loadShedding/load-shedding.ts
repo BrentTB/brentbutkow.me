@@ -4,6 +4,9 @@ export const DEFAULT_STAGE = 4
 /** Each stage keeps the lights off for this much longer. */
 export const MS_PER_STAGE = 15_000
 
+/** How long the lights flicker, going out and coming back. */
+export const FLICKER_MS = 700
+
 export type Outage = { stage: number; endsAt: number }
 
 export const startOutage = (stage: number): Outage => ({
