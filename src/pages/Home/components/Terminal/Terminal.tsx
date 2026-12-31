@@ -271,6 +271,8 @@ export function Terminal() {
     if (event.key !== 'Tab') cancelCascade() // any other key finalizes the reveal
     switch (event.key) {
       case 'Enter':
+        // A command can move focus to a button at once, and the browser would press it with this same key.
+        event.preventDefault()
         run()
         break
       case 'Tab': {

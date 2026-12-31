@@ -47,6 +47,14 @@ function runCmd(container: HTMLElement, command: string) {
   fireEvent.keyDown(input, { key: 'Enter' })
 }
 
+it("keeps the Enter that runs a command from pressing what the command opens, like the exploded view's close button", () => {
+  const { container } = renderTerminal()
+  const input = container.querySelector('input[aria-label="Type a command"]')!
+  fireEvent.change(input, { target: { value: 'pwd' } })
+  const wentThrough = fireEvent.keyDown(input, { key: 'Enter' })
+  expect(wentThrough).toBe(false)
+})
+
 describe('Terminal — fullscreen and matrix', () => {
   it('fullscreen grows the terminal in place', () => {
     const { container } = renderTerminal()
