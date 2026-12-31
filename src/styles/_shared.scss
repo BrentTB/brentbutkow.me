@@ -138,12 +138,10 @@ $ease-shoot: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 }
 
-/** Keeps text readable straight over a moving scene, so it needs no panel behind it. */
+/** Keeps text readable straight over a moving scene: a patch of the page colour with soft edges, not a panel. */
 @mixin over-anything {
-  text-shadow:
-    0 0 3px var(--bg),
-    0 0 6px var(--bg),
-    0 0 12px var(--bg);
+  background: var(--bg);
+  box-shadow: 0 0 14px 10px var(--bg);
 }
 
 /** A box you type into. Focus lights its edge, so it needs no second ring outside it. */

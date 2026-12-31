@@ -11,6 +11,8 @@
 }
 
 .controls {
+  @include over-anything;
+
   position: fixed;
   bottom: max(12px, env(safe-area-inset-bottom));
   left: max(20px, env(safe-area-inset-left));
@@ -20,7 +22,6 @@
   align-items: center;
   column-gap: 1.5ch;
   max-width: calc(100vw - 40px);
-  @include over-anything;
 }
 
 .hint {

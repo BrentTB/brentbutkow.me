@@ -63,8 +63,6 @@
 
 // The controls are the page's own opening and closing tags, with everything it was made of in between.
 .source {
-  @include over-anything;
-
   position: absolute;
   inset: 0;
   display: flex;
@@ -85,6 +83,8 @@
 }
 
 .opening {
+  @include over-anything;
+
   margin: 0;
 }
 
@@ -99,6 +99,7 @@
 
 .closing {
   @include bare-button;
+  @include over-anything;
 
   flex-wrap: wrap;
   column-gap: 1.5ch;
