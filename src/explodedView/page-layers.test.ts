@@ -44,3 +44,13 @@ it('cuts an outline off at the edges of the screen', () => {
   const [{ boxes }] = read('<div><i>a</i></div>')
   expect(boxes[0]).toMatchObject({ top: 0, height: window.innerHeight })
 })
+
+it('shows what a field shows: what was typed, or else its placeholder, and never a password', () => {
+  const fieldTexts = (html: string) =>
+    read(html).flatMap(({ pieces }) => pieces.map(({ textContent }) => textContent))
+  expect(fieldTexts('<input placeholder="try help">')).toEqual(['try help'])
+  expect(fieldTexts('<input placeholder="try help" value="ls">')).toEqual(['ls'])
+  expect(fieldTexts('<textarea placeholder="Say hello"></textarea>')).toEqual(['Say hello'])
+  expect(fieldTexts('<input type="password" placeholder="Password" value="secret">')).toEqual([])
+  expect(fieldTexts('<input type="checkbox">')).toEqual([])
+})
