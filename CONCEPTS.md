@@ -113,9 +113,16 @@ The page pulled apart into its layers, by `explode` in the terminal.
 - Taking the page apart: [page-layers.ts](src/explodedView/page-layers.ts), with the pieces the cheats use ([find-debris.ts](src/cheats/effects/debris/find-debris.ts))
 - Turning and spreading it: [pose.ts](src/explodedView/pose.ts), [usePoseControls.ts](src/explodedView/usePoseControls.ts); drawing: [ExplodedView.tsx](src/explodedView/ExplodedView.tsx)
 
+### Grapple
+
+A ball that hooks to the mouse, by `grapple` in the terminal.
+
+- How it swings, without React: [swing.ts](src/grapple/swing.ts); drawing: [draw-grapple.ts](src/grapple/draw-grapple.ts)
+- Mouse, touch and what the page still gets: [useGrapple.ts](src/grapple/useGrapple.ts); where it may go: [Grapple.tsx](src/grapple/Grapple.tsx)
+
 ### Printing
 
-Professional mode prints a clean page: the `@media print` rules at the end of [index.scss](src/index.scss). Fun mode prints a till slip instead: [receipt.ts](src/tillSlip/receipt.ts), [TillSlip.tsx](src/tillSlip/TillSlip.tsx)
+Professional mode prints a clean page: the `@media print` rules at the end of [index.scss](src/index.scss). Fun mode prints a till slip instead: [receipt.ts](src/tillSlip/receipt.ts), [TillSlip.tsx](src/tillSlip/TillSlip.tsx). The pages on it: [visit.ts](src/tillSlip/visit.ts)
 
 ### Two windows
 

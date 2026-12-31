@@ -41,6 +41,7 @@ completion. Source: [terminal-engine.ts](src/pages/Home/components/Terminal/term
 | `git log` / `git show` / `git blame`       | A career as commits, from the Experience page. `blame` lists each skill beside the commit that brought it in         |
 | `doom`                                     | A first-person maze drawn in text, whose gold doors are pages (see Maze)                                             |
 | `explode`                                  | The page comes apart into its layers (see Exploded view)                                                             |
+| `grapple`                                  | A ball on a rope to hook with the mouse and throw (see Grapple)                                                      |
 | `loadshedding 4`                           | The lights go out, in Fun mode only (see Load shedding)                                                              |
 | `cat cv.pdf`                               | Downloads the CV (listed in Tab completion, but not in `help`)                                                       |
 | `cd projects/nimble-toolbox.url`           | Projects on their own domain are `.url` link files: `cat` reads, `cd` opens                                          |
@@ -155,8 +156,16 @@ space beside the maze. Esc leaves. Under reduced motion each press is one jump. 
 
 `explode` in the terminal, in either mode, or `brent.terminal('explode')` in the browser console to do it to any page.
 What is on screen comes apart into layers by how deep each part is in the page, with its tag names. Drag to turn it,
-scroll or pinch to spread the layers, or use the arrow, plus and minus keys. Esc folds it back together. Under
+scroll or pinch to spread the layers, or use the arrow, plus and minus keys. Esc, or the `</page>` tag, folds it back together. Under
 reduced motion it opens and closes at once. Source: [src/explodedView/](src/explodedView/).
+
+## Grapple
+
+`grapple` in the terminal, in either mode, brings out a ~bb ball; again puts it away, as do Esc and its own button. Hold the
+mouse anywhere to hook the ball to it, swing it about, and let go to throw it. On a touch screen rest a finger for a
+moment; a quick swipe still scrolls. Short clicks reach the page as usual. It comes along from page to page, but not into
+the pages under Fun Stuff (the list of games aside) or admin. Under reduced motion it only hangs from the pointer and stays where it is left.
+Source: [src/grapple/](src/grapple/).
 
 ## Two windows
 

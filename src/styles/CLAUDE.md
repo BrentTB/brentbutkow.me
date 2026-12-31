@@ -12,7 +12,11 @@ Styling & polish. See [src/CLAUDE.md](../CLAUDE.md) for the Fun toggle (CSS hook
   mixins rather than writing button or field styles by hand: `bar-button` (any ordinary button), `primary-pill` (the one
   filled button in a group), `quiet-pill` (small secondary actions), `segmented-pills` (single-select groups, lit by
   `aria-checked` or `aria-pressed`), `field-box` (inputs), `tool-bar` (the panel a page's controls sit in) and
-  `control-label`. It also has `focus-ring`, the `compact-viewport`/`compact-landscape` breakpoints and the keyframes.
+  `control-label`. Those are for pages that are tools, such as Pixel World and ASCII Art. It also has `focus-ring`, the `compact-viewport`/`compact-landscape` breakpoints and the keyframes.
+- **A one-off feature draws its controls from its own material**, on top of `bare-button`: the exploded view closes with a
+  `</page>` tag, the maze's door is made of its wall characters, load shedding has breakers. No rounded outlined panel
+  with pills in it. Only where the idea fits the feature, and sparingly: a plain button beats a forced one. `over-anything`
+  keeps text readable over a moving scene without a panel, and `--patina` is the second colour where gold is taken.
 - **Controls take `--border-control`** (hover: `--border-control-hover`), so their edges stay visible on the near-black
   page. `--border` and `--border-strong` are for rules and panels.
 - **Control labels are sentence case in the body font.** No tracked uppercase mono labels, mono button text, or cards

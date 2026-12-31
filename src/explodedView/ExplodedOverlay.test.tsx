@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { explodePage, isPageExploded, rebuildPage } from './exploded-store'
@@ -71,6 +72,35 @@ it('goes at once under reduced motion', async () => {
   await explode()
   fireEvent.click(screen.getByRole('button', { name: CLOSE }))
   expect(isPageExploded()).toBe(false)
+})
+
+it('copies what was added to the page as it was set off, like the command in the terminal', async () => {
+  function Terminal() {
+    const [lines, setLines] = useState(0)
+    const run = () => {
+      setLines(lines + 1)
+      explodePage()
+    }
+    return (
+      <>
+        <button onClick={run}>run</button>
+        {lines > 0 && <button>line {lines}</button>}
+      </>
+    )
+  }
+  render(
+    <MemoryRouter>
+      <Terminal />
+      <ExplodedOverlay />
+    </MemoryRouter>
+  )
+  // Twice, since the first time the view also has to load.
+  for (const line of ['line 1', 'line 2']) {
+    fireEvent.click(screen.getByText('run'))
+    await screen.findByRole('dialog')
+    expect(scene()!.textContent).toContain(line)
+    act(rebuildPage)
+  }
 })
 
 it('turns with a drag and with the arrow keys, and spreads with the wheel', async () => {
